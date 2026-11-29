@@ -14,6 +14,11 @@
   const normalizeMathText = value => String(value).replace(/[㎢㎡㎠㎟㎦㎥㎤㎣]/g, character => compactUnits[character]);
   const unwrapFractionTerm = value => (/^[({].*[)}]$/.test(value) ? value.slice(1, -1) : value);
 
+  // 2026-11-29: "(1) 5300 / (2) 6800"처럼 앞뒤를 띄운 " / " 다음에 (1)·(2) 같은 번호가 오면 여러 칸 답의 구분 표시다(분수가 아니다).
+  function isListSeparator(match) {
+    return /\s\/\s/.test(match[0]) && /^\(\d{1,2}\)$/.test(match[2] || "");
+  }
+
   function isJoinedIdentifier(text, match) {
     const previous = text[match.index - 1] || "";
     const suffix = text.slice(match.index + match[0].length);
@@ -29,6 +34,7 @@
     const matches = [...text.matchAll(notationPattern)].filter(match => {
       if (!match[1]) return true;
       if (depth >= 3 || Number(match[2]) === 0) return false;
+      if (isListSeparator(match)) return false;
       return !isJoinedIdentifier(text, match);
     });
     if (!matches.length) return [{ type: "text", value: text }];
