@@ -4067,7 +4067,8 @@ window.GFIELD_DATA = {
     "이지안": "online",
     "정준우": "resident",
     "정도헌": "online",
-    "이아린": "resident"
+    "이아린": "resident",
+    "김서연": "graduated"
   },
   "vipAccess": {
     "report": [
@@ -4785,23 +4786,12 @@ window.GFIELD_DATA = {
       "textbooks": []
     },
     "김서연": {
-      "startedAt": "2026-11-08T10:37:03.501Z",
+      "startedAt": "2026-11-30T07:59:42.881Z",
       "attendance": [],
       "special": false,
-      "folders": [
-        "승급 복습강의",
-        "승급과정 문제은행",
-        "승급·편입 자료실"
-      ],
+      "folders": [],
       "products": [],
-      "vip": [
-        "report",
-        "ses",
-        "cou",
-        "clinic",
-        "col",
-        "mag"
-      ],
+      "vip": [],
       "textbooks": []
     },
     "김서율": {
@@ -6510,6 +6500,29 @@ window.GFIELD_DATA = {
             "col",
             "mag"
           ]
+        }
+      },
+      {
+        "archivedAt": "2026-11-30T07:59:42.881Z",
+        "permissions": {
+          "startedAt": "2026-11-08T10:37:03.501Z",
+          "attendance": [],
+          "special": false,
+          "folders": [
+            "승급 복습강의",
+            "승급과정 문제은행",
+            "승급·편입 자료실"
+          ],
+          "products": [],
+          "vip": [
+            "report",
+            "ses",
+            "cou",
+            "clinic",
+            "col",
+            "mag"
+          ],
+          "textbooks": []
         }
       }
     ],
