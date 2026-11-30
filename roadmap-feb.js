@@ -56,11 +56,12 @@
     return l ? l.url : '';
   }
 
-  function coreContent(n) {
+  function coreContent(n, lessons) {
     var core = bookList().find(function (b) { return b && b.accessKey === 'concept-core'; });
     var lines = ['THINKING CORE CH' + n + ' · ' + CORE_NAMES[n]];
     var lec = linkOf(core, 'CH' + n + ' 학습영상'), semi = linkOf(core, 'CH' + n + ' Semi ' + n + '회');
-    if (lec) lines.push('학습영상) ' + lec);
+    if (lessons && lessons.length) lessons.forEach(function (x) { lines.push(x.label + ' 학습영상) ' + x.url); });
+    else if (lec) lines.push('학습영상) ' + lec);
     if (semi) lines.push('SEMI 테스트 영상) ' + semi);
     var tb = novTextbooks().find(function (t) { return /Thinking Core/i.test(t.title || '') && t.folder && t.pages; });
     return { notice: lines.join('\n'), homework: '', textbooks: tb ? [tb] : [] };
@@ -99,7 +100,7 @@
   function build(node) {
     var s = node.source || {}, c;
     if (s.core) {
-      var a = coreContent(s.core), m = midContent(s.mid);
+      var a = coreContent(s.core, node.lessons), m = midContent(s.mid);
       c = { notice: a.notice, homework: m.homework, textbooks: a.textbooks.concat(m.textbooks) };
       if (s.review) {   // 수업 시간에 다시 푸는 중급 모의고사 리뷰(유사문제) 교재와 리뷰 강의
         var rv = reviewContent(s.review);

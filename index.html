@@ -587,7 +587,7 @@
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>');</script>
 <script src="docssam-columns.js?v=20261010a"></script>
 <script src="student-access-policy.js?v=20261109-concept-folder1"></script>
-<script src="roadmap-feb-data.js?v=20261126-ch3"></script>
+<script src="roadmap-feb-data.js?v=20261130-lesson"></script>
 <script src="roadmap-feb-access.js?v=20261115-feb-roadmap"></script>
 <script src="final-last-routes.js?v=20261108-fresh-access1"></script>
 <script src="archive-info.js?v=20260825b"></script>
@@ -915,10 +915,18 @@
   function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function escAttr(s){ return escHtml(s).replace(/"/g,'&quot;'); }
   function ytId(url){ const m=String(url||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/); return m?m[1]:null; }
+  /* 유튜브 주소의 시작 위치(t=848, t=848s, t=14m8s, start=848)를 초로 읽는다. 없으면 0 */
+  function ytStart(url){
+    const m=String(url||'').replace(/&amp;/g,'&').match(/[?&#](?:t|start)=((?:\d+h)?(?:\d+m)?(?:\d+s?)?)(?=$|[&#])/);
+    if(!m||!m[1]) return 0;
+    const p=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(m[1]);
+    return p?(+p[1]||0)*3600+(+p[2]||0)*60+(+p[3]||0):0;
+  }
+  function ytStartParam(url){ const t=ytStart(url); return t?`&start=${t}`:''; }
   function ytSingle(url){ return !!ytId(url) && !/[?&]list=/.test(url); }
   function ytThumb(url){ const id=ytId(url); return id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:''; }
-  function vidEmbed(url){ const id=ytId(url); if(id) return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`; const vm=String(url||'').match(/vimeo\.com\/(\d+)/); if(vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=1`; return ''; }
-  function infoEmbed(url){ const id=ytId(url); if(id) return `https://www.youtube.com/embed/${id}?rel=0`; const vm=String(url||'').match(/vimeo\.com\/(\d+)/); if(vm) return `https://player.vimeo.com/video/${vm[1]}`; return url; }
+  function vidEmbed(url){ const id=ytId(url); if(id) return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0${ytStartParam(url)}`; const vm=String(url||'').match(/vimeo\.com\/(\d+)/); if(vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=1`; return ''; }
+  function infoEmbed(url){ const id=ytId(url); if(id) return `https://www.youtube.com/embed/${id}?rel=0${ytStartParam(url)}`; const vm=String(url||'').match(/vimeo\.com\/(\d+)/); if(vm) return `https://player.vimeo.com/video/${vm[1]}`; return url; }
 
   const RICH_STYLE={ b:'font-weight:800', i:'font-style:italic', u:'text-decoration:underline', red:'color:#dc2626;font-weight:700', blue:'color:#2563eb;font-weight:700', green:'color:#16a34a;font-weight:700', big:'font-size:1.28em;font-weight:800', hl:'background:#fff2a6;border-radius:3px;padding:0 2px', hlg:'background:#c6f6d5;border-radius:3px;padding:0 2px', hlp:'background:#fbd4e6;border-radius:3px;padding:0 2px', hlb:'background:#cfe4ff;border-radius:3px;padding:0 2px' };
   function inlineFmt(str){
@@ -931,7 +939,7 @@
     s=s.replace(/\[\[(\w+):([\s\S]+?)\]\]/g,(m,k,txt)=>{ const st=RICH_STYLE[k]; return st?`<span style="${st}">${txt}</span>`:txt; });
     s=s.replace(/(https?:\/\/[^\s<]+)/g,(url)=>{
       const yt=ytId(url);
-      if(yt) return `<button class="lnk yt" data-embed="https://www.youtube.com/embed/${yt}?autoplay=1&rel=0">▶ 영상 재생</button>`;
+      if(yt) return `<button class="lnk yt" data-embed="https://www.youtube.com/embed/${yt}?autoplay=1&rel=0${ytStartParam(url)}">▶ 영상 재생</button>`;
       const vm=url.match(/vimeo\.com\/(\d+)/);
       if(vm) return `<button class="lnk yt" data-embed="https://player.vimeo.com/video/${vm[1]}?autoplay=1">▶ 영상 재생</button>`;
       return `<a class="lnk ext" href="${url}" target="_blank" rel="noopener">자료 열기</a>`;
@@ -1545,7 +1553,7 @@
   })();
 </script>
 <script src="index-enhancements.js?v=20261116-status"></script>
-<script src="roadmap-feb.js?v=20261128-pc"></script>
+<script src="roadmap-feb.js?v=20261130-lesson"></script>
 <script src="upgrade-bank.js?v=20261128-tb"></script>
 <script src="upgrade-course.js?v=20261128-tb2"></script>
 <script src="hs-theme.js?v=20261116-theme"></script>

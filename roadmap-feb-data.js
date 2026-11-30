@@ -3,7 +3,7 @@
    주차 라벨은 사용자가 정한 이름이다. source는 roadmap-feb.js가 자료실(data.js의 books·content)에서 읽어 올 자료를 가리킨다.
    comment는 칸마다 쓰는 선생님 코멘트(없으면 생략). 학습 내용 맨 앞에 보인다. [[red:강조]]·줄바꿈은 11월 공지와 같은 표기를 쓴다.
    currentWeekId는 선생님이 매주 바꾸는 값이다. 이 주차까지의 자료가 members(2월 과정 학생)에게 자동으로 열린다.
-   core=Thinking Core 단원, mid=과제 중급 모의고사 회차, final=파이널 회차, last=최종 회차. 11월 공지·코멘트는 가져오지 않는다.
+   lessons=그 주에 진행한 부분의 영상(있으면 단원 학습영상 대신 표시). core=Thinking Core 단원, mid=과제 중급 모의고사 회차, final=파이널 회차, last=최종 회차. 11월 공지·코멘트는 가져오지 않는다.
    시험일이 확정되면 examDateNote를 지우고 status를 'published'로 바꾼다. */
 window.GFIELD_ROADMAP_FEB = {
   meta: {
@@ -24,7 +24,12 @@ window.GFIELD_ROADMAP_FEB = {
     { id: 'feb-w02', type: 'week', source: { core: 2, mid: 2, review: 1 }, track: 'exam', date: '11월 3주차', title: 'THINKING CORE CH2',
       desc: '개념 교재 · Algebra', focus: '수업: Semi 2회 · 중급 1회 유사문제(리뷰) / 과제: 중급 모의고사 2회' },
     { id: 'feb-w03', type: 'week', source: { core: 2, mid: 3, review: 2 }, track: 'exam', date: '11월 4주차', title: 'THINKING CORE CH2 (이어서)',
-      desc: '개념 교재 · Algebra', focus: '수업: Semi 2회 · 중급 2회 유사문제(리뷰) / 과제: 중급 모의고사 3회' },
+      desc: '개념 교재 · Algebra', focus: '수업: Semi 2회 · 중급 2회 유사문제(리뷰) / 과제: 중급 모의고사 3회',
+      /* 이번 주에 실제로 진행한 부분. 있으면 단원 전체 학습영상 대신 이 링크들을 보여 준다(t=초 부터 재생). */
+      lessons: [
+        { label: '(2) 거리·속력·시간', url: 'https://youtu.be/TxEkE7zNu8I?si=1ISQ8G0ZyVVrLR-b&t=848' },
+        { label: '(4) 수 배열 규칙', url: 'https://youtu.be/NaSevfhXMHs?si=SlVJlTDEpH0_mQ9q&t=652' }
+      ] },
     { id: 'feb-w04', type: 'week', source: { core: 3, mid: 4 }, track: 'exam', date: '12월 1주차', title: 'THINKING CORE CH3',
       desc: '개념 교재 · Numbers & Case', focus: '과제: 중급 모의고사 4회' },
     { id: 'feb-w05', type: 'week', source: { core: 4, mid: 5 }, track: 'exam', date: '12월 2주차', title: 'THINKING CORE CH4',
