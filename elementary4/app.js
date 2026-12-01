@@ -145,6 +145,7 @@
     generation: 0
   };
   let solutionViewerReturnFocus = null;
+  let pendingSeed = null;
   let activePrintMode = null;
 
   function currentLevel() {
@@ -538,7 +539,10 @@
     if (!plannedTypes.length) return;
     state.generation += 1;
     const level = currentLevel();
-    const baseSeed = (Date.now() + state.generation * 1000003) >>> 0;
+    // 2026-12-01: 저장한 문제지를 다시 열 때는 그때의 번호표(seed)를 그대로 쓴다(saved.js).
+    const replayed = Number.isInteger(pendingSeed);
+    const baseSeed = replayed ? pendingSeed >>> 0 : (Date.now() + state.generation * 1000003) >>> 0;
+    pendingSeed = null;
     const seenPrompts = new Set();
     const seenAnswersByType = new Map();
     const seenPoolIndicesByType = new Map();
@@ -611,6 +615,7 @@
       return;
     }
     state.questions = nextQuestions;
+    state.lastSeed = baseSeed;
     state.requestedCount = state.count;
     state.view = "problem";
     state.solutionViewerIndex = 0;
@@ -618,6 +623,7 @@
     document.querySelector(".bank-layout").hidden = true;
     $("worksheet").hidden = false;
     scrollTo({ top: 0, behavior: "smooth" });
+    document.dispatchEvent(new CustomEvent("hse-worksheet-built", { detail: { replayed } }));
   }
 
   function watermark() {
@@ -1454,4 +1460,50 @@
   renderUnitOptions();
   renderCatalog();
   if (reviewType?.generator && !reviewType.reviewLocked && params.get("review") === "1") buildQuestions();
+
+  // 2026-12-01: 만든 문제지 저장·다시 열기(saved.js)가 쓰는 창구. 화면 상태를 읽고, 저장한 구성을 되돌려 문제지를 만든다.
+  window.HSE_BANK_APP = {
+    snapshot() {
+      if (!state.questions.length) return null;
+      const selected = selectedQuestionTypes();
+      return {
+        v: 1, seed: state.lastSeed, grade: state.grade, term: state.term, count: state.requestedCount || state.count,
+        difficulty: state.difficulty, mix: state.mixDifficulty, difficulties: [...state.difficulties], semesters: [...state.extraSemesters],
+        selected: selected.map(type => type.id),
+        questions: state.questions.map(question => ({ t: question.type.id, d: question.difficultyValue })),
+        units: [...new Set(selected.map(type => `${type.unitNumber}단원 ${type.unitName}`))],
+        sheets: [...new Set(selected.map(type => type.subunitName))],
+        names: Object.fromEntries(selected.map(type => [type.id, typeDisplayName(type)])),
+        label: worksheetDifficultyLabel()
+      };
+    },
+    // options.fresh: 같은 유형·난이도로 숫자만 새로 / options.only: 이 유형만(틀린 문제) / options.count: 문항 수
+    restore(recipe, options = {}) {
+      const wanted = (options.only || recipe.selected || []).map(id => sourceQuestionType(typeById.get(id))).filter(isReadyType);
+      const ids = [...new Set(wanted.map(type => type.id))];
+      if (!ids.length) return 0;
+      const first = typeById.get(ids[0]);
+      const sameSemester = ids.every(id => typeById.get(id).semesterId === first.semesterId);
+      state.grade = sameSemester ? first.grade : (recipe.grade || first.grade);
+      state.term = sameSemester ? first.term : (recipe.term || first.term);
+      state.extraSemesters = new Set(ids.map(id => typeById.get(id)).filter(type => type.grade !== state.grade || type.term !== state.term).map(type => semesterKey(type.grade, type.term)));
+      state.unitId = ""; state.search = ""; $("typeSearchInput").value = "";
+      state.selected = new Set(ids);
+      state.mixDifficulty = Boolean(recipe.mix);
+      const levels = (recipe.difficulties || []).filter(value => [-1, 0, 1].includes(value));
+      state.difficulty = [-1, 0, 1].includes(recipe.difficulty) ? recipe.difficulty : 0;
+      state.difficulties = new Set(state.mixDifficulty && levels.length ? levels : [state.difficulty]);
+      $("difficultyMixToggle").checked = state.mixDifficulty;
+      refreshSegments("gradeFilter", "grade", state.grade);
+      refreshSegments("termFilter", "term", state.term);
+      updateApprovalButtons(); refreshDifficultyButtons(); renderUnitOptions(); renderCatalog();
+      setQuestionCount(Number(options.count || recipe.count) || ids.length);
+      pendingSeed = options.fresh || options.only || !Number.isInteger(recipe.seed) ? null : recipe.seed;
+      state.questions = [];
+      buildQuestions();
+      pendingSeed = null;
+      return state.questions.length;
+    }
+  };
+  document.dispatchEvent(new CustomEvent("hse-bank-app-ready"));
 })();
