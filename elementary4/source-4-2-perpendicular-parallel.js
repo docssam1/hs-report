@@ -322,7 +322,7 @@
 
   const example13Diagram = (facts, solved, sourceItemId, poolIndex) => {
     const raw = meanderPoints(facts.lengths);
-    const previewRaw = meanderPoints(facts.lengths.slice(0, 7));
+    const previewRaw = meanderPoints(facts.lengths.slice(0, solved ? 7 : 5));
     const previewMinY = Math.min(...previewRaw.map(value => value.y));
     const previewMaxY = Math.max(...previewRaw.map(value => value.y));
     const previewMaxX = Math.max(...previewRaw.map(value => value.x));
@@ -338,9 +338,10 @@
     const firstVerticalX = preview[0].x;
     const previewRight = Math.max(...preview.map(value => value.x));
     const lastVerticalX = 500;
-    const lastVertical = svgLine(point(lastVerticalX, 65), point(lastVerticalX, 282));
+    const lastVertical = solved ? svgLine(point(lastVerticalX, 65), point(lastVerticalX, 282)) : "";
+    const cornerMarks = preview.slice(1, -1).map((vertex, index) => rightMark(vertex, angleOf(vertex, preview[index]), angleOf(vertex, preview[index + 2]), 9)).join("");
     const answerGuide = solved ? `${svgLine(point(firstVerticalX, 225), point(firstVerticalX, 315), "pp-guide")}${svgLine(point(lastVerticalX, 282), point(lastVerticalX, 315), "pp-guide")}${dimension(point(firstVerticalX, 315), point(lastVerticalX, 315), `${facts.answer} cm`, 0, true)}` : "";
-    const content = `${svgPolyline(preview)}${lastVertical}${labels}${svgText(point((previewRight + lastVerticalX) / 2, 178), "⋯", "pp-value")}${answerGuide}`;
+    const content = `${svgPolyline(preview)}${lastVertical}${cornerMarks}${labels}${svgText(point(solved ? (previewRight + lastVerticalX) / 2 : previewRight + 40, 178), solved ? "⋯" : "……", "pp-value")}${answerGuide}`;
     const model = { kind: "example-1-3", lengths: facts.lengths, verticalSupportingLinePositions: raw.filter((_, index) => index % 2 === 0).map(value => value.x), horizontalTravel: facts.horizontalLengths, answer: facts.answer };
     return wrapSvg("이어 그린 수선의 가장 먼 거리", sourceItemId, poolIndex, solved, content, model, 560, 350);
   };
@@ -412,7 +413,7 @@
     });
     const names = ["가", "나", "다", "라"];
     const lines = positions.map((x, index) => `${svgLine(point(x, yTop), point(x, yBottom), solved ? "pp-line pp-answer" : "pp-line", ` data-line-name="${names[index]}" data-line-angle="90"`)}${svgText(point(x, 43), names[index], "pp-name")}`).join("");
-    const upper = svgPolyline(positions.map((x, index) => point(x, 215 - index * 42)));
+    const upper = svgLine(point(left, 215), point(right, 89));
     const totalDimension = dimension(point(left, 295), point(right, 295), `${facts.total} cm`, 0);
     const partLabels = solved ? facts.parts.map((part, index) => svgText(point((positions[index] + positions[index + 1]) / 2, 244), String(part), "pp-value pp-small")).join("") : "";
     const answerNote = solved ? svgText(point(280, 326), `나와 라 사이: ${facts.parts[1]} + ${facts.parts[2]} = ${facts.answer} cm`, "pp-note") : "";
@@ -478,9 +479,10 @@
   };
 
   const mission5Diagram = (facts, solved, sourceItemId, poolIndex) => {
-    const raw = spiralPoints(facts.lengths);
-    const fitted = fitPoints(raw, { left: 65, right: 495, top: 30, bottom: 310 });
-    const labelOffsets = [point(0, 30), point(36, 0), point(0, -32)];
+    const raw = solved ? spiralPoints(facts.lengths) : spiralPoints(facts.lengths.slice(0, 3)).map(value => point(-value.y, value.x));
+    const fitted = fitPoints(raw, solved ? { left: 65, right: 495, top: 30, bottom: 310 } : { left: 200, right: 360, top: 60, bottom: 300 });
+    const labelOffsets = solved ? [point(0, 30), point(36, 0), point(0, -32)] : [point(-40, 0), point(0, 28), point(42, 0)];
+    const cornerMarks = solved ? "" : fitted.slice(1, -1).map((vertex, index) => rightMark(vertex, angleOf(vertex, fitted[index]), angleOf(vertex, fitted[index + 2]), 11)).join("");
     const labels = facts.lengths.slice(0, 3).map((length, index) => {
       const a = fitted[index];
       const b = fitted[index + 1];
@@ -494,7 +496,7 @@
     const firstY = (initialA.y + initialB.y) / 2;
     const lastY = (finalA.y + finalB.y) / 2;
     const answerGuide = solved ? `${svgLine(point(55, firstY), point(510, firstY), "pp-guide")}${svgLine(point(55, lastY), point(510, lastY), "pp-guide")}${dimension(point(520, firstY), point(520, lastY), `${facts.answer} cm`, 0, true)}` : "";
-    const content = `${svgPolyline(fitted)}${labels}${answerGuide}`;
+    const content = `${svgPolyline(fitted)}${cornerMarks}${labels}${answerGuide}`;
     const model = { kind: "mission-5", lengths: facts.lengths, turns: facts.turns, turnDirection: "counterclockwise", perpendicularMoves: facts.perpendicularMoves, answer: facts.answer };
     return wrapSvg("길이가 늘어나는 수선", sourceItemId, poolIndex, solved, content, model, 560, 370);
   };

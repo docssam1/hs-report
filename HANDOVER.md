@@ -4,6 +4,14 @@
 > 사이트: https://hs.gfieldacademy.net  
 > 레포: docssam1/hs-report (GitHub Pages, main 브랜치)
 
+> **2026-12-02 — 4학년 유사문제 은행에 실력 교재 추가(심화·실력 고르기), 초등 문제은행 12-01판으로 맞춤** (Claude Code / Fable 5.2, Mac) — 로컬 작성·실행 검증까지. 커밋·게시 여부는 git log로 확인.
+> - 원본: docssam1/lete-on `hselementary/question-bank` 046842c34f(`elementary4/.source-commit`). 이전 기준 74520d176.
+> - 옮긴 것: 교재 고르기 칸(심화/실력)과 실력 유형(4-1 329개, 4-2 308개: `source-4-*-silryeok-pool-u*.js`·`-data.js`·`source-4-1-silryeok.js`·`source-silryeok-pool-confirmed.js`·`-reconstructed-b.js`), 심화 4-1 6단원 개념탐구 3·5 원문 바로잡기(`source-4-1-u6-simhwa*.js`), 4학년 그림 원본 대조 수정(generators.js·4-2 원문 생성기 4개·styles.css·problem-hint-policy.js), 비슷한 문항 그림 돌리기·뒤집기(`source-figure-variety.js`).
+> - 유지한 자료실 전용 부분: gate.js·grade4-only.js·bank-access-open.js, app.js의 testbank 설정 훅(showBand·difficultyLabels·rowNote·startCollapsed 등)과 「내 문제지」 창구(HSE_BANK_APP, saved.js). app.js는 3자 병합(충돌 3곳: 난이도 이름·교재 이름). 저장 기록에 교재(book)를 함께 남긴다.
+> - `source-silryeok-pool-confirmed.js`는 원본의 6-1 항목 1개를 뺀 사본이다(4학년만). 다음에 맞출 때 그대로 덮어쓰지 말 것.
+> - `qa/upgrade41-unit-test-validate.cjs`: 수직선 표시가 점에서 화살표 선으로 바뀌어 위치 읽는 식을 고침. 새 검사 `qa/elementary4-silryeok-browser-validate.js`.
+> - 검사: 브라우저에서 4학년 1,272유형(심화 635·실력 637) × 난이도 3 × 시드 3이 lete-on 12-01판과 모두 일치·잠김 0, qa 9개 통과(elementary4 2개·bank-saved·home-hub·upgrade-bank-unit-test·upgrade-course·upgrade41 3개).
+>
 > **2026-11-29 — 4학년 유사문제 은행(elementary4/)을 황소 초등 문제은행 최신판으로 맞춤** (Claude Code / Opus 5.5, Mac)
 > - 원본: docssam1/lete-on `hselementary/question-bank` (커밋은 `elementary4/.source-commit`). 이전 사본은 11-16(518428e33) 판이라 118유형이 검수 대기로 잠겨 있었고, 그 뒤 고친 답 25유형·숫자 뒤 조사 보정·문제 힌트 정책·인쇄 명조가 빠져 있었다.
 > - 옮긴 것: 4학년 생성기·교육과정·11-22 공개 등록·원문 생성기 6개(`source-4-*-original.js`, `source-45-last-original.js`)·`problem-hint-policy.js`·`number-josa.js`·`print-typography.css`(명조 글꼴은 `elementary4/assets/fonts/`, OFL)·최신 화면(여러 학기 함께 보기·여러 난이도 섞기·문항 수 슬라이더).

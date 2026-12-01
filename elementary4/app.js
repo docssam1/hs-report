@@ -10,7 +10,9 @@
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
   const hash = (value) => [...value].reduce((sum, character) => Math.imul(sum ^ character.charCodeAt(0), 16777619), 2166136261) >>> 0;
   const typeDisplayName = type => type.label && type.label !== "핵심 유형" ? type.label : type.name;
-  const difficultyBandLabel = type => curriculum.showBand === false ? "" : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
+  // 2026-11-29: 교재(심화·실력). 실력 교재 유형은 단원에 book: "silryeok"이 붙는다(source-4-1-silryeok.js).
+  const BOOK_NAMES = { simwha: "심화", silryeok: "실력" };
+  const difficultyBandLabel = type => curriculum.showBand === false ? "" : type.book === "silryeok" ? "실력 교재" : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
 
   function renderMathNotation(markup) {
     const template = document.createElement("template");
@@ -98,6 +100,7 @@
     unitId: unit.id,
     unitNumber: unit.number,
     unitName: unit.name,
+    book: unit.book || "simwha",
     subunitId: subunit.id,
     subunitNumber: subunit.number,
     subunitName: subunit.name,
@@ -129,6 +132,7 @@
     grade: 4,
     term: 1,
     level: "simwha",
+    book: "simwha",
     unitId: "",
     search: "",
     difficulty: 0,
@@ -156,7 +160,13 @@
     return curriculum.semesters.find(item => item.grade === state.grade && item.term === state.term);
   }
 
-  const difficultyLabel = value => { const labels = curriculum.difficultyLabels || { "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" }; return labels[String(value)] || labels["0"]; };
+  // 변형 단계 이름은 고른 교재를 따른다(실력 교재면 "실력 쉬움·기준·어려움"). 은행이 이름을 정해 두면(difficultyLabels, 테스트 문제은행) 그 이름을 쓴다.
+  const difficultyLabel = value => {
+    const labels = curriculum.difficultyLabels;
+    if (labels) return labels[String(value)] || labels["0"];
+    const book = BOOK_NAMES[state.book] || "심화";
+    return `${book} ${({ "-1": "쉬움", "0": "기준", "1": "어려움" })[String(value)] || "기준"}`;
+  };
   function currentDifficultyLabel() {
     return difficultyLabel(state.difficulty);
   }
@@ -183,6 +193,7 @@
       const primary = type.grade === state.grade && type.term === state.term;
       if (!primary && !state.extraSemesters.has(semesterKey(type.grade, type.term))) return false;
       if (!primary && !bankAccess.canAccess(type.grade, type.term)) return false;
+      if (type.book !== state.book) return false;
       if (primary && state.unitId && type.unitId !== state.unitId) return false;
       if (search && !`${typeDisplayName(type)} ${type.sourceItemLabel || ""} ${type.name} ${type.subunitName} ${type.unitName}`.toLocaleLowerCase("ko").includes(search)) return false;
       return true;
@@ -199,7 +210,7 @@
 
   function renderUnitOptions() {
     const semester = currentSemester();
-    const units = semester?.units || [];
+    const units = (semester?.units || []).filter(unit => (unit.book || "simwha") === state.book);
     if (!units.some(unit => unit.id === state.unitId)) state.unitId = "";
     $("unitFilter").innerHTML = `<option value="">전체 대단원</option>${units.map(unit => `<option value="${unit.id}" ${unit.id === state.unitId ? "selected" : ""}>${unit.number}. ${escapeHtml(unit.name)}</option>`).join("")}`;
   }
@@ -216,7 +227,7 @@
     const linked = !ready && Boolean(commonType?.generator && !commonType.reviewLocked);
     const selected = isTypeSelected(type);
     const number = String(type.typeNumber || type.number).padStart(2, "0");
-    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? "원문 " + escapeHtml(type.sourceItemLabel) + " · " : "";
+    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? (type.book === "silryeok" ? "실력 원문 " : "원문 ") + escapeHtml(type.sourceItemLabel) + " · " : "";
     const alternativeHint = !ready && !linked && availableAlternative(type) ? '<span class="tree-alternative-hint">유사문항 있음 · 눌러서 선택</span>' : '';
     return '<div class="tree-type ' + (selected ? "is-selected" : "") + (ready || linked ? "" : " is-pending") + (alternativeHint ? " has-alternative" : "") + '" data-preview-type-id="' + type.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(typeDisplayName(type)) + (alternativeHint ? ' 유사문항 있음' : '') + ' 유형 예시 미리보기" aria-controls="typePreviewPopover" aria-expanded="false">' +
       '<input type="checkbox" data-type-id="' + type.id + '" ' + (selected ? "checked" : "") + (ready ? "" : " disabled") + '>' +
@@ -490,6 +501,24 @@
     $("termFilter").querySelectorAll("button[data-term]").forEach(button => {
       button.disabled = !bankAccess.canAccess(state.grade, Number(button.dataset.term));
     });
+    // 교재 고르기: 지금 학기에 실력 교재 단원이 있을 때만 보인다. 없으면 심화로 돌아간다.
+    const semester = currentSemester();
+    const books = new Set((semester?.units || []).map(unit => unit.book || "simwha"));
+    if (!books.has(state.book)) { state.book = "simwha"; state.unitId = ""; }
+    const bookFilter = $("bookFilter");
+    if (bookFilter) {
+      bookFilter.hidden = books.size < 2;
+      if ($("bookCaption")) $("bookCaption").hidden = books.size < 2;
+      bookFilter.querySelectorAll("button[data-book]").forEach(button => { button.disabled = !books.has(button.dataset.book); });
+      refreshSegments("bookFilter", "book", state.book);
+    }
+    $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => { button.textContent = difficultyLabel(Number(button.dataset.difficulty)); });
+    const difficultyField = $("difficultyFilter").previousElementSibling;
+    if (!curriculum.difficultyLabels && difficultyField?.classList.contains("field-label")) difficultyField.textContent = `${BOOK_NAMES[state.book] || "심화"} 문제 변형 단계`;
+    // 2026-11-30: 맨 위 설명과 유형 목록 머리표도 고른 교재 이름을 따른다(실력을 골라도 "심화"로 남던 것).
+    const bookName = BOOK_NAMES[state.book] || "심화";
+    if ($("bankIntro")) $("bankIntro").textContent = `원본 ${bookName} 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.`;
+    if ($("treeStandard")) $("treeStandard").textContent = `${bookName} 문제은행`;
   }
 
   function bindSegment(containerId, dataKey, stateKey, transform = value => value) {
@@ -508,6 +537,11 @@
       if (stateKey === "grade" || stateKey === "term") {
         updateApprovalButtons();
         state.unitId = "";
+        renderUnitOptions();
+        renderCatalog();
+      } else if (stateKey === "book") {
+        state.unitId = "";
+        updateApprovalButtons();
         renderUnitOptions();
         renderCatalog();
       } else if (stateKey === "level") {
@@ -705,12 +739,18 @@
           : 1;
   }
 
+  // 2026-11-30 원장님 기준: 문제 묶음은 언제나 다단. 무거운 문제도 한 쪽을 혼자 차지하지 않고
+  // 반쪽(한 단)에 놓이도록 쪽 나누기에서는 무게를 3(한 쪽에 두 문제)까지만 센다.
+  function layoutWeight(question) {
+    return Math.min(3, problemWeight(question));
+  }
+
   function paginateWeightedProblems(questions) {
     const pages = [];
     let page = [];
     let weight = 0;
     questions.forEach(question => {
-      const questionWeight = problemWeight(question);
+      const questionWeight = layoutWeight(question);
       if (page.length && weight + questionWeight > 6) {
         pages.push(page);
         page = [];
@@ -724,16 +764,16 @@
   }
 
   function paginateProblems(questions) {
-    if (questions.length && questions.every(question => problemWeight(question) < 3)) {
+    if (questions.length && questions.every(question => layoutWeight(question) < 3)) {
       return chunk(questions, 4).map(page => ({ questions: page, paired: true, fourUp: true }));
     }
     // A large question must not disable four-up layout for every other page.
     // Keep the existing larger-question layout, while grouping adjacent short
     // questions into their own four-up pages in the original order.
-    if (questions.some(question => problemWeight(question) < 3)) {
+    if (questions.some(question => layoutWeight(question) < 3)) {
       const runs = [];
       for (const question of questions) {
-        const short = problemWeight(question) < 3;
+        const short = layoutWeight(question) < 3;
         if (!runs.length || runs[runs.length - 1].short !== short) runs.push({ short, questions: [] });
         runs[runs.length - 1].questions.push(question);
       }
@@ -755,7 +795,7 @@
 
     for (let index = 0; index < questions.length;) {
       const question = questions[index];
-      if (problemWeight(question) >= 6) {
+      if (layoutWeight(question) >= 6) {
         flushPage();
         pages.push({ questions: [question], paired: false });
         index += 1;
@@ -764,9 +804,9 @@
 
       const row = [question];
       const next = questions[index + 1];
-      if (next && problemWeight(next) < 6) row.push(next);
+      if (next && layoutWeight(next) < 6) row.push(next);
       const rowHeight = row.every(item => item.prompt.includes("source42-pac2m3")) ? 1.5
-        : row.some(item => problemWeight(item) >= 3) ? 2 : 1;
+        : row.some(item => layoutWeight(item) >= 3) ? 2 : 1;
       if (page.length && height + rowHeight > 3) flushPage();
       page.push(...row);
       height += rowHeight;
@@ -815,6 +855,44 @@
     return container.innerHTML;
   }
 
+  // 2026-11-30 원장님 기준: 문제 그림은 책처럼 흑백·가는 선. 그림마다 가장 많이 쓴 선 굵기를 1.2로 맞추고
+  // 나머지 선은 같은 비율로 줄인다(강조된 굵은 선은 2.6 이상 유지). 문제 글에 색 이름이 나오면 색을 그대로 둔다.
+  const FIGURE_COLOR_WORDS = /(빨간|빨강|파란|파랑|노란|노랑|초록|녹색|주황|보라|분홍|하늘색)/;
+  function thinFigureLines(svg) {
+    if (svg.parentElement?.closest("svg")) return;
+    const shapes = [...svg.querySelectorAll("line,path,polyline,polygon,rect,circle,ellipse")];
+    const widths = shapes.map(shape => {
+      const style = getComputedStyle(shape);
+      return style.stroke === "none" ? 0 : parseFloat(style.strokeWidth) || 0;
+    });
+    const counts = new Map();
+    widths.forEach(width => {
+      if (width <= 0) return;
+      const key = Math.round(width * 10) / 10;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    if (!counts.size) return;
+    const base = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+    if (base <= 1.3) return;
+    const factor = 1.2 / base;
+    shapes.forEach((shape, index) => {
+      const width = widths[index];
+      if (width <= 0) return;
+      // 기본 선보다 눈에 띄게 굵은 선은 문제의 "굵은 선"·외곽 강조이므로 2.6 이상으로 남긴다.
+      const next = width > base * 1.4 ? Math.max(width * factor, Math.min(width, 2.6)) : width * factor;
+      shape.style.setProperty("stroke-width", next.toFixed(2), "important");
+    });
+  }
+
+  function bookStyleProblemFigures(root) {
+    root.querySelectorAll(".question-item").forEach(item => {
+      const prompt = item.querySelector(".question-prompt");
+      if (!prompt || !prompt.querySelector("svg")) return;
+      if (FIGURE_COLOR_WORDS.test(prompt.textContent)) item.dataset.colorFigure = "true";
+      prompt.querySelectorAll("svg").forEach(thinFigureLines);
+    });
+  }
+
   function renderProblems() {
     $("problemView").innerHTML = paginateProblems(state.questions).map(({ questions: page, paired, fourUp }, pageIndex) => `<section class="print-page${paired ? " print-page--paired" : page.length === 1 ? " print-page--single" : ""}${fourUp ? " print-page--four-up" : ""}">
       <div class="page-label">문제 ${pageIndex + 1}</div>
@@ -824,6 +902,7 @@
         ${question.type.id === "5-2-u5-e1-exploration" ? `<div class="answer-line p48ex1-answers" aria-label="각 물음의 답"><span>①</span><span>②</span><span>③</span><span>④</span><span>⑤</span><span>⑥</span></div>` : '<div class="answer-line">답</div>'}
       </article>`).join("")}</div>${watermark()}
     </section>`).join("");
+    bookStyleProblemFigures($("problemView"));
   }
 
   function renderSolutions() {
@@ -982,7 +1061,9 @@
     const selected = selectedQuestionTypes();
     $("worksheetStudent").textContent = student;
     $("worksheetTitle").textContent = state.view === "problem" ? "맞춤 유사문제" : "맞춤 유사문제 정답·풀이";
-    $("worksheetMeta").textContent = `${curriculum.bankName || "심화 문제은행"} · ${worksheetDifficultyLabel()} · ${state.questions.length}문항 · ${selected.length}개 유형${state.requestedCount > state.questions.length ? ` · 요청한 ${state.requestedCount}문항 중 서로 다른 문항 ${state.questions.length}개` : ""}`;
+    const selectedBooks = new Set(selected.map(type => type.book || "simwha"));
+    const bankLabel = curriculum.bankName || (([...selectedBooks].map(book => BOOK_NAMES[book] || "심화").join("·") || "심화") + " 문제은행");
+    $("worksheetMeta").textContent = `${bankLabel} · ${worksheetDifficultyLabel()} · ${state.questions.length}문항 · ${selected.length}개 유형${state.requestedCount > state.questions.length ? ` · 요청한 ${state.requestedCount}문항 중 서로 다른 문항 ${state.questions.length}개` : ""}`;
     $("problemView").hidden = state.view !== "problem";
     $("solutionView").hidden = state.view !== "solution";
     $("answerKeyView").hidden = true;
@@ -1226,6 +1307,7 @@
 
   bindSegment("gradeFilter", "grade", "grade", Number);
   bindSegment("termFilter", "term", "term", Number);
+  if ($("bookFilter")) bindSegment("bookFilter", "book", "book");
   function refreshDifficultyButtons() {
     $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => {
       const value = Number(button.dataset.difficulty);
@@ -1445,6 +1527,7 @@
   const reviewType = sourceQuestionType(typeById.get(params.get("type")));
   if (reviewType?.generator && !reviewType.reviewLocked && bankAccess.canAccess(reviewType.grade, reviewType.term)) {
     state.level = "simwha";
+    state.book = reviewType.book || "simwha";
     state.grade = reviewType.grade;
     state.term = reviewType.term;
     state.unitId = reviewType.unitId;
@@ -1454,6 +1537,7 @@
     refreshSegments("gradeFilter", "grade", state.grade);
     refreshSegments("termFilter", "term", state.term);
     refreshSegments("difficultyFilter", "difficulty", state.difficulty);
+    updateApprovalButtons();
   }
   if (curriculum.startCollapsed) curriculum.semesters.forEach(semester => semester.units.forEach(unit => state.collapsedUnits.add(unit.id)));
   ensurePreviewPopover();
@@ -1467,11 +1551,11 @@
       if (!state.questions.length) return null;
       const selected = selectedQuestionTypes();
       return {
-        v: 1, seed: state.lastSeed, grade: state.grade, term: state.term, count: state.requestedCount || state.count,
+        v: 1, seed: state.lastSeed, grade: state.grade, term: state.term, book: state.book, count: state.requestedCount || state.count,
         difficulty: state.difficulty, mix: state.mixDifficulty, difficulties: [...state.difficulties], semesters: [...state.extraSemesters],
         selected: selected.map(type => type.id),
         questions: state.questions.map(question => ({ t: question.type.id, d: question.difficultyValue })),
-        units: [...new Set(selected.map(type => `${type.unitNumber}단원 ${type.unitName}`))],
+        units: [...new Set(selected.map(type => `${type.book === "silryeok" ? "실력 " : ""}${type.unitNumber}단원 ${type.unitName}`))],
         sheets: [...new Set(selected.map(type => type.subunitName))],
         names: Object.fromEntries(selected.map(type => [type.id, typeDisplayName(type)])),
         label: worksheetDifficultyLabel()
@@ -1487,6 +1571,7 @@
       state.grade = sameSemester ? first.grade : (recipe.grade || first.grade);
       state.term = sameSemester ? first.term : (recipe.term || first.term);
       state.extraSemesters = new Set(ids.map(id => typeById.get(id)).filter(type => type.grade !== state.grade || type.term !== state.term).map(type => semesterKey(type.grade, type.term)));
+      state.book = first.book || "simwha";
       state.unitId = ""; state.search = ""; $("typeSearchInput").value = "";
       state.selected = new Set(ids);
       state.mixDifficulty = Boolean(recipe.mix);

@@ -31,8 +31,8 @@ const solvers={
 };
 function km(won,unit,group,cm){assert.equal(won%unit,0n);const count=won/unit;assert.equal(count%group,0n);const total=count/group*cm;assert.equal(total%100000n,0n,'km로 나누어 떨어지지 않음');return total/100000n;}
 function line(h){const marks=[...h.matchAll(/data-marker-index="(\d+)"[^>]*>[\s\S]*?<text[^>]*>([^<]*)<\/text>/g)].map(m=>({i:BigInt(m[1]),t:m[2]}));const known=marks.filter(m=>/\d/.test(m.t)),unknown=marks.filter(m=>!/\d/.test(m.t));assert.equal(known.length,2);assert.ok(unknown.length>=1);
-  // 그림의 점 위치가 눈금 번호 간격과 같은지 확인
-  const xs=[...h.matchAll(/data-marker-index="(\d+)"[^>]*><circle cx="([\d.]+)"/g)].map(m=>[+m[1],+m[2]]);const unit=(xs[1][1]-xs[0][1])/(xs[1][0]-xs[0][0]);for(const [i,x] of xs)assert.ok(Math.abs(x-xs[0][1]-(i-xs[0][0])*unit)<0.05,'눈금 위치');
+  // 그림의 표시 위치(2026-12 문제은행: 점 대신 화살표 선)가 눈금 번호 간격과 같은지 확인
+  const xs=[...h.matchAll(/data-marker-index="(\d+)"[^>]*><(?:circle cx|line x1)="([\d.]+)"/g)].map(m=>[+m[1],+m[2]]);const unit=(xs[1][1]-xs[0][1])/(xs[1][0]-xs[0][0]);for(const [i,x] of xs)assert.ok(Math.abs(x-xs[0][1]-(i-xs[0][0])*unit)<0.05,'눈금 위치');
   const a=amount(known[0].t),b=amount(known[1].t),gap=known[1].i-known[0].i;assert.equal((b-a)%gap,0n);const step=(b-a)/gap;return{values:unknown.map(u=>({label:u.t,value:a+(u.i-known[0].i)*step}))};}
 function same(no,expected,answer,prompt){
   if(no===4)return assert.equal(answer.replace(/\s/g,''),expected.replace(/\s/g,''),prompt);
