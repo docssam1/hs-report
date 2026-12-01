@@ -107,7 +107,7 @@ for(const width of [1280,390]){
 
   // ---- 4학년 유사문제 은행: 같은 저장 기능, 은행별로 따로 보인다
   const c4=await ctxFor(width);const e=await c4.newPage();
-  await e.goto(base+'/elementary4/index.html');await e.waitForSelector('#typeList .tree-type',{timeout:60000});
+  await e.goto(base+'/elementary4/index.html');await e.waitForSelector('#typeList .tree-unit-toggle',{timeout:60000});await e.click('.tree-unit-toggle >> nth=0');
   await e.waitForSelector('.selection-head .sv-open');
   assert.equal(await e.$eval('.sv-open b',x=>x.hidden),true,'테스트 문제은행 기록은 여기에 안 보임');
   await pick(e,2);await e.fill('#questionCountInput','4');await e.click('#generateButton');await built(e);await toast(e,/내 문제지에 저장/);

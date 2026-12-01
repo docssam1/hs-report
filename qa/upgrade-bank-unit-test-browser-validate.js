@@ -111,8 +111,18 @@ for(const width of [1920,1280,390]){
   await ctx.close();
 }
 // 4학년 유사문제 은행은 이름이 그대로다
-{const ctx=await ctxFor(1280);const p=await ctx.newPage();await p.goto(base+'/elementary4/index.html');await p.waitForSelector('#typeList .tree-type',{timeout:60000});
- assert.equal(await p.getAttribute('.tree-unit-toggle','aria-expanded'),'true','4학년 은행은 전처럼 열린 채 시작');
+{const ctx=await ctxFor(1280);const p=await ctx.newPage();await p.goto(base+'/elementary4/index.html');await p.waitForSelector('#typeList .tree-unit-toggle',{timeout:60000});
+ // 2026-12-02: 4학년 은행도 단원이 접힌 채 시작하고(화살표로 열림), 마우스를 올리면 예시 문제가 뜬다
+ assert.equal(await p.getAttribute('.tree-unit-toggle','aria-expanded'),'false','4학년 은행도 접힌 채 시작');
+ assert.equal(await p.$$eval('.tree-type',e=>e.filter(x=>x.offsetParent).length),0);
+ await p.click('.tree-unit-toggle >> nth=0');assert.equal(await p.getAttribute('.tree-unit-toggle','aria-expanded'),'true');
+ await p.mouse.move(2,2);await p.locator('.tree-type:visible .tree-type-copy').nth(1).hover();
+ await p.waitForSelector('.tb-hover:not([hidden]) .question-prompt');
+ const hv=await p.$eval('.tb-hover',e=>({meta:e.querySelector('small').textContent,name:e.querySelector('b').textContent,len:e.querySelector('.question-prompt').textContent.trim().length,r:e.getBoundingClientRect().toJSON()}));
+ assert.match(hv.meta,/4학년 1학기 · 1단원 .* · 심화 기준/);assert.ok(hv.len>10,'예시 문제');assert.ok(hv.r.right<=1280&&hv.r.left>=0,'화면 안');
+ assert.equal(hv.name,await p.locator('.tree-type:visible .tree-type-copy strong').nth(1).innerText());
+ if(shots)await p.screenshot({path:shots+'/e4-hover-1280.png'});
+ await p.mouse.move(2,2);await p.waitForTimeout(300);assert.equal(await p.$eval('.tb-hover',e=>e.hidden),true,'마우스를 떼면 닫힘');
  assert.deepEqual(await p.$$eval('#difficultyFilter button',e=>e.map(x=>x.textContent)),['심화 쉬움','심화 기준','심화 어려움']);
  assert.match(await p.innerText('#typeList'),/원문 [\s\S]*4학년 1학기 · 심화 기준/);assert.match(await p.innerText('.tree-subunit-head'),/소단원 01/);await ctx.close();}
 // 입장 확인: 승급과정 문제은행 권한이 있는 학생만

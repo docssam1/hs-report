@@ -17,7 +17,9 @@ const prompts=p=>p.$$eval('#problemView article',e=>e.map(x=>x.innerText.replace
 const units=p=>p.$$eval('.tree-unit-toggle strong',e=>e.map(x=>x.textContent.trim()));
 for(const width of [1280,390]){
   const ctx=await ctxFor(width);const p=await ctx.newPage();
-  await p.goto(base+'/elementary4/index.html');await p.waitForSelector('#typeList .tree-type',{timeout:90000});
+  await p.goto(base+'/elementary4/index.html');await p.waitForSelector('#typeList .tree-unit-toggle',{timeout:90000});
+  const openAll=async()=>{for(let i=0;i<10;i+=1){const t=p.locator('.tree-unit-toggle[aria-expanded="false"]');if(!await t.count())break;await t.first().click();}};
+  assert.equal(await p.$$eval('.tree-type',e=>e.filter(x=>x.offsetParent).length),0,'처음에는 단원이 접혀 있음');
   // 4학년만, 교재 칸이 보인다
   const info=await p.evaluate(()=>{const C=HSE_CURRICULUM;const n=(sem,book)=>sem.units.filter(u=>(u.book||'simwha')===book).reduce((a,u)=>a+u.subunits.reduce((x,s)=>x+s.types.length,0),0);
     return {grades:[...new Set(C.semesters.map(s=>s.grade))],counts:C.semesters.map(s=>[s.id,n(s,'simwha'),n(s,'silryeok')]),
@@ -33,6 +35,7 @@ for(const width of [1280,390]){
   assert.deepEqual(await p.$$eval('#difficultyFilter button',e=>e.map(x=>x.textContent)),['실력 쉬움','실력 기준','실력 어려움']);
   assert.match(await p.innerText('#bankIntro'),/원본 실력 문제/);assert.equal(await p.innerText('#treeStandard'),'실력 문제은행');
   assert.equal((await units(p)).length,6,'실력 6단원');
+  assert.equal(await p.$$eval('.tree-type',e=>e.filter(x=>x.offsetParent).length),0,'실력도 접힌 채');await openAll();
   assert.ok(await p.$$eval('.tree-type',e=>e.filter(x=>x.offsetParent).length)>=300,'실력 유형이 보임');
   assert.ok((await p.innerText('#typeList')).includes('실력 원문'),'실력 원문 표시');
   if(shots)await p.screenshot({path:shots+'/silryeok-'+width+'.png'});

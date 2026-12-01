@@ -29,6 +29,7 @@ const INJECT=';(function(D){var F='+JSON.stringify(F)+';if(D.archiveFolders.inde
     out.semesters=await p.evaluate(()=>window.HSE_CURRICULUM.semesters.map(s=>s.grade+'-'+s.term));
     out.title=await p.title();
     out.brand=await p.evaluate(()=>/LETE-ON/.test(document.body.innerText));
+    await p.click('.tree-unit-toggle >> nth=0').catch(()=>{});   // 2026-12-02: 단원이 접힌 채 시작한다
     const boxes=await p.$$('#typeTree input[type=checkbox], input[type=checkbox][data-type-id]');
     out.boxes=boxes.length;
     for(const bx of boxes.slice(0,3)){try{await bx.check({force:true})}catch(e){}}

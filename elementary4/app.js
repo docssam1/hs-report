@@ -1561,6 +1561,21 @@
         label: worksheetDifficultyLabel()
       };
     },
+    // 2026-12-02: 마우스를 올렸을 때 띄우는 예시 문제(elementary4/hover.js). 누르면 열리는 미리보기와 같은 문항을 쓴다.
+    preview(typeId) {
+      const type = typeById.get(typeId);
+      if (!type) return null;
+      const target = commonQuestionType(type) || type;
+      if (!target.generator || target.reviewLocked || !bankAccess.canAccess(target.grade, target.term)) return null;
+      const variant = type.commonPublicVariant ?? (target.generationMode === "fixed-verified-pool" ? 0 : target.variant ?? 0);
+      const generated = generatorApi.generate(target, currentLevel().rank, state.difficulty, hash(`preview:${target.id}`), variant);
+      if (!generated || !generated.prompt) return null;
+      return {
+        title: typeDisplayName(type),
+        meta: `${type.grade}학년 ${type.term}학기 · ${type.unitNumber}단원 ${type.unitName} · ${currentDifficultyLabel()}`,
+        html: renderMathNotation(generated.prompt)
+      };
+    },
     // options.fresh: 같은 유형·난이도로 숫자만 새로 / options.only: 이 유형만(틀린 문제) / options.count: 문항 수
     restore(recipe, options = {}) {
       const wanted = (options.only || recipe.selected || []).map(id => sourceQuestionType(typeById.get(id))).filter(isReadyType);
