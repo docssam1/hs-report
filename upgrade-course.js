@@ -52,6 +52,7 @@
     '.up-pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #1b2340;}.up-pbtn:focus-visible{outline:3px solid #2456c4;outline-offset:4px;}' +
     '#rm-upg .up-pbtn.t1{background:#141b5d;color:#fff;}#rm-upg .up-pbtn.t1:hover{background:#1f2a80;}' +
     '#rm-upg .up-pbtn.t2{background:#3f6fe0;color:#fff;}#rm-upg .up-pbtn.t2:hover{background:#3561cc;}' +
+    '#rm-upg .up-pbtn.t3{background:#7b55c7;color:#fff;}#rm-upg .up-pbtn.t3:hover{background:#6a46b3;}' +
     '.up-pbtn-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;border:2px solid #1b2340;background:#fff;color:#141b5d;flex:none;}' +
     '.up-pbtn-ic .hs-li{width:30px;height:30px;}' +
     '.up-pbtn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}' +
@@ -235,9 +236,11 @@
     return '<' + tag + ' class="up-pbtn ' + cls + '" ' + attrs + '><span class="up-pbtn-ic">' + (I ? I.icon(icon) : '') + '</span>' +
       '<span class="up-pbtn-t"><b>' + title + '</b><small>' + desc + '</small></span><span class="up-pbtn-go">열기 ›</span></' + tag + '>';
   }
-  function programHtml(test, elem) {
+  function programHtml(test, elem, level) {
     var h = '<section class="up-sec up-program' + (test ? ' up-bank' : '') + '" aria-labelledby="up-h-bank">' +
       head('bank', 'up-h-bank', '문제은행 program', '수업 시험지와 같은 유형을 연습하거나, 4학년 전체 유형에서 문제를 만들어요.') + '<div class="up-prog">';
+    /* 2026-12-02: LEVEL UP 교재 문제마다 힌트·설명·한 문제 다 풀어보기(MISSION 과제 도움). 입장은 '승급 복습강의' 폴더 권한 */
+    if (level) h += progButton('a', 'href="levelup/index.html" target="_blank" rel="noopener" data-e4 data-levelup', 't3', 'clipboard', 'LEVEL UP 학습 도우미', '교재 문제를 풀고 힌트·핵심 설명·한 문제 다 풀어보기로 복습해요. MISSION 과제 도움도 있어요.');
     if (test) h += progButton('a', 'href="testbank/index.html" target="_blank" rel="noopener" data-e4 data-testbank', 't1', 'pencil', '테스트 문제은행', '수업 시험지에서 시험지·유형을 골라 유사문제를 만들어요.');
     if (elem) h += progButton('a', 'href="elementary4/index.html" target="_blank" rel="noopener" data-e4', 't2', 'book', '4학년 유사문제 은행', '4-1·4-2 단원과 유형을 골라 심화 유사문제를 만들어요.');
     return h + '</div>' + (test ? dailyBox() : '') + '</section>';
@@ -259,7 +262,7 @@
       '<div class="up-hero-c"><h2 class="disp">' + (student() ? esc(student()) + '의 ' : '') + '편입·승급과정</h2><p>강의로 복습하고, 시험지로 확인하고,<br>자료실 책으로 다져서 한 칸씩 올라가요.</p>' +
         '<a class="up-manual" href="manual-upg.html" target="_blank" rel="noopener">' + (I ? I.icon('clipboard') : '') + '사용법 보기</a></div></section>';
     if (canFolder(F.lec)) h += lecHtml();
-    if (canFolder(F.bank) || canFolder(F.book)) h += programHtml(canFolder(F.bank), canFolder(F.book));
+    if (canFolder(F.bank) || canFolder(F.book) || canFolder(F.lec)) h += programHtml(canFolder(F.bank), canFolder(F.book), canFolder(F.lec));
     if (canFolder(F.book)) h += bookHtml();
     panel.innerHTML = h;
     var fold = panel.querySelector('#up-daily');

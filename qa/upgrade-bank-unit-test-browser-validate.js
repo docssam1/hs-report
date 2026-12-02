@@ -32,8 +32,8 @@ for(const width of [1920,1280,390]){
   if(shots)await p.locator('#rm-upg .up-sec').first().screenshot({path:shots+'/lec-'+width+'.png'});
   // ---- 문제은행 program
   assert.equal(await p.innerText('#rm-upg .up-program .up-h'),'문제은행 program');
-  assert.deepEqual(await p.$$eval('#rm-upg .up-pbtn b',e=>e.map(x=>x.textContent)),['테스트 문제은행','4학년 유사문제 은행']);
-  assert.deepEqual(await p.$$eval('#rm-upg a.up-pbtn',e=>e.map(x=>x.getAttribute('href'))),['testbank/index.html','elementary4/index.html']);
+  assert.deepEqual(await p.$$eval('#rm-upg .up-pbtn b',e=>e.map(x=>x.textContent)),['LEVEL UP 학습 도우미','테스트 문제은행','4학년 유사문제 은행']);
+  assert.deepEqual(await p.$$eval('#rm-upg a.up-pbtn',e=>e.map(x=>x.getAttribute('href'))),['levelup/index.html','testbank/index.html','elementary4/index.html']);
   for(const s of ['#rm-upg [data-testbank]','#rm-upg a.up-pbtn.t2'])assert.ok((await box(s)).h>=90,'큰 버튼');
   assert.ok(!(await p.innerText('#rm-upg')).includes('유사문제 학습'));assert.equal(await p.$$eval('.ub-practice,.ub-prac,.tb',e=>e.length),0,'예전 선택 화면 없음');
   await noOverflow(p,'program');
