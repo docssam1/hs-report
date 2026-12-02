@@ -10,7 +10,6 @@
   var D = root.GFIELD_DATA || {};
   var UNITS = [[1, '큰 수'], [2, '각도'], [3, '곱셈과 나눗셈'], [4, '평면도형의 이동'], [5, '막대그래프'], [6, '규칙 찾기']];
   var KEY = 'gfield_levelup_public_v1';
-  var MISSION_WALK_LIMIT = 1;
   var wide = root.matchMedia('(min-width: 960px)');
   var BOARD = root.LEVELUP_BOARD || { has: function () { return false; } };
 
@@ -80,8 +79,6 @@
   }
 
   /* ---------- 오른쪽 TV 화면 ---------- */
-  function owners(sec) { return mine().walk[sec.id] || []; }
-  function mayWalk(f) { var o = owners(f.section); return f.section.kind !== 'mission' || o.indexOf(f.item.id) >= 0 || o.length < MISSION_WALK_LIMIT; }
 
   function board(f) {
     var it = f.item, n = it.steps.length, li = function (t, i) { return '<li value="' + (i + 1) + '">' + esc(t) + '</li>'; };
@@ -105,7 +102,7 @@
   function renderScreen() {
     var f = INDEX[state.id], el = $('lvScreen');
     if (!f) { el.innerHTML = '<div class="tv-wait"><p>문제 번호를 고르세요.</p></div>'; return; }
-    var it = f.item, sec = f.section, m = markOf(mine(), it.id), can = mayWalk(f), own = INDEX[owners(sec)[0]], marks = '';
+    var it = f.item, sec = f.section, m = markOf(mine(), it.id), marks = '';
     for (var i = 0; i < 6; i += 1) marks += '<i>' + esc(student()) + ' 지필드 영재교육</i>';
     var bd = state.tab === 'walk' && BOARD.has(it.id) ? BOARD.render(it.id, it.img, Math.min(state.step, it.steps.length), state.fresh) : null;
     state.drawMs = bd ? bd.ms : 0; state.fresh = false;
@@ -115,8 +112,7 @@
         '<div class="tv-problem"><figure>' + (bd ? bd.svg : '<img src="' + esc(it.img) + '" alt="' + esc(sec.title + ' ' + no(it) + '번 문제') + '">') + '<span class="tv-wm" aria-hidden="true">' + marks + '</span></figure>' + (it.note ? '<p class="tv-note">' + esc(it.note) + '</p>' : '') +
           '</div>' +
         '<div class="tv-explain">' + answerForm(it) + '<div class="tv-tabs" role="group" aria-label="설명 고르기">' +
-            [['hint', '힌트'], ['key', '핵심 설명'], ['walk', '풀이']].map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (state.tab === t[0]) + '"' + (t[0] === 'walk' && !can ? ' disabled' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
-          (sec.kind === 'mission' ? '<p class="tv-rule">' + (can ? 'MISSION은 과제입니다. 풀이는 한 쪽에 한 문제만 볼 수 있어요.' : '이 쪽에서는 ' + esc(own ? no(own.item) : '') + '번 풀이를 골랐어요. 이 문제는 힌트와 핵심 설명으로 풀어 보세요.') + '</p>' : '') +
+            [['hint', '힌트'], ['key', '핵심 설명'], ['walk', '그림 판서 풀이']].map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (state.tab === t[0]) + '"' + '>' + t[1] + '</button>'; }).join('') + '</div>' +
           '<div class="tv-board" aria-live="polite">' + board(f) + '</div></div>' +
       '</div>' +
       '<footer class="tv-foot"><button type="button" data-go="-1"' + (f.at ? '' : ' disabled') + '>이전 문제</button><div class="tv-mark" role="group" aria-label="내 표시"><button type="button" data-mark="again" aria-pressed="' + (m === 'again') + '">다시 볼래요</button><button type="button" data-mark="ok" aria-pressed="' + (m === 'ok') + '">이해했어요</button></div><button type="button" data-go="1"' + (f.at < f.unit.order.length - 1 ? '' : ' disabled') + '>다음 문제</button></footer>';
@@ -161,15 +157,6 @@
     renderList(); var again = q(key); if (again) again.focus({ preventScroll: true });
   });
 
-  function openWalk(f) {
-    if (!mayWalk(f)) return false;
-    if (f.section.kind === 'mission' && owners(f.section).indexOf(f.item.id) < 0) {
-      if (!confirm('MISSION 풀이는 한 쪽에 한 문제만 볼 수 있어요. ' + no(f.item) + '번을 고를까요?')) return false;
-      var me = mine(), sid = f.section.id;
-      me.walk[sid] = (me.walk[sid] || []).concat(f.item.id); me.walkT[sid] = Date.now(); save(me);
-    }
-    return true;
-  }
   /* 판서를 이어서 본다: 펜이 다 그어지고 읽을 시간을 준 뒤 다음 단계로. 정답이 나오면 멈춘다. */
   function playOn(f, now) {
     var n = f.item.steps.length;
@@ -185,13 +172,11 @@
     var b = e.target.closest('button,a[data-act]'), f = INDEX[state.id]; if (!b || b.disabled || !f) return;
     if (b.closest('form[data-check]')) return;
     var d = b.dataset, focus = [];
-    if (d.act === 'sim') { try { sessionStorage.setItem('gfield_elem4_handoff', JSON.stringify({ student: student(), issuedAt: Date.now() })); } catch (err) {} return; }
     if (d.act === 'play') { if (state.play) { stopPlay(); renderScreen(); } else playOn(f, true); var pb = q('[data-act="play"]'); if (pb) pb.focus({ preventScroll: true }); return; }
     if (!d.mark) stopPlay();
     if (d.act === 'list') { if (history.state && history.state.lv) history.back(); else { history.replaceState(null, '', location.pathname + location.search); toList(); } return; }
     if (d.go) { pick(f.unit.order[f.at + Number(d.go)], 'replace'); var g = q('[data-go="' + d.go + '"]'); if (wide.matches && g && !g.disabled) g.focus(); return; }
     if (d.tab) {
-      if (d.tab === 'walk' && !openWalk(f)) return;
       state.tab = d.tab; focus = ['[data-tab="' + d.tab + '"]'];
       if (d.tab === 'hint') state.hint = Math.max(1, state.hint);
       if (d.tab === 'walk') { state.fresh = !state.step; state.step = Math.max(1, state.step); }
@@ -227,5 +212,5 @@
   if (!INDEX[last] || INDEX[last].unit.unit !== state.unit) last = MERGED[state.unit] ? MERGED[state.unit].order[0] : '';
   if (INDEX[hash]) pick(hash, '');
   else { pick(last, ''); if (!wide.matches) document.body.classList.remove('watching'); }
-  root.GFIELD_LEVELUP = { merged: MERGED, index: INDEX, MISSION_WALK_LIMIT: MISSION_WALK_LIMIT };
+  root.GFIELD_LEVELUP = { merged: MERGED, index: INDEX };
 })(window);
