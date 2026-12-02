@@ -3,35 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#eaf3ff">
+  <meta name="theme-color" content="#141b5d">
   <title>LEVEL UP 학습 도우미 | G-FIELD 편입·승급</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=20261202-lv1">
+  <link rel="stylesheet" href="./styles.css?v=20261202-tv-finish">
   <script src="../data.js"></script>
   <script src="../student-access-policy.js"></script>
   <script>window.GFIELD_GATE_FOLDER='승급 복습강의';</script>
   <script src="../elementary4/gate.js?v=20261128-testbank"></script>
 </head>
 <body>
-  <header class="lv-top">
-    <a class="lv-back" href="../index.html">← 자료실</a>
-    <div class="lv-brand"><small>G-FIELD 편입·승급</small><h1>LEVEL UP 4-1 학습 도우미</h1></div>
-    <span class="lv-who" id="lvWho"></span>
-  </header>
-  <main class="lv-main">
-    <nav class="lv-units" id="lvUnits" aria-label="단원 고르기"></nav>
-    <section class="lv-unit" id="lvUnit" aria-live="polite"></section>
-  </main>
-  <script src="../hs-auth.js?v=20261203-lv2"></script>
-  <script src="../bank-saved-store.js?v=20261203-lv2"></script>
-  <script src="./store.js?v=20261203-lv2"></script>
-  <script src="./check.js?v=20261203-lv2"></script>
-  <script src="./data-u2.js?v=20261203-lv2"></script>
-  <script src="./data-u1a.js?v=20261203-lv2"></script>
-  <script src="./data-u1b.js?v=20261203-lv2"></script>
-  <script src="./data-u2-concept.js?v=20261203-lv2"></script>
-  <script src="./data-u2-mission.js?v=20261203-lv2"></script>
-  <script src="./app.js?v=20261203-lv2"></script>
+  <div class="tv" id="tv">
+    <aside class="tv-menu" aria-label="단원과 문제 고르기">
+      <header class="tv-brand">
+        <a class="tv-exit" href="../index.html">← 자료실</a>
+        <h1>LEVEL UP 4-1 학습 도우미</h1>
+        <p id="lvWho"></p>
+      </header>
+      <nav class="tv-units" id="lvUnits" aria-label="단원"></nav>
+      <div class="tv-list" id="lvList"></div>
+    </aside>
+    <main class="tv-set">
+      <section class="tv-screen" id="lvScreen" aria-label="설명 화면" tabindex="-1"></section>
+    </main>
+  </div>
+  <div class="tv-doors" id="lvDoors" aria-hidden="true"><i></i><i></i></div>
+  <script src="../hs-auth.js?v=20261202-tv-finish"></script>
+  <script src="../bank-saved-store.js?v=20261202-tv-finish"></script>
+  <script src="./store.js?v=20261202-tv-finish"></script>
+  <script src="./check.js?v=20261202-tv-finish"></script>
+  <script src="./data-u2.js?v=20261202-tv-finish"></script>
+  <script src="./data-u1a.js?v=20261202-tv-finish"></script>
+  <script src="./data-u1b.js?v=20261202-tv-finish"></script>
+  <script src="./data-u2-concept.js?v=20261202-tv-finish"></script>
+  <script src="./data-u2-mission.js?v=20261202-tv-finish"></script>
+  <script src="./data-z-repair.js?v=20261202-tv-finish"></script>
+  <script src="./board.js?v=20261202-tv-finish"></script>
+  <script src="./board-u1a.js?v=20261202-tv-finish"></script>
+  <script src="./board-u1b.js?v=20261202-tv-finish"></script>
+  <script src="./board-u1c.js?v=20261202-tv-finish"></script>
+  <script src="./board-u2a.js?v=20261202-tv-finish"></script>
+  <script src="./board-u2b.js?v=20261202-tv-finish"></script>
+  <script src="./board-u2c.js?v=20261202-tv-finish"></script>
+  <script src="./board-z-repair.js?v=20261202-tv-finish"></script>
+  <script src="./app.js?v=20261202-tv-finish"></script>
 </body>
 </html>
