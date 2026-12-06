@@ -1254,6 +1254,21 @@
     const hf=window.GFIELD_HF_LINK&&window.GFIELD_HF_LINK.isBook(b,l.url)?' data-hf-report-link="1"':'';
     return `<a class="${cls}" href="${escAttr(bookLinkUrl(b,l.url))}"${hf}${destination}>${inner}</a>`;
   }
+  /* 첫 영상이 끝나면 두 번째 영상을 지정한 시각부터 이어서 재생 (YouTube IFrame API) */
+  function mountChainedVideo(first,second,start){
+    function make(){
+      const el=document.getElementById('bv-chain'); if(!el) return;
+      const iframe=document.createElement('div'); el.appendChild(iframe);
+      let moved=false;
+      new YT.Player(iframe,{videoId:first,width:'100%',height:'100%',playerVars:{rel:0},events:{onStateChange:function(e){
+        if(e.data===YT.PlayerState.ENDED&&!moved){ moved=true; e.target.loadVideoById({videoId:second,startSeconds:start}); }
+      }}});
+    }
+    if(window.YT&&YT.Player){ make(); return; }
+    const prev=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=function(){ if(prev) try{prev();}catch(_){} make(); };
+    if(!document.getElementById('yt-iframe-api')){ const s=document.createElement('script'); s.id='yt-iframe-api'; s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
+  }
   function openBook(b){
     if(!b) return;
     if(b.accessKey&&!canSeeBook(b)){ toast('이 교재는 별도 승인된 학생만 열람할 수 있습니다.'); return; }
@@ -1292,7 +1307,13 @@
     }
     if(mode==='embed'){
       stage.className='bv-stage split';
-      stage.innerHTML=`<div class="bv-vid"><iframe src="${escAttr(infoEmbed(b.video))}" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>${docPane}`;
+      const nx=b.videoNext&&ytId(b.videoNext.url)?b.videoNext:null;
+      if(nx){
+        stage.innerHTML=`<div class="bv-vid"><div id="bv-chain"></div></div>${docPane}`;
+        mountChainedVideo(ytId(b.video),ytId(nx.url),Math.max(0,parseInt(nx.start,10)||0));
+      } else {
+        stage.innerHTML=`<div class="bv-vid"><iframe src="${escAttr(infoEmbed(b.video))}" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>${docPane}`;
+      }
     } else {
       stage.className='bv-stage';
       stage.innerHTML=docPane;

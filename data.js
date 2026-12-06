@@ -3437,9 +3437,13 @@ window.GFIELD_DATA = {
     },
     {
       "folder": "승급 복습강의",
-      "title": "LEVEL UP심화 4-1-3 곱셈과 나눗셈 1,2차시",
+      "title": "LEVEL UP심화 4-1-3 곱셈과 나눗셈 1,2,3차시",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/levelup-4-1-3-textbook.pdf",
       "video": "https://youtu.be/CtuDLT5pBMU",
+      "videoNext": {
+        "url": "https://youtu.be/cpQx7wZaTkc",
+        "start": 1936
+      },
       "cover": "",
       "date": "2026-12-06",
       "links": [
