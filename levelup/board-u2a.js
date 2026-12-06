@@ -334,7 +334,7 @@
       [arc(c, 128, 0, 72, BLUE), line([c, at(c, 140, 0)], BLUE, { dash: true }), line([c, at(c, 140, 72)], BLUE, { dash: true }), mid([458, 474], '72°', BLUE, 38), mid([424, 350], '5', BLUE, 42), text(30, 782, '360°÷5=72°', { size: 42 })],
       [ang(c, 60, up, m, GREEN), text(330, 782, '긴바늘 22×6°=132°', { color: GREEN, size: 42 })],
       [line([c, [300, 680]], RED, { dash: true }), text(30, 835, '3시 3×72°=216°', { color: RED, size: 42 })],
-      [ang(c, 42, up, h, RED), text(330, 835, '22분 72°×22÷60=26.4°', { color: RED, size: 42 }), text(30, 888, '짧은바늘 216°+26.4°=242.4°', { color: RED, size: 42 })],
+      [ang(c, 42, up, h, RED), text(330, 835, '1분 1.2°  1.2°×22=26.4°', { color: RED, size: 40 }), text(30, 888, '짧은바늘 216°+26.4°=242.4°', { color: RED, size: 42 })],
       [fan(c, 110, m, h, GREEN), mid([395, 628], '110.4°', GREEN, 38), text(30, 946, '242.4°−132°=110.4°', { color: GREEN, size: 50 }), ring('110.4°')]
     ] });
   })();

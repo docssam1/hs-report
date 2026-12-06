@@ -164,7 +164,6 @@
   function openWalk(f) {
     if (!mayWalk(f)) return false;
     if (f.section.kind === 'mission' && owners(f.section).indexOf(f.item.id) < 0) {
-      if (!confirm('MISSION 풀이는 한 쪽에 한 문제만 볼 수 있어요. ' + no(f.item) + '번을 고를까요?')) return false;
       var me = mine(), sid = f.section.id;
       me.walk[sid] = (me.walk[sid] || []).concat(f.item.id); me.walkT[sid] = Date.now(); save(me);
       if (root.LEVELUP_STORE) root.LEVELUP_STORE.push('walk:' + sid, { ids: me.walk[sid], t: me.walkT[sid] });

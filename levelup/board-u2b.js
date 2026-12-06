@@ -53,31 +53,25 @@
     ] });
   })();
 
-  /* u2-m1-3: 그림 아래로 반직선 수와 예각 수를 맞춰 쓴다 */
+  /* u2-m1-3: 강의 판서 — 선 12개에서 두 개 고르기, 직각 1개 빼기 */
   (function () {
-    var o = [[61, 375], [244, 376], [427, 375]], X = [115, 300, 480, 594];
+    var o = [427, 375];
     L.add('u2-m1-3', { w: 648, h: 650, more: 20, steps: [
-      cat([line([[514, 184], [632, 184]], RED, { soft: true, w: 6 })], o.map(function (p, i) { return line([[p[0] - 1, 258], p, [p[0] + 115, p[1] + 1]], BLUE, { soft: true, w: 7 }); }), [mid(X[0], 425, '1+2=3', BLUE, 38), mid(X[1], 425, '2+2=4', BLUE, 38), mid(X[2], 425, '3+2=5', BLUE, 38), text(30, 475, '반직선 수 = 그은 선 + 직각의 두 변', { size: 36 })]),
-      [wedge(o[0], 60, 0, 90, RED), wedge(o[1], 60, 0, 90, RED), wedge(o[2], 60, 0, 90, RED), text(30, 525, '예각 = 모든 각 − 직각 1개', { color: RED, size: 40 })],
-      [],
-      [],
-      []
+      [line([[598, 184], [638, 184]], RED, { w: 4 }), line([[386, 230], [430, 230]], RED, { w: 4 }), line([[o[0], 258], o, [o[0] + 115, o[1] + 1]], BLUE, { soft: true, w: 7 }), text(30, 455, '직선 10개+직각의 두 변', { size: 40 }), text(30, 510, '=12개', { size: 42, color: RED })],
+      [text(30, 570, '두 선 고르기  12×11÷2=66', { size: 42 })],
+      [wedge(o, 60, 0, 90, RED), text(470, 455, '직각 1개', { size: 36, color: RED }), text(30, 632, '12×11÷2−1=65개', { color: GREEN, size: 48 }), ring('65개')]
     ] });
-    var s = L.data['u2-m1-3'].steps;
-    s[2] = [text(30, 577, '2+1−1=2개', { size: 40 }), text(330, 577, '3+2+1−1=5개', { size: 40 })];
-    s[3] = [mid(X[3], 425, '10+2', RED, 38), mid(X[3], 468 - 90, '12개', RED, 38), text(30, 629, '11+10+…+1=66', { size: 42 })];
-    s[4] = [text(330, 631, '66−1=65개', { color: GREEN, size: 48 }), ring('65개')];
   })();
 
-  /* u2-m1-4: □를 그림에 적고 일직선 180° */
+  /* u2-m1-4: 강의 판서 — a, b로 식 두 개를 세워 더한다 */
   (function () {
     var o = [301, 448], c = dir(o, [212, 278]), r = dir(o, [351, 266]), m = dir(o, [433, 312]);
     L.add('u2-m1-4', { w: 720, h: 600, more: 165, steps: [
-      [wedge(o, 86, r, m, RED), mid(347, 385, '□', RED, 34), arc(o, 48, 270, c, BLUE), text(162, 415, '□×3', { size: 38 })],
-      [arc(o, 68, c, 90, GREEN), text(410, 392, '□×9−12°', { size: 38, color: GREEN })],
-      [text(30, 525, '□×3+□×9−12°=180°'), text(30, 578, '□×12=192°'), text(330, 578, '□=16°', { color: RED })],
-      [mid(374, 340, '16°', RED, 34), text(30, 631, '각 ㄴㅇㄷ=16°×9−12°=132°', { color: GREEN }), text(30, 684, '(132°−16°)÷2=58°'), mid(284, 345, '58°', BLUE, 38), mid(410, 436, '58°', BLUE, 38)],
-      [wedge(o, 120, c, m, GREEN), text(30, 741, '각 ㄷㅇ', { color: GREEN, size: 50 }), text(168, 741, 'ㅁ', { color: GREEN, size: 42, sans: true }), text(212, 741, '=58°+16°=74°', { color: GREEN, size: 50 }), ring('74°')]
+      [wedge(o, 86, r, m, RED), mid(350, 388, 'a', RED, 38), arc(o, 48, 270, c, RED), text(170, 418, '3a', { size: 40, color: RED }), arc(o, 64, c, r, BLUE), mid(283, 352, 'b', BLUE, 38), arc(o, 64, m, 90, BLUE), mid(392, 432, 'b', BLUE, 38)],
+      [text(30, 525, '3a+b+a+b=180°  →  4a+2b=180°', { size: 40 })],
+      [arc(o, 108, c, 90, GREEN), text(470, 330, 'a+2b', { size: 40, color: GREEN }), text(30, 578, 'a+2b=9a−12°  →  8a−2b=12°', { size: 40, color: GREEN })],
+      [line([[30, 596], [520, 596]], BLUE, { w: 3 }), text(30, 640, '12a=192°'), text(300, 640, 'a=16°', { color: RED })],
+      [text(30, 695, '2b=180°−64°=116°', { size: 42 }), text(420, 695, 'b=58°', { color: RED, size: 42 }), text(30, 752, '각 ㄷㅇ', { color: GREEN, size: 48 }), text(165, 752, 'ㅁ', { color: GREEN, size: 40, sans: true }), text(208, 752, '=58°+16°=74°', { color: GREEN, size: 48 }), ring('74°')]
     ] });
   })();
 
@@ -120,26 +114,24 @@
     ] });
   })();
 
-  /* u2-m2-2: 두 각이 겹친 만큼 */
+  /* u2-m2-2: 강의 판서 — 바깥각 ×, ●을 구해 일직선에서 뺀다 */
   (function () {
-    var p = [363, 376], a = [199, 377], b = [457, 116], c = [196, 210], d = [488, 376], l = dir(p, b), r = dir(p, c);
-    L.add('u2-m2-2', { w: 698, h: 476, more: 240, steps: [
-      [dot(p), mid(363, 415, 'P', BLUE, 38), line([a, b, p, a], BLUE, { w: 6, soft: true }), arc(p, 42, 270, l, BLUE), mid(300, 412, '110°', BLUE, 38), text(30, 470, '180°−45°−25°=110°', { size: 42 })],
-      [line([c, d, p, c], RED, { w: 6, soft: true }), arc(p, 56, r, 90, RED), mid(430, 412, '135°', RED, 38), text(370, 470, '180°−15°−30°=135°', { size: 42, color: RED })],
-      [wedge(p, 92, r, l, GREEN), line([[150, 565], [510, 565]], BLUE, { w: 3 }), line([[150, 553], [150, 577]], BLUE, { w: 3 }), line([[510, 553], [510, 577]], BLUE, { w: 3 }), mid(555, 577, '180°', BLUE, 38), line([[150, 545], [370, 545]], BLUE, { w: 7 }), mid(205, 532, '110°', BLUE, 36), line([[240, 585], [510, 585]], RED, { w: 7 }), mid(450, 620, '135°', RED, 36), box(240, 536, 130, 58, GREEN), mid(305, 625, '㉠', GREEN, 38)],
-      [text(30, 688, '㉠=110°+135°−180°=65°', { color: GREEN, size: 48 }), ring('65°')]
+    var p = [363, 376], c = [196, 210], b = [457, 116], l = dir(p, c), rr = dir(p, b);
+    L.add('u2-m2-2', { w: 698, h: 476, more: 190, steps: [
+      [arc(p, 34, 270, l, RED, { w: 5 }), mid(318, 420, '×', RED, 40), text(30, 520, '×=15°+30°=45°', { color: RED })],
+      [arc(p, 34, rr, 90, BLUE, { w: 5 }), mid(410, 420, '●', BLUE, 34), text(330, 520, '●=45°+25°=70°')],
+      [wedge(p, 62, l, rr, GREEN), text(30, 590, '㉠=180°−(45°+70°)'), text(30, 643, '=180°−115°=65°', { color: GREEN, size: 50 }), ring('65°')]
     ] });
   })();
 
-  /* u2-m2-3: 두 왼쪽 변이 벌어진 각 */
+  /* u2-m2-3: 강의 판서 — 밑각 20°, 바깥각 35°=20°+□ */
   (function () {
     var a = [82, 387], v = [366, 387], x = [204, 431], b = [93, 461], c = [582, 569];
-    L.add('u2-m2-3', { w: 698, h: 601, more: 85, steps: [
-      [arc(a, 62, 90, dir(a, x), BLUE), mid(158, 377, '20°', BLUE, 36), arc(c, 62, dir(c, a), dir(c, v), BLUE), text(590, 590, '20°', { size: 36 }), text(30, 545, '(180°−140°)÷2=20°', { size: 42 })],
-      [dot(v, RED), text(374, 377, 'V', { color: RED, size: 38 }), line([a, v, b], RED, { w: 6, soft: true }), arc(v, 92, dir(v, b), 270, RED), mid(253, 411, '□', RED, 32)],
-      [line([a, v, x, a], BLUE, { w: 5 })],
-      [arc(x, 18, dir(x, a), dir(x, v), GREEN), mid(195, 412, '145°', GREEN, 32), text(30, 598, '180°−35°=145°', { size: 42, color: GREEN })],
-      [arc(v, 298, dir(v, b) , 270, RED), head(at(v, 298, dir(v, b)), dir(v, b) - 90, RED), text(30, 655, '□=180°−20°−145°=15°', { color: GREEN, size: 48 }), ring('15°')]
+    L.add('u2-m2-3', { w: 698, h: 601, more: 180, steps: [
+      [arc(a, 62, 90, dir(a, x), BLUE), mid(158, 377, '20°', BLUE, 36), arc(c, 62, dir(c, a), dir(c, v), BLUE), text(590, 590, '20°', { size: 36 }), text(30, 652, '(180°−140°)÷2=20°', { size: 42 })],
+      [dot(v, RED), line([a, v, b], RED, { w: 6, soft: true }), arc(v, 92, dir(v, b), 270, RED), mid(253, 411, '□', RED, 32)],
+      [line([a, v, x, a], GREEN, { w: 5 }), text(30, 708, '35°=20°+□', { size: 44, color: GREEN }), text(300, 708, '(바깥각)', { size: 36 })],
+      [text(30, 768, '□=35°−20°=15°', { color: GREEN, size: 50 }), ring('15°')]
     ] });
   })();
 
@@ -177,72 +169,71 @@
     ] });
   })();
 
-  /* u2-m3-1: 선을 따라가며 꺾이는 각의 합 = 두 바퀴 */
+  /* u2-m3-1: 강의 판서 — 선 하나를 이어 나비각, 삼각형 하나 */
   (function () {
-    var p = [[189, 174], [460, 361], [288, 315], [430, 184], [288, 425]], c = [600, 225];
-    L.add('u2-m3-1', { w: 698, h: 447, more: 180, steps: [
-      cat([line(p.concat([p[0]]), BLUE, { w: 6, soft: true })], way(p, BLUE, 0.32), bend(p, 1, 1, 60, 24), [text(500, 425, '180°−각', { color: RED, size: 40 })]),
-      cat(bend(p, 2, 1, 40, 20), bend(p, 3, 1, 40, 20), bend(p, 4, 1, 40, 20), bend(p, 0, 1, 40, 20), [spiral(c, 28, 56, 2, 1, RED), head(at(c, 56, 0), 88, RED), mid(c[0], 325, '두 바퀴 720°', RED, 38)]),
-      [text(30, 525, '180°×5−(다섯 각의 합)=720°')],
-      [text(30, 585, '900°−720°=180°', { color: GREEN, size: 50 }), ring('180°')]
+    var A = [189, 174], B = [460, 361], C = [288, 315], D = [430, 184], E = [288, 425], Q = [364, 295];
+    L.add('u2-m3-1', { w: 698, h: 447, more: 193, steps: [
+      [line([D, B], RED, { w: 5 }), dot(D, RED), dot(B, RED), text(520, 230, '나비각', { color: RED, size: 42 })],
+      [line([Q, A, E, Q], RED, { w: 7, soft: true }), line([Q, D, B, Q], RED, { w: 7, soft: true }), arc(A, 34, dir(A, B), dir(A, E), RED, { w: 5 }), arc(E, 30, dir(E, A), dir(E, D), RED, { w: 5 }), arc(D, 40, dir(D, B), dir(D, E), RED, { w: 5 }), arc(B, 40, dir(B, A), dir(B, D), RED, { w: 5 }), text(30, 505, '왼쪽 두 각의 합=새로 생긴 두 각의 합', { size: 36, color: RED })],
+      [line([C, D, B, C], BLUE, { w: 8, soft: true }), text(30, 562, '다섯 각 → 파란 삼각형의 세 각', { size: 38 })],
+      [text(30, 625, '삼각형  180°', { color: GREEN, size: 50 }), ring('180°')]
     ] });
   })();
 
-  /* u2-m3-2: 꼭짓점 7개, 두 바퀴 */
+  /* u2-m3-2: 강의 판서 — 두 선을 이어 사각형+삼각형 */
   (function () {
-    var p = [[246, 135], [537, 263], [180, 401], [180, 177], [405, 158], [377, 385], [143, 351]], c = [610, 135], num = [[222, 128], [552, 248], [192, 440], [155, 188], [400, 146], [398, 412], [128, 388]];
-    L.add('u2-m3-2', { w: 698, h: 419, more: 285, steps: [
-      cat([line(p.concat([p[0]]), BLUE, { w: 6, soft: true })], way(p, BLUE, 0.6), num.map(function (q, i) { return mid(q[0], q[1], String(i + 1), BLUE, 34); })),
-      cat.apply(null, p.map(function (q, i) { return bend(p, i, 1, 34, 18); }).concat([[spiral(c, 24, 48, 2, 1, RED), head(at(c, 48, 0), 88, RED), mid(600, 222, '두 바퀴 720°', RED, 36), text(30, 497, '180°×7−(일곱 각의 합)=720°')]])),
-      [text(30, 550, '1260°−720°=540°')],
-      [text(30, 603, '93°+95°+78°+89°+69°+72°=496°')],
-      [wedge(p[1], 60, dir(p[1], p[2]), dir(p[1], p[0]), GREEN), text(30, 661, '㉠=540°−496°=44°', { color: GREEN, size: 50 }), ring('44°')]
+    var Top = [246, 135], T = [537, 263], BL = [180, 401], TL = [180, 177], TR = [405, 158], BR = [377, 385], Lf = [143, 351];
+    L.add('u2-m3-2', { w: 698, h: 419, more: 181, steps: [
+      [line([Lf, T], RED, { w: 5 }), line([BL, BR], RED, { w: 5 }), dot(Lf, RED), dot(T, RED), dot(BL, RED), dot(BR, RED)],
+      [line([Top, T, Lf, Top], RED, { w: 8, soft: true }), line([TL, TR, BR, BL, TL], BLUE, { w: 8, soft: true }), text(570, 160, '나비각', { color: RED, size: 38 })],
+      [text(30, 472, '사각형 360°+삼각형 180°=540°', { size: 42 })],
+      [text(30, 527, '93°+95°+78°+89°+69°+72°=496°', { size: 42 })],
+      [wedge(T, 60, dir(T, BL), dir(T, Top), GREEN), text(30, 585, '㉠=540°−496°=44°', { color: GREEN, size: 50 }), ring('44°')]
     ] });
   })();
 
-  /* u2-m3-3: 작은 삼각형 4개에서 엇갈린 곳의 각 빼기 */
+  /* u2-m3-3: 강의 판서 — 이등변으로 보고 70°, 180°×4−70°×4 */
   (function () {
     var a = [274, 331], b = [318, 381], o = [369, 302], t = [397, 260], r = [418, 287], l1 = [190, 235], l2 = [168, 363], b1 = [272, 451], b2 = [377, 447], t1 = [344, 197], t2 = [459, 164], r1 = [495, 264], r2 = [481, 360];
-    function tri(x, y, z) { return line([x, y, z, x], BLUE, { w: 6, soft: true }); }
-    L.add('u2-m3-3', { w: 698, h: 469, more: 235, steps: [
-      [tri(l1, l2, a), tri(b, b1, b2), tri(t, t1, t2), tri(r, r1, r2), mid(120, 310, '180°', BLUE, 36), mid(225, 430, '180°', BLUE, 36), mid(500, 205, '180°', BLUE, 36), mid(545, 320, '180°', BLUE, 36), text(30, 520, '180°×4=720°')],
-      [wedge(a, 28, dir(a, l2), dir(a, l1), RED), mid(228, 330, '가', RED, 32), wedge(b, 26, dir(b, b2), dir(b, b1), RED), mid(320, 432, '나', RED, 32), wedge(t, 26, dir(t, t1), dir(t, t2), RED), mid(397, 224, '다', RED, 32), wedge(r, 26, dir(r, r1), dir(r, r2), RED), mid(462, 312, '라', RED, 32), text(330, 520, '가, 나, 다, 라를 뺀다', { color: RED, size: 40 })],
-      [line([a, o, b, a], GREEN, { w: 5 }), wedge(a, 24, dir(a, o), dir(a, b), RED), wedge(b, 24, dir(b, a), dir(b, o), RED), text(30, 573, '가+나=180°−40°=140°', { color: GREEN })],
-      [line([o, t, r, o], GREEN, { w: 5 }), wedge(o, 18, dir(o, t), dir(o, r), GREEN), wedge(t, 16, dir(t, r), dir(t, o), RED), wedge(r, 16, dir(r, o), dir(r, t), RED), text(30, 626, '다+라=180°−40°=140°', { color: GREEN })],
-      [text(30, 680, '720°−280°=440°', { color: GREEN, size: 50 }), ring('440°')]
+    function tri(x, y, z) { return line([x, y, z, x], BLUE, { w: 7, soft: true }); }
+    L.add('u2-m3-3', { w: 698, h: 469, more: 181, steps: [
+      [tri(l1, l2, a), tri(b, b1, b2), tri(t, t1, t2), tri(r, r1, r2), mid(120, 310, '180°', BLUE, 36), mid(225, 430, '180°', BLUE, 36), mid(500, 205, '180°', BLUE, 36), mid(545, 320, '180°', BLUE, 36), text(30, 520, '180°×4', { size: 42 })],
+      [line([a, o, b, a], GREEN, { w: 5 }), line([o, t, r, o], GREEN, { w: 5 }), text(260, 520, '180°−40°=140° → 70°, 70°', { size: 38, color: GREEN })],
+      [wedge(a, 28, dir(a, l2), dir(a, l1), RED), mid(228, 330, '70°', RED, 32), wedge(b, 26, dir(b, b2), dir(b, b1), RED), mid(320, 432, '70°', RED, 32), wedge(t, 26, dir(t, t1), dir(t, t2), RED), mid(397, 224, '70°', RED, 32), wedge(r, 26, dir(r, r1), dir(r, r2), RED), mid(462, 312, '70°', RED, 32), text(30, 575, '엇갈린 곳의 각 4개=70°씩', { size: 38, color: RED })],
+      [text(30, 635, '180°×4−70°×4=110°×4=440°', { color: GREEN, size: 44 }), ring('440°')]
     ] });
   })();
 
-  /* u2-m3-4: 가운데 사각형과 왼쪽·오른쪽 점의 한 바퀴 */
+  /* u2-m3-4: 강의 판서 — 팔각형, 360°−㉤ … 차이 360° */
   (function () {
     var t = [333, 249], l = [255, 296], b = [333, 343], r = [412, 296], g = [218, 180], n = [218, 411], d = [449, 411], e = [449, 180];
-    L.add('u2-m3-4', { w: 698, h: 441, more: 345, steps: [
-      [line([t, r, b, l, t], BLUE, { w: 6, soft: true }), arc(t, 18, dir(t, r), dir(t, l), BLUE), arc(b, 18, dir(b, l), dir(b, r), BLUE), mid(333, 290, '㉤', BLUE, 32), mid(333, 320, '㉦', BLUE, 32), mid(289, 306, '□', RED, 32), mid(378, 306, '△', RED, 32), text(30, 490, '□+△+㉤+㉦=360°', { color: RED })],
-      [arc(l, 34, dir(l, g), dir(l, t), GREEN), arc(l, 34, dir(l, b), dir(l, n), GREEN), arc(r, 34, dir(r, t), dir(r, e), GREEN), arc(r, 34, dir(r, d), dir(r, b), GREEN), text(40, 250, '㉤−㉠', { size: 38, color: GREEN }), line([[150, 240], [250, 256]], GREEN, { w: 2 }), text(40, 366, '㉦−㉡', { size: 38, color: GREEN }), line([[150, 353], [250, 337]], GREEN, { w: 2 }), text(530, 250, '㉤−㉣', { size: 38, color: GREEN }), line([[522, 240], [417, 256]], GREEN, { w: 2 }), text(530, 366, '㉦−㉢', { size: 38, color: GREEN }), line([[522, 353], [417, 337]], GREEN, { w: 2 })],
-      [arc(l, 12, 0, 360, BLUE), arc(r, 12, 0, 360, BLUE), text(30, 543, '㉥+(㉤−㉠)+□+(㉦−㉡)=360°', { size: 42 }), text(30, 593, '㉧+(㉤−㉣)+△+(㉦−㉢)=360°', { size: 42 })],
-      [line([[30, 608], [660, 608]], BLUE, { w: 3 }), text(30, 652, '㉤+㉥+㉦+㉧−(㉠+㉡+㉢+㉣)', { size: 42 }), text(90, 702, '+(□+△+㉤+㉦)=720°', { size: 42 }), mid(540, 702, '↑ 360°', RED, 38)],
-      [text(30, 760, '720°−360°=360°', { color: GREEN, size: 50 }), ring('360°')]
+    L.add('u2-m3-4', { w: 698, h: 441, more: 294, steps: [
+      [line([g, t, e, r, d, b, n, l, g], BLUE, { w: 7, soft: true }), text(520, 250, '팔각형', { size: 40 }), text(30, 495, '180°×6=360°×3')],
+      [arc(t, 22, dir(t, e), dir(t, g), BLUE, { w: 5 }), arc(l, 22, dir(l, g), dir(l, n), BLUE, { w: 5 }), arc(b, 22, dir(b, n), dir(b, d), BLUE, { w: 5 }), arc(r, 22, dir(r, d), dir(r, e), BLUE, { w: 5 }), text(30, 548, '360°−㉤, 360°−㉥, 360°−㉦, 360°−㉧', { size: 38 })],
+      [text(30, 604, '360°×4−(㉤+㉥+㉦+㉧)', { size: 42 }), text(90, 657, '+(㉠+㉡+㉢+㉣)=360°×3', { size: 42 })],
+      [text(30, 718, '차이=360°×4−360°×3=360°', { color: GREEN, size: 46 }), ring('360°')]
     ] });
   })();
 
-  /* u2-m3-5: 꼭짓점 8개, 두 바퀴 */
+  /* u2-m3-5: 강의 판서 — 두 선을 이어 오각형+삼각형 */
   (function () {
-    var p = [[226, 151], [516, 370], [231, 441], [164, 245], [356, 174], [491, 210], [463, 401], [164, 401]], c = [610, 190], num = [[203, 148], [535, 358], [250, 478], [140, 258], [352, 160], [510, 208], [482, 428], [150, 438]];
-    L.add('u2-m3-5', { w: 698, h: 459, more: 160, steps: [
-      cat([line(p.concat([p[0]]), BLUE, { w: 6, soft: true })], way(p, BLUE, 0.55), num.map(function (q, i) { return mid(q[0], q[1], String(i + 1), BLUE, 34); })),
-      cat.apply(null, p.map(function (q, i) { return bend(p, i, 1, 34, 18); }).concat([[spiral(c, 24, 48, 2, 1, RED), head(at(c, 48, 0), 88, RED), mid(600, 280, '두 바퀴 720°', RED, 36)]])),
-      [text(30, 535, '180°×8−(색칠된 각)=720°'), text(30, 593, '1440°−720°=720°', { color: GREEN, size: 50 }), ring('720°')]
+    var p0 = [226, 151], p1 = [516, 370], p2 = [231, 441], p3 = [164, 245], p4 = [356, 174], p5 = [491, 210], p6 = [463, 401], p7 = [164, 401];
+    L.add('u2-m3-5', { w: 698, h: 459, more: 136, steps: [
+      [line([p7, p1], RED, { w: 5 }), line([p6, p2], BLUE, { w: 5 }), dot(p7, RED), dot(p1, RED), dot(p6), dot(p2), text(560, 300, '나비각', { color: RED, size: 38 })],
+      [line([p3, p4, p5, p6, p2, p3], BLUE, { w: 8, soft: true }), line([p0, p1, p7, p0], RED, { w: 8, soft: true }), text(30, 515, '오각형 540°', { size: 42 }), text(330, 515, '삼각형 180°', { size: 42, color: RED })],
+      [text(30, 575, '540°+180°=720°', { color: GREEN, size: 50 }), ring('720°')]
     ] });
   })();
 
-  /* u2-m3-6: 꼭짓점 13개, 세 바퀴 */
+  /* u2-m3-6: 강의 판서 — a, b, c, d와 ㄹㅊ을 이어 팔각형+삼각형 */
   (function () {
-    var p = [[263, 203], [193, 303], [236, 448], [350, 448], [270, 328], [260, 391], [393, 308], [378, 267], [302, 288], [401, 395], [444, 358], [430, 227], [343, 180]], c = [590, 220];
-    L.add('u2-m3-6', { w: 698, h: 491, more: 180, steps: [
-      cat([line(p.concat([p[0]]), BLUE, { w: 6, soft: true })], way(p, BLUE, 0.6), [text(30, 160, '꼭짓점 13개', { size: 42 })]),
-      [line(p.slice(3, 10), RED, { w: 6, soft: true }), spiral(c, 20, 62, 3, -1, RED), head(at(c, 62, 0), 272, RED), mid(c[0], 330, '세 바퀴', RED, 38), mid(c[0], 378, '360°×3=1080°', RED, 38)],
-      [text(30, 550, '180°×13−(13개 각의 합)=1080°')],
-      [text(30, 610, '2340°−1080°=1260°', { color: GREEN, size: 50 }), ring('1260°')]
+    var G = [263, 203], N = [193, 303], D = [236, 448], R = [350, 448], M = [270, 328], B = [260, 391], S = [393, 308], O = [378, 267], J = [302, 288], C = [401, 395], K = [444, 358], TT = [430, 227], P = [343, 180], X = [297, 368], Y = [347, 337];
+    L.add('u2-m3-6', { w: 698, h: 491, more: 239, steps: [
+      [arc(M, 24, dir(M, R), dir(M, B), RED, { w: 5 }), arc(B, 24, dir(B, M), dir(B, S), RED, { w: 5 }), text(232, 352, 'a', { color: RED, size: 34 }), text(222, 380, 'b', { color: RED, size: 34 }), arc(X, 16, dir(X, R), dir(X, S), RED, { w: 5 }), text(30, 545, '엇갈린 곳  180°−(a+b)', { size: 40, color: RED })],
+      [line([J, O, S, J], GREEN, { w: 8, soft: true }), arc(S, 26, dir(S, B), dir(S, J), GREEN, { w: 5 }), arc(J, 26, dir(J, S), dir(J, C), GREEN, { w: 5 }), text(30, 598, '엇갈린 곳  180°−(c+d)', { size: 40, color: GREEN })],
+      [line([R, C], BLUE, { w: 5 }), text(430, 470, 'a+b+c+d', { size: 34 })],
+      [line([G, N, D, R, C, K, TT, P, G], BLUE, { w: 8, soft: true }), text(30, 655, '팔각형 180°×6', { size: 42 }), text(330, 655, '삼각형 180°', { size: 42, color: GREEN })],
+      [text(30, 715, '180°×6+180°=180°×7=1260°', { color: GREEN, size: 44 }), ring('1260°')]
     ] });
   })();
 })(window.LEVELUP_BOARD);
