@@ -3419,6 +3419,23 @@ window.GFIELD_DATA = {
       "pages": 19
     },
     {
+      "folder": "승급 복습강의",
+      "title": "LEVEL UP심화 4-1-2 각도 (2)",
+      "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/1795333612153_g1gn______________-_-2.pdf",
+      "video": "https://youtu.be/Lm4vxxm6eyo",
+      "cover": "",
+      "date": "2026-12-06",
+      "links": [
+        {
+          "label": "답안",
+          "url": "https://drive.google.com/file/d/1AWhI0lpAXCE53aBnpCE_TAWkcMD2Ph4u/view?usp=sharing"
+        }
+      ],
+      "course": "4-1 LEVEL UP 심화",
+      "imgdir": "bk_mwrja3mk",
+      "pages": 19
+    },
+    {
       "folder": "승급·편입 자료실",
       "title": "4-1 2단원 각 난이도별 연습",
       "pdf": "",
