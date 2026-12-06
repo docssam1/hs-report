@@ -8,6 +8,12 @@
   function S() { var out = []; (function f(a) { for (var i = 0; i < a.length; i++) { if (Array.isArray(a[i])) f(a[i]); else out.push(a[i]); } })(arguments); return out; }
   /* 인쇄된 조건에 긋는 밑줄 */
   function U(y, x0, x1, color) { return line([[x0, y], [x1, y]], color || RED, { w: 6, soft: true }); }
+  /* 지문의 밑줄 친 조건에서 풀이 식으로 이어 주는 화살표(휘어진 선) */
+  function link(a, b, bend, color) {
+    var m = [(a[0] + b[0]) / 2 + (bend || 0), (a[1] + b[1]) / 2], ang = Math.atan2(b[1] - m[1], b[0] - m[0]), c = color || RED, h = 16, f = 0.5;
+    return S([{ k: 'path', d: 'M' + a[0] + ' ' + a[1] + 'Q' + m[0] + ' ' + m[1] + ' ' + b[0] + ' ' + b[1], color: c, w: 3, soft: true, ms: 500 + Math.hypot(b[0] - a[0], b[1] - a[1]) },
+      line([[b[0] - h * Math.cos(ang - f), b[1] - h * Math.sin(ang - f)], b, [b[0] - h * Math.cos(ang + f), b[1] - h * Math.sin(ang + f)]], c, { w: 3, soft: true })]);
+  }
   function mid(x, y, s, o) { return text(x, y, s, Object.assign({ anchor: 'middle' }, o)); }
   function cells(x, y, w, h, n, color) {
     var c = color || BLUE, out = [Object.assign(box(x, y, w * n, h, c), { w: 3 })];
@@ -28,7 +34,7 @@
   L.add('u3-m4-1', (function () {
     var X = function (n) { return 70 + (n - 190) * 9; };
     return { w: 713, h: 107, more: 613, steps: [
-      S([U(50, 90, 374), text(30, 165, '4×249=996  4×250=1000', { size: 42 }), line([[90, 203], [70, 215], [90, 227]], BLUE, { w: 4 }), line([[70, 215], [X(249), 215]], BLUE, { w: 8 }), dot([X(249), 215]), mid(X(249), 262, '249 이하', { color: RED, size: 38 })]),
+      S([U(50, 90, 374), link([232, 56], [70, 115], -30), text(30, 165, '4×249=996  4×250=1000', { size: 42 }), line([[90, 203], [70, 215], [90, 227]], BLUE, { w: 4 }), line([[70, 215], [X(249), 215]], BLUE, { w: 8 }), dot([X(249), 215]), mid(X(249), 262, '249 이하', { color: RED, size: 38 })]),
       S([U(50, 395, 700), text(30, 318, '5×199=995  5×200=1000', { size: 42 }), line([[660, 356], [680, 368], [660, 380]], BLUE, { w: 4 }), line([[X(200), 368], [680, 368]], BLUE, { w: 8 }), dot([X(200), 368]), mid(X(200), 415, '200 이상', { color: RED, size: 38 })]),
       S([text(30, 490, '200부터 249까지'), line([[70, 550], [670, 550]], BLUE, { w: 3 }), line([[X(200), 550], [X(249), 550]], RED, { w: 10 }), tick(X(200), 550), tick(X(249), 550), mid(X(200), 602, '200', { size: 38 }), mid(X(249), 602, '249', { size: 38 })]),
       [text(30, 690, '249−200+1=50개', { color: GREEN, size: 50 }), ring('50개')]
@@ -37,7 +43,7 @@
 
   /* u3-m4-2: ㉮=㉯×28+20 — ㉯ 상자 28개와 나머지 20을 막대로 */
   L.add('u3-m4-2', { w: 713, h: 197, more: 701, steps: [
-    S([U(101, 207, 621), text(30, 255, '㉮=㉯×28+20', { size: 44, sans: true })], cells(40, 290, 64, 44, 3), put(72, 64, 321, '㉯㉯㉯', { size: 34, sans: true }), [mid(272, 322, '· · ·', { size: 40 })], cells(312, 290, 64, 44, 1), [mid(344, 321, '㉯', { size: 34, sans: true }), box(376, 290, 52, 44, RED), mid(402, 322, '20', { size: 34, color: RED }), brace(42, 374, 346), mid(208, 398, '㉯가 28개', { size: 38, sans: true })]),
+    S([U(101, 207, 621), link([300, 107], [195, 205], 0), link([540, 107], [250, 205], 20), text(30, 255, '㉮=㉯×28+20', { size: 44, sans: true })], cells(40, 290, 64, 44, 3), put(72, 64, 321, '㉯㉯㉯', { size: 34, sans: true }), [mid(272, 322, '· · ·', { size: 40 })], cells(312, 290, 64, 44, 1), [mid(344, 321, '㉯', { size: 34, sans: true }), box(376, 290, 52, 44, RED), mid(402, 322, '20', { size: 34, color: RED }), brace(42, 374, 346), mid(208, 398, '㉯가 28개', { size: 38, sans: true })]),
     S([U(146, 97, 244), text(30, 452, '㉯×28+20+㉯=861', { size: 42, sans: true }), Object.assign(box(40, 482, 64, 44, RED), { w: 3 }), mid(72, 514, '㉯', { size: 34, sans: true, color: RED })], cells(104, 482, 64, 44, 3), put(136, 64, 514, '㉯㉯㉯', { size: 34, sans: true }), [mid(336, 514, '· · ·', { size: 40 })], cells(376, 482, 64, 44, 1), [mid(408, 514, '㉯', { size: 34, sans: true }), box(440, 482, 52, 44, RED), mid(466, 514, '20', { size: 34, color: RED }), brace(42, 438, 538), mid(240, 590, '㉯가 29개', { size: 38, sans: true }), text(30, 645, '㉯×29+20=861', { size: 44, sans: true })]),
     [text(30, 700, '㉯×29=861−20=841', { size: 44, sans: true }), text(30, 753, '841÷29=29', { size: 44, color: RED })],
     [text(30, 815, '㉮=861−29=832', { color: GREEN, size: 46, sans: true }), ring('832'), text(430, 815, '㉯=29', { color: GREEN, size: 46, sans: true }), ring('29'), text(30, 870, '확인  832÷29=28…20', { size: 40 })]
@@ -47,7 +53,7 @@
   L.add('u3-m4-3', (function () {
     var X = function (n) { return 50 + (n - 750) * 2.4; }, y = 612;
     return { w: 713, h: 251, more: 595, steps: [
-      S([U(193, 98, 613), text(30, 312, '78×□+□=79×□', { size: 46, sans: true }), Object.assign(box(40, 340, 400, 44, BLUE), { w: 3 }), mid(240, 373, '78×□', { size: 38, sans: true }), box(440, 340, 70, 44, RED), mid(475, 373, '□', { size: 36, sans: true, color: RED }), brace(42, 508, 396), mid(275, 448, '79×□', { size: 40, sans: true })]),
+      S([U(193, 98, 613), link([355, 199], [170, 260], 40), text(30, 312, '78×□+□=79×□', { size: 46, sans: true }), Object.assign(box(40, 340, 400, 44, BLUE), { w: 3 }), mid(240, 373, '78×□', { size: 38, sans: true }), box(440, 340, 70, 44, RED), mid(475, 373, '□', { size: 36, sans: true, color: RED }), brace(42, 508, 396), mid(275, 448, '79×□', { size: 40, sans: true })]),
       S([U(147, 98, 471), text(30, 520, '750 < 79×□ < 1000', { size: 44, sans: true }), line([[40, y], [660, y]], BLUE, { w: 3 }), tick(X(750), y), tick(X(790), y, RED), tick(X(869), y, RED), tick(X(948), y, RED), tick(X(1000), y),
         mid(X(750), y + 52, '750', { size: 36 }), mid(X(1000), y + 52, '1000', { size: 36 }), mid(X(790), y + 52, '790', { size: 38, color: RED }), mid(X(869), y + 52, '869', { size: 38, color: RED }), mid(X(948), y + 52, '948', { size: 38, color: RED }),
         mid(X(790), y - 32, '79×10', { size: 32 }), mid(X(869), y - 32, '79×11', { size: 32 }), mid(X(948), y - 32, '79×12', { size: 32 })]),
@@ -72,7 +78,7 @@
     var B = [['25', '314 341 413 431'], ['31', '425 452 524 542'], ['32', '415 451 514 541']];
     var C = [['34', '512 521'], ['35', '412 421'], ['41', '523 532'], ['42', '513 531'], ['43', '512 521']];
     return { w: 710, h: 239, more: 749, steps: [
-      [U(52, 428, 637), U(101, 289, 683), U(146, 7, 30), text(30, 292, '몫 11 ~ 19', { color: RED, size: 46 }), text(30, 342, '(나누는 수)×11 이상', { size: 40 }), text(30, 392, '(나누는 수)×20 미만', { size: 40 })],
+      S([U(52, 428, 637), U(101, 289, 683), U(146, 7, 30), link([486, 107], [100, 238], 0), text(30, 292, '몫 11 ~ 19', { color: RED, size: 46 }), text(30, 342, '(나누는 수)×11 이상', { size: 40 }), text(30, 392, '(나누는 수)×20 미만', { size: 40 })]),
       S([text(30, 446, '나누는 수  :  나누어지는 수', { size: 38 }), line([[30, 458], [330, 458]], BLUE, { w: 2 })], rows(30, 88, 108, 502, 46, A, 80), [text(30, 792, '2개씩 6가지', { size: 36, color: RED })]),
       S(rows(300, 358, 376, 502, 46, B, 80), [text(300, 650, '4개씩 3가지', { size: 36, color: RED })]),
       S(rows(300, 358, 376, 712, 46, C, 80), [text(540, 804, '2개씩 5가지', { size: 32, color: RED })]),
@@ -95,7 +101,7 @@
   L.add('u3-m4-6', (function () {
     var X = function (v) { return 60 + (v - 74) * 197; }, y = 405;
     return { w: 710, h: 112, more: 628, steps: [
-      [U(50, 241, 344), text(30, 175, '4502 ≤ 45㉠2 ≤ 4592', { size: 42, sans: true }), text(30, 232, '342900÷4592=약 74.7', { size: 42 }), text(30, 287, '342900÷4502=약 76.2', { size: 42 })],
+      S([U(50, 241, 344), link([292, 56], [222, 128], 0), text(30, 175, '4502 ≤ 45㉠2 ≤ 4592', { size: 42, sans: true }), text(30, 232, '342900÷4592=약 74.7', { size: 42 }), text(30, 287, '342900÷4502=약 76.2', { size: 42 })]),
       S([U(50, 535, 603), line([[40, y], [680, y]], BLUE, { w: 3 }), tick(X(74), y), tick(X(75), y), tick(X(76), y), tick(X(77), y), mid(X(74), y + 50, '74', { size: 38 }), mid(X(75), y + 50, '75', { size: 38 }), mid(X(76), y + 50, '76', { size: 38 }), mid(X(77), y + 50, '77', { size: 38 }),
         line([[X(74.7), y], [X(76.2), y]], RED, { w: 10 }), mid(X(74.7), y - 30, '74.7', { size: 34, color: RED }), mid(X(76.2), y - 30, '76.2', { size: 34, color: RED }), dot([X(75), y], RED), text(30, 530, '㉡5=75  →  ㉡=7', { size: 44, sans: true })]),
       [U(100, 7, 131), text(30, 590, '342900÷75=4572', { size: 44 }), text(30, 645, '45㉠2=4572  →  ㉠=7', { size: 44, sans: true })],
@@ -107,7 +113,7 @@
   L.add('u3-m5-1', (function () {
     var X = function (n) { return 40 + (n - 480) * 3.2; }, y = 485;
     return { w: 713, h: 147, more: 646, steps: [
-      S([U(95, 25, 84), U(95, 288, 519), text(30, 205, '82로 나누면 나머지는 0 ~ 81', { size: 42 })], cells(40, 235, 90, 44, 5), put(85, 90, 268, '012', { size: 38 }), [mid(355, 268, '…', { size: 38 }), mid(445, 268, '81', { size: 38, color: RED }), box(400, 235, 90, 44, RED), text(30, 345, '가장 큰 나머지는 81', { color: RED, size: 44 })]),
+      S([U(95, 25, 84), U(95, 288, 519), link([60, 101], [92, 150], 0), link([400, 101], [260, 150], 20), text(30, 205, '82로 나누면 나머지는 0 ~ 81', { size: 42 })], cells(40, 235, 90, 44, 5), put(85, 90, 268, '012', { size: 38 }), [mid(355, 268, '…', { size: 38 }), mid(445, 268, '81', { size: 38, color: RED }), box(400, 235, 90, 44, RED), text(30, 345, '가장 큰 나머지는 81', { color: RED, size: 44 })]),
       S([U(45, 91, 482), line([[40, y], [680, y]], BLUE, { w: 3 }), tick(X(500), y, RED), tick(X(600), y, RED), mid(X(500), y + 52, '500', { size: 36, color: RED }), mid(X(600), y + 52, '600', { size: 36, color: RED }), dot([X(491), y]), mid(X(491), y - 34, '491', { size: 34 }), dot([X(655), y]), mid(X(655), y - 34, '655', { size: 34 }),
         text(30, 590, '82×5+81=491  500보다 작다', { size: 40 }), text(30, 643, '82×7+81=655  600보다 크다', { size: 40 })]),
       S([dot([X(573), y], RED), mid(X(573), y - 34, '573', { size: 34, color: RED }), text(30, 706, '82×6+81=573', { size: 44 }), text(30, 765, '가장 큰 수  573', { color: GREEN, size: 50 }), ring('573')])
@@ -138,7 +144,7 @@
     }
     function r(k, q, rem, num, cnt) { return row(k + 1, [String(q), rem, num, cnt], [null, null, null, RED]); }
     return { w: 713, h: 113, more: 515, steps: [
-      S([U(53, 322, 578), line([[xs[0], Y0], [xs[4], Y0]], BLUE, { w: 3 })], row(0, ['몫', '나머지', '수', '개수']), row(1, ['6', '7 ~ 12', '13×6+12=90', '0개'], [null, null, null, RED])),
+      S([U(53, 322, 578), link([448, 59], [222, 138], 0), line([[xs[0], Y0], [xs[4], Y0]], BLUE, { w: 3 })], row(0, ['몫', '나머지', '수', '개수']), row(1, ['6', '7 ~ 12', '13×6+12=90', '0개'], [null, null, null, RED])),
       S(row(2, ['7', '8 ~ 12', '', '4개'], [null, null, null, RED]), [mid(398, Y0 + RH * 3 - 14, '99', { size: 32 }), line([[380, Y0 + RH * 3 - 18], [416, Y0 + RH * 3 - 40]], RED, { w: 3 }), mid(520, Y0 + RH * 3 - 14, '100 ~ 103', { size: 34 })]),
       S(r(2, 8, '9 ~ 12', '113 ~ 116', '4개'), r(3, 9, '10 ~ 12', '127 ~ 129', '3개')),
       S(r(4, 10, '11, 12', '141, 142', '2개'), r(5, 11, '12', '155', '1개')),
@@ -163,7 +169,7 @@
   L.add('u3-m5-5', (function () {
     var X = function (n) { return 40 + (n - 640) * 5.25; }, y = 475;
     return { w: 710, h: 271, more: 686, steps: [
-      [line([[250, 214], [274, 214], [274, 258], [250, 258], [250, 214]], RED, { dash: true, w: 3 }), line([[352, 214], [404, 214], [404, 258], [352, 258], [352, 214]], RED, { dash: true, w: 3 }), text(30, 335, '70□ = 46×몫+13', { size: 46, sans: true })],
+      S([line([[250, 214], [274, 214], [274, 258], [250, 258], [250, 214]], RED, { dash: true, w: 3 }), line([[352, 214], [404, 214], [404, 258], [352, 258], [352, 214]], RED, { dash: true, w: 3 }), U(250, 292, 326), U(250, 432, 466), link([309, 256], [183, 282], 0), link([449, 256], [328, 282], 0), text(30, 335, '70□ = 46×몫+13', { size: 46, sans: true })]),
       S([text(30, 392, '700 ~ 709 사이', { size: 42 }), line([[40, y], [680, y]], BLUE, { w: 3 }), tick(X(657), y), tick(X(703), y, RED), tick(X(749), y), line([[X(700), y], [X(709), y]], RED, { w: 10 }),
         mid(X(657), y - 34, '몫 14', { size: 32 }), mid(X(703), y - 34, '몫 15', { size: 32, color: RED }), mid(X(749), y - 34, '몫 16', { size: 32 }),
         mid(X(657), y + 44, '657', { size: 36 }), mid(X(703), y + 44, '703', { size: 36, color: RED }), mid(X(749), y + 44, '749', { size: 36 }),
@@ -177,7 +183,7 @@
   L.add('u3-m5-6', (function () {
     var s = 6;
     return { w: 710, h: 113, more: 773, steps: [
-      S([U(52, 70, 136), U(52, 581, 678), U(101, 5, 164), text(30, 185, '805=(나누는 수)×□+□', { size: 42, sans: true }), Object.assign(box(40, 215, 380, 44, BLUE), { w: 3 }), mid(230, 248, '(나누는 수)×□', { size: 36, sans: true }), box(420, 215, 80, 44, RED), mid(460, 248, '□', { size: 36, sans: true, color: RED }), brace(42, 498, 271), mid(270, 328, '(나누는 수+1)×□=805', { size: 40, sans: true })]),
+      S([U(52, 70, 136), U(52, 581, 678), U(101, 5, 164), link([103, 58], [68, 142], -30), link([84, 107], [340, 148], 0), text(30, 185, '805=(나누는 수)×□+□', { size: 42, sans: true }), Object.assign(box(40, 215, 380, 44, BLUE), { w: 3 }), mid(230, 248, '(나누는 수)×□', { size: 36, sans: true }), box(420, 215, 80, 44, RED), mid(460, 248, '□', { size: 36, sans: true, color: RED }), brace(42, 498, 271), mid(270, 328, '(나누는 수+1)×□=805', { size: 40, sans: true })]),
       S([text(30, 405, '805=', { size: 40 }), text(115, 405, '1×805', { size: 40 }), text(215, 405, '5×161', { size: 40 }), text(315, 405, '7×115', { size: 40 }), text(415, 405, '23×35', { size: 40 }), box(402, 368, 104, 50, RED), text(30, 465, '나누는 수+1  11 ~ 100  →  23 또는 35', { size: 38, color: RED })]),
       S([text(30, 540, '나누는 수 22', { size: 36 }), Object.assign(box(30, 555, 22 * s, 34, BLUE), { w: 3 }), text(30, 632, '나머지 35', { size: 36 }), Object.assign(box(30, 647, 35 * s, 34, RED), { w: 3 }), text(30, 728, '35 > 22  안 됨', { size: 38, color: RED }), cross(262, 721, 11)]),
       S([text(380, 540, '나누는 수 34', { size: 36 }), Object.assign(box(380, 555, 34 * s, 34, BLUE), { w: 3 }), text(380, 632, '나머지 23', { size: 36 }), Object.assign(box(380, 647, 23 * s, 34, GREEN), { w: 3 }), text(380, 728, '23 < 34  맞다', { size: 38, color: GREEN }), check(590, 728), text(30, 800, '805÷34=23…23', { size: 44 }), text(30, 858, '어떤 두 자리 수  34', { color: GREEN, size: 50 }), ring('34')])

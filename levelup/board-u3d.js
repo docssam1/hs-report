@@ -3,6 +3,12 @@
   'use strict';
   var T = L.tools, BLUE = T.BLUE, RED = T.RED, GREEN = T.GREEN, line = T.line, ring = T.ring, text = T.text, hop = T.hop, box = T.box;
   function S() { return [].concat.apply([], arguments); }
+  /* 지문의 밑줄 친 조건에서 풀이 식으로 이어 주는 화살표(휘어진 선) */
+  function link(a, b, bend, color) {
+    var m = [(a[0] + b[0]) / 2 + (bend || 0), (a[1] + b[1]) / 2], ang = Math.atan2(b[1] - m[1], b[0] - m[0]), c = color || RED, h = 16, f = 0.5;
+    return S([{ k: 'path', d: 'M' + a[0] + ' ' + a[1] + 'Q' + m[0] + ' ' + m[1] + ' ' + b[0] + ' ' + b[1], color: c, w: 3, soft: true, ms: 500 + Math.hypot(b[0] - a[0], b[1] - a[1]) },
+      line([[b[0] - h * Math.cos(ang - f), b[1] - h * Math.sin(ang - f)], b, [b[0] - h * Math.cos(ang + f), b[1] - h * Math.sin(ang + f)]], c, { w: 3, soft: true })]);
+  }
   /* 인쇄된 조건에 긋는 밑줄 */
   function U(y, x0, x1, color) { return line([[x0, y], [x1, y]], color || RED, { w: 6, soft: true }); }
   function mid(x, y, s, o) { return text(x, y, s, Object.assign({ anchor: 'middle' }, o)); }
@@ -54,7 +60,7 @@
   /* u3-m2-4: 작은 경우의 곱셈 표로 규칙 찾기 */
   L.add('u3-m2-4', (function () {
     var rows = [[215, '222×398', '88', 0, '356'], [270, '2222×398', '88', 1, '356'], [325, '22222×398', '88', 2, '356']];
-    var out1 = [U(54, 290, 382), U(54, 424, 486)], out2 = [];
+    var out1 = S([U(54, 290, 382), U(54, 424, 486)], link([455, 60], [115, 172], 0)), out2 = [];
     rows.forEach(function (r) {
       var y = r[0], s = r[2] + '4444'.slice(0, r[3]) + r[4], n = s.length, x0 = 645 - (n - 1) * 24;
       out1.push(text(30, y, r[1], { size: 40 }), text(262, y, '=', { size: 40 }));
@@ -102,21 +108,21 @@
     }
     for (i = 0; i <= 7; i++) { ticks.push(tick(X(88 * i), y, 12)); nums.push(mid(X(88 * i), y + 46, String(88 * i), { size: 32 })); }
     return { w: 713, h: 249, more: 480, steps: [
-      [U(100, 128, 238), U(100, 378, 440), text(30, 310, '98주 1일 → 98×7+1=687일', { size: 44 })],
+      S([U(100, 128, 238), U(100, 378, 440), text(30, 310, '98주 1일 → 98×7+1=687일', { size: 44 })], link([183, 106], [212, 264], 0)),
       S([line([[40, y], [665, y]], BLUE, { w: 3 })], ticks, nums, hops, labs,
         [tick(X(687), y, 12), mid(X(687), y + 46, '687', { size: 32, color: RED }), hop([X(616), y - 4], [X(687), y - 4], 22, RED), mid((X(616) + X(687)) / 2 + 10, y - 38, '71', { size: 32, color: RED }),
-         text(30, 560, '88×7=616', { size: 42 }), text(30, 614, '687−616=71', { size: 42, color: RED })]),
+         text(30, 560, '88×7=616', { size: 42 }), text(30, 614, '687−616=71', { size: 42, color: RED })], link([409, 106], [395, 362], 0)),
       [text(30, 690, '7 바퀴', { size: 48, color: GREEN }), ring('7 바퀴'), text(280, 690, '71 일', { size: 48, color: GREEN }), ring('71 일'), text(400, 690, '남음', { size: 48, color: GREEN })]
     ] };
   })());
 
   /* u3-m3-2: 줄어든 무게로 구슬 한 개의 무게 */
   L.add('u3-m3-2', { w: 713, h: 164, more: 430, steps: [
-    [U(55, 304, 358), U(104, 25, 81), U(149, 154, 211),
+    S([U(55, 304, 358), U(104, 25, 81), U(149, 154, 211)], link([331, 61], [62, 198], -60), [
      text(30, 238, '60개', { size: 36 }), box(120, 195, 523, 40, BLUE), mid(330, 226, '523g', { size: 36 }),
      text(30, 295, '45개', { size: 36 }), box(120, 255, 403, 40, BLUE), mid(320, 286, '403g', { size: 36 }),
      line([[523, 195], [643, 195], [643, 235], [523, 235]], RED, { dash: true, w: 3 }), mid(583, 280, '15개', { size: 34, color: RED }),
-     under(523, 643, 300, RED), text(30, 365, '523−403=120g', { size: 42 })],
+     under(523, 643, 300, RED), text(30, 365, '523−403=120g', { size: 42 })]),
     S([line([[523, 255], [523, 295]], RED, { w: 2 })], (function () { var a = [], k; for (k = 1; k < 15; k++) a.push(line([[523 + k * 8, 195], [523 + k * 8, 235]], RED, { w: 2 })); return a; })(), [text(30, 425, '120÷15=8g', { size: 42, color: RED })]),
     [line([[163, 187], [163, 243]], RED, { w: 4 }), mid(141, 226, '통', { size: 32, color: RED }), text(30, 485, '8×60=480g', { size: 42 }), text(30, 540, '523−480= 43g', { size: 46, color: GREEN }), ring('43g')]
   ] });
@@ -148,7 +154,7 @@
   /* u3-m3-5: 열차가 가야 할 거리 = 터널 + 열차 */
   L.add('u3-m3-5', { w: 710, h: 247, more: 530, steps: [
     [U(47, 190, 284), U(47, 521, 588), U(146, 8, 98), U(146, 368, 448), U(192, 8, 70), Object.assign(box(40, 300, 620, 46, BLUE), { w: 3 }), mid(350, 335, '터널 + 열차', { size: 36 }), under(40, 660, 358, RED), text(30, 420, '43×23=989m', { size: 44 })],
-    [line([[592, 300], [592, 346]], RED, { w: 4 }), mid(626, 335, '108', { size: 32, color: RED }), text(30, 480, '989−108=881m', { size: 44, color: RED })],
+    S([line([[592, 300], [592, 346]], RED, { w: 4 }), mid(626, 335, '108', { size: 32, color: RED }), text(30, 480, '989−108=881m', { size: 44, color: RED })], ),
     [Object.assign(box(40, 520, 552, 46, BLUE), { w: 3 }), Object.assign(box(592, 520, 70, 46, RED), { w: 3 }), mid(316, 555, '터널 881', { size: 36 }), mid(627, 555, '111', { size: 32, color: RED }), under(40, 662, 578, RED), text(30, 640, '881+111=992m', { size: 44 })],
     [text(30, 700, '992÷32= 31초', { size: 48, color: GREEN }), ring('31초')]
   ] });
@@ -157,7 +163,7 @@
   L.add('u3-m3-6', (function () {
     var bx = 40, k = 620 / 285000, p1 = bx + 145000 * k, p2 = p1 + 20000 * k, p3 = bx + 620;
     return { w: 710, h: 345, more: 640, steps: [
-      [U(48, 379, 479), U(100, 8, 84), text(30, 395, '70000+75000=145000원', { size: 42 })],
+      S([U(48, 379, 479), U(100, 8, 84), text(30, 395, '70000+75000=145000원', { size: 42 })], ),
       S([U(100, 603, 676), U(148, 53, 132), text(30, 452, '200÷10=20  300÷15=20', { size: 40 })], cells(40, 470, 26, 36, 20), [text(580, 498, '20상자', { size: 36, color: RED })]),
       [U(148, 293, 420), U(197, 507, 672), text(30, 562, '15000×20=300000원', { size: 42 }), text(30, 614, '300000−15000=285000원', { size: 42 })],
       [U(244, 570, 677), text(30, 666, '1000×20=20000원', { size: 42 })],
