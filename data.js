@@ -3477,7 +3477,9 @@ window.GFIELD_DATA = {
       "video": "",
       "cover": "",
       "date": "2026-12-06",
-      "links": []
+      "links": [],
+      "imgdir": "bk_mxb9ymr6",
+      "pages": 181
     }
   ],
   "pins": {},
