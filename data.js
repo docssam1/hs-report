@@ -3420,7 +3420,7 @@ window.GFIELD_DATA = {
     },
     {
       "folder": "승급 복습강의",
-      "title": "LEVEL UP심화 4-1-2 각도 (2)",
+      "title": "LEVEL UP심화 4-1-2 각도 4,5,6차시",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/1795333612153_g1gn______________-_-2.pdf",
       "video": "https://youtu.be/Lm4vxxm6eyo",
       "cover": "",
