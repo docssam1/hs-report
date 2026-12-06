@@ -3436,6 +3436,21 @@ window.GFIELD_DATA = {
       "pages": 19
     },
     {
+      "folder": "승급 복습강의",
+      "title": "LEVEL UP심화 4-1-3 곱셈과 나눗셈",
+      "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/levelup-4-1-3-textbook.pdf",
+      "video": "",
+      "cover": "",
+      "date": "2026-12-06",
+      "links": [
+        {
+          "label": "답안",
+          "url": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/levelup-4-1-3-answer.pdf"
+        }
+      ],
+      "course": "4-1 LEVEL UP 심화"
+    },
+    {
       "folder": "승급·편입 자료실",
       "title": "4-1 2단원 각 난이도별 연습",
       "pdf": "",
