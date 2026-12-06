@@ -3448,7 +3448,9 @@ window.GFIELD_DATA = {
           "url": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/levelup-4-1-3-answer.pdf"
         }
       ],
-      "course": "4-1 LEVEL UP 심화"
+      "course": "4-1 LEVEL UP 심화",
+      "imgdir": "bk_c413",
+      "pages": 13
     },
     {
       "folder": "승급·편입 자료실",
