@@ -48,7 +48,7 @@
     function put(v, rr, deg, t) { var p = at(v, rr, deg); return mid(p[0], p[1] + 8, t, { size: 34 }); }
     return { w: 698, h: 518, more: 400, steps: [
       [arc(n, 84, ng, nm), arc(n, 92, nm, nr), put(n, 122, (ng + nm) / 2, 'a'), put(n, 122, (nm + nr) / 2 + 0.5, 'a'), arc(d, 54, dg, dm), arc(d, 60, dg, dm), arc(d, 66, dm, dr), arc(d, 72, dm, dr), put(d, 88, (dg + dm) / 2, 'b'), put(d, 96, (dm + dr) / 2, 'b')],
-      cat([wedge(s, 30, dir(s, g), dir(s, r), RED), text(480, 340, 'ㅅ에서 같은 각', { size: 38, color: RED })], seg(X, 540, 427, 42, '61°'), seg(X + 427, 540, 80.5, 42, 'a'), seg(X + 507.5, 540, 80.5, 42, 'a'), seg(X, 582, 301, 42, '43°'), seg(X + 301, 582, 143.5, 42, 'b'), seg(X + 444.5, 582, 143.5, 42, 'b')),
+      cat([wedge(s, 30, dir(s, g), dir(s, r), RED), text(480, 340, 'ㅅ에서 같은 각', { size: 38, color: RED }), text(490, 420, '2a+61°', { size: 36 }), text(490, 466, '=2b+43°', { size: 36 })], seg(X, 540, 427, 42, '61°'), seg(X + 427, 540, 80.5, 42, 'a'), seg(X + 507.5, 540, 80.5, 42, 'a'), seg(X, 582, 301, 42, '43°'), seg(X + 301, 582, 143.5, 42, 'b'), seg(X + 444.5, 582, 143.5, 42, 'b')),
       [text(60, 672, '61°−43°=18°'), text(285, 672, '18°÷2=9°'), text(480, 672, 'b=a+9°', { color: RED })],
       cat([wedge(b, 28, dir(b, d), dir(b, n), GREEN), text(480, 400, 'ㅂ에서 같은 각', { size: 38, color: GREEN })], seg(X, 696, 427, 42, '61°'), seg(X + 427, 696, 80.5, 42, 'a'), seg(X, 738, 364, 42, '㉠'), seg(X + 364, 738, 143.5, 42, 'b')),
       cat(seg(X, 780, 364, 42, '㉠', RED), seg(X + 364, 780, 63, 42, '9°', RED, 36), seg(X + 427, 780, 80.5, 42, 'a', RED), [text(60, 886, '㉠=61°−9°=52°', { color: GREEN, size: 50 }), ring('52°')])
