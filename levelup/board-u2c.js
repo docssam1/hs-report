@@ -183,7 +183,7 @@
     return { w: 698, h: 500, more: 365, steps: [
       [line([c, at(c, 62, 60)], RED, { dash: true, w: 6 }), line([c, at(c, 66, 0)], BLUE, { dash: true }), arc(c, 30, 0, 60, RED), text(480, 300, '2시 정각', { size: 40 }), text(480, 352, '시침 60°', { color: RED, size: 40 }), text(480, 404, '분침 0°', { size: 40 })],
       cat([line([c, at(c, 56, h)], RED, { w: 8 }), line([c, at(c, 96, m)], BLUE, { w: 5 }), arc(c, 44, h, m, GREEN), mid(338, 403, '180°', { size: 34, color: GREEN })], seg(60, 520, 140, 46, '60°', RED), seg(200, 520, 420, 46, '180°', GREEN), [mid(130, 604, '따라잡기', { size: 36, color: RED }), mid(410, 604, '앞서기', { size: 36, color: GREEN }), text(60, 660, '60°+180°=240°')]),
-      [text(350, 660, '6°−0.5°=5.5°'), text(60, 716, '240°÷5.5°=43.6…(분)')],
+      [text(350, 660, '6°−0.5°=5.5°'), text(60, 716, '240°×2÷11=480÷11=43.6…')],
       [line([[60, Y], [390, Y]], BLUE, { w: 3 }), many([[[90, Y - 10], [90, Y + 10]], [[360, Y - 10], [360, Y + 10]]], BLUE), mid(90, Y + 46, '43분', { size: 38 }), mid(360, Y + 46, '44분', { size: 38 }), dot([252, Y], RED), mid(252, Y - 16, '43.6…', { size: 36, color: RED }), text(470, Y + 16, '□=43', { color: GREEN, size: 50 }), ring('43')]
     ] };
   })());
@@ -196,8 +196,8 @@
     var t1 = 120 / 5.5, t2 = 300 / 5.5;
     return { w: 698, h: 546, more: 395, steps: [
       [line([c, at(c, 58, 210)], RED, { w: 8 }), line([c, at(c, 66, 0)], BLUE, { w: 5 }), arc(c, 34, 0, 210, RED), text(470, 340, '7시 정각', { size: 40 }), text(470, 393, '차 210°', { color: RED })],
-      cat([text(30, 566, '첫 번째', { size: 40 })], show(a, t1), [sq(a, t1 * 6, 210 + t1 / 2), text(50, 804, '210°−90°=120°'), text(50, 857, '120°÷5.5°=21.8…'), text(90, 915, '□=21', { color: GREEN, size: 50 }), ring('21')]),
-      cat([text(380, 566, '두 번째', { size: 40 })], show(b, t2), [sq(b, 210 + t2 / 2, t2 * 6), text(400, 804, '210°+90°=300°'), text(400, 857, '300°÷5.5°=54.5…'), text(440, 915, '△=54', { color: GREEN, size: 50 }), ring('54')])
+      cat([text(30, 566, '첫 번째', { size: 40 })], show(a, t1), [sq(a, t1 * 6, 210 + t1 / 2), text(50, 804, '210°−90°=120°'), text(50, 857, '120°×2÷11=21.8…', { size: 38 }), text(90, 915, '□=21', { color: GREEN, size: 50 }), ring('21')]),
+      cat([text(380, 566, '두 번째', { size: 40 })], show(b, t2), [sq(b, 210 + t2 / 2, t2 * 6), text(400, 804, '210°+90°=300°'), text(400, 857, '300°×2÷11=54.5…', { size: 38 }), text(440, 915, '△=54', { color: GREEN, size: 50 }), ring('54')])
     ] };
   })());
 
