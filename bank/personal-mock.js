@@ -429,6 +429,18 @@
       if(skip){skip.setAttribute('aria-pressed',String(skipDone));skip.textContent=skipDone?'이미 푼 문제 제외 · 켜짐':'이미 푼 문제 제외 · 꺼짐';}
       var skipInfo=document.getElementById('pmSkipInfo');
       if(skipInfo)skipInfo.textContent='지금까지 인쇄한 문항 '+doneKeys.size+'개 · 인쇄하면 다음 시험지에서 빠집니다';
+      var filterBrief=document.getElementById('pmFilterBrief');
+      if(filterBrief){
+        var parts=[selectedSources===null?'회차 전체':'회차 '+selectedSources.size+'개'];
+        if(selectedAreas!==null)parts.push('대영역 '+selectedAreas.size+'개');
+        if(selectedSubareas!==null)parts.push('소영역 '+selectedSubareas.size+'개');
+        if(difficulty!=='all')parts.push('난이도 '+({low:'하',middle:'중',high:'상'}[difficulty]));
+        if(selectedTypes.size)parts.push('유형 '+selectedTypes.size+'개');
+        if(parts.length===1&&selectedSources===null)parts=['전체'];
+        filterBrief.textContent=parts.join(' · ');
+      }
+      var printBrief=document.getElementById('pmPrintBrief');
+      if(printBrief)printBrief.textContent='2단 · '+pageDensity+'문항 · 이미 푼 문제 '+(skipDone?'제외':'포함');
     }
     function hasOtherReviewedItems(selectedAttempts,filter,paper){
       var choices=new Set();
@@ -524,6 +536,7 @@
       }));
       availableCodes=Array.from(new Set(attempts.map(codeOf).filter(function(code){return !!datasets[code];}))).sort(function(a,b){return sourceOrder(a)-sourceOrder(b);});
       selectedSources=availableCodes.indexOf(query.get('source'))>=0?new Set([query.get('source')]):null;
+      var filterBox=document.getElementById('pmFilterBox');if(filterBox&&selectedSources!==null)filterBox.open=true;
       render();
     }catch(error){status.innerHTML='<span class="pm-error">'+esc(error.message||'응시 기록을 확인하지 못했습니다.')+'</span>';}
   }
