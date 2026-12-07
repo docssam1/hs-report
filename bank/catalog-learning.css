@@ -29,3 +29,37 @@ h1{font-size:clamp(25px,3vw,35px);font-weight:700;line-height:1.3}.hero p{font-s
 .empty,.error{border-radius:0;background:var(--paper)}
 @media(max-width:720px){.shell{width:calc(100% - 24px);padding-top:16px}.hero{padding:14px 0 22px}.hero p{font-size:14px}.filters,.subarea{padding:16px}.area-head{padding:16px}.filter-grid,.type-search{grid-template-columns:1fr}.finder-tab{font-size:14px}.type-card h4{font-size:15px}.learning-filter,.subarea-filter{width:100%}.paper-context{padding:16px}}
 @media print{html,body{background:#fff;color:#191511}.hero,.filters,.paper-context,.screen-only{display:none!important}.shell{width:auto;margin:0;padding:0}.area-section,.area-head,.subarea,.type-card{border-color:#999;background:#fff;color:#191511}.type-card h4{font-family:'GFIELD Print Serif',serif;font-weight:400;color:#191511}.badge{color:#191511!important;background:#fff!important}.development{display:none}}
+/* ---- 위쪽 틀 줄이기 ---- */
+@media screen{
+.shell{width:min(860px,calc(100% - 32px));padding-top:12px}
+.topnav{gap:6px;margin-bottom:6px}
+.topnav .back{min-height:34px;padding:4px 10px;font-size:13px}
+.hero{padding:0 0 6px;margin-bottom:10px}
+.hero .eyebrow,.hero p{display:none}
+.hero h1{margin:0;font-size:19px;letter-spacing:-.02em}
+.bank-list{gap:4px;margin-bottom:12px}
+.bank-row{gap:4px}
+.bank-row strong{width:100px}
+.bank-row .back{min-width:46px;min-height:34px;padding:3px 8px;font-size:13px}
+.filters{margin:0 0 12px;padding:6px 14px 10px}
+.finder-tabs{margin-bottom:8px}
+.finder-tab,.field input,.field select,.reset,.area-pick{min-height:36px;padding-top:4px;padding-bottom:4px}
+#filter-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+#filter-form .finder-panel{flex:1 1 420px;min-width:0}
+#filter-form .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+#filter-form .learning-filter{width:150px;margin-top:0}
+.filter-foot{margin-top:8px}
+}
+@media screen and (pointer:coarse){.topnav .back,.bank-row .back,.finder-tab,.field input,.field select,.reset,.area-pick{min-height:44px}}
+@media screen and (max-width:720px){
+  .shell{width:calc(100% - 20px);padding-top:8px}
+  .hero h1{font-size:16px}
+  .topnav .back{min-height:44px}
+  .bank-row strong{width:100%}
+  .bank-row .back{min-width:44px;min-height:44px}
+  .finder-tab,.field input,.field select,.reset,.area-pick{min-height:44px}
+  #filter-form .finder-panel{flex-basis:100%}
+  #filter-form .filter-grid{grid-template-columns:1fr 1fr}
+  #filter-form .filter-grid .reset{grid-column:1/-1}
+  #filter-form .learning-filter{width:100%}
+}

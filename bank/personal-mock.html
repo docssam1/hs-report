@@ -5,22 +5,26 @@
 <script src="../hs-student-guard.js?v=20261011-email-login-1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>모의고사 생성기 | 지필드 영재교육</title>
-<link rel="stylesheet" href="personal-mock.css?v=20261208-clean">
+<link rel="stylesheet" href="personal-mock.css?v=20261208-narrow">
 <link rel="stylesheet" href="math-markup.css?v=20261027-mathml-1">
 </head>
 <body class="bank-access-pending">
 <main id="personalMock" aria-live="polite">
   <header class="pm-toolbar">
     <a href="../index.html">← 자료실</a>
-    <div><h1>모의고사 생성기</h1><p class="pm-intro">수강 신청한 회차의 유사 유형을 섞어 약점 유형을 연습합니다.</p></div>
+    <h1>모의고사 생성기</h1>
   </header>
   <div class="pm-layout">
   <section class="pm-controls" aria-label="시험지 설정">
+    <div class="pm-pair">
     <div class="pm-control-row" role="group" aria-label="문항 수"><strong>문항 수</strong><button type="button" data-count="10">10문항</button><button type="button" data-count="20">20문항</button><button type="button" data-count="30">모의고사형 · 30문항</button></div>
-    <div class="pm-control-row" role="group" aria-label="출제 범위"><strong>출제 범위</strong><button type="button" data-scope="all">승인된 시험 전체</button><button type="button" data-scope="wrong">틀린 문제</button><button type="button" data-scope="correct">맞은 문제</button></div>
-    <div class="pm-control-row" role="group" aria-label="시험 난이도"><strong>시험 난이도</strong><button type="button" data-priority="balanced">배점 균형형</button><button type="button" data-priority="easy">쉬운</button><button type="button" data-priority="normal">보통</button><button type="button" data-priority="hard">어려운</button><span class="pm-priority-hint">원문 정답률 기준(없으면 배점 기준)이라 총점은 달라질 수 있습니다.</span></div>
     <div class="pm-control-row" role="group" aria-label="배점대"><strong>배점대</strong><button type="button" data-band="all">전체</button><button type="button" data-band="2.7">2점대</button><button type="button" data-band="3.4">3점대</button><button type="button" data-band="4.2">4점대</button></div>
+    </div>
+    <div class="pm-pair">
+    <div class="pm-control-row" role="group" aria-label="출제 범위"><strong>출제 범위</strong><button type="button" data-scope="all">승인된 시험 전체</button><button type="button" data-scope="wrong">틀린 문제</button><button type="button" data-scope="correct">맞은 문제</button></div>
     <div class="pm-control-row pm-title-row"><label for="pmTitle"><strong>시험지 제목</strong></label><input id="pmTitle" type="text" maxlength="30" value="지필드 맞춤 모의고사" autocomplete="off"></div>
+    </div>
+    <div class="pm-control-row" role="group" aria-label="시험 난이도"><strong>시험 난이도</strong><button type="button" data-priority="balanced">배점 균형형</button><button type="button" data-priority="easy">쉬운</button><button type="button" data-priority="normal">보통</button><button type="button" data-priority="hard">어려운</button><span class="pm-priority-hint">원문 정답률 기준(없으면 배점 기준)이라 총점은 달라질 수 있습니다.</span></div>
     <details class="pm-more" id="pmFilterBox"><summary><strong>회차·영역·유형 고르기</strong><span id="pmFilterBrief">전체</span></summary>
     <div class="pm-filter-panel" aria-label="출제 필터">
       <section class="pm-filter-group" aria-labelledby="pmSourceHeading"><div class="pm-filter-heading"><h2 id="pmSourceHeading">출제 회차</h2><span id="pmSourceSummary">불러오는 중</span></div><div class="pm-filter-actions"><button type="button" data-filter-all="source">전체 선택</button><button type="button" data-filter-clear="source">선택 해제</button></div><div id="pmSourceList" class="pm-check-list" role="group" aria-label="출제 회차 여러 개 선택"></div></section>
