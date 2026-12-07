@@ -1131,7 +1131,7 @@
   /* 추가 모의고사: 기존 회차 승인 표와 서재의 제품별 명단을 함께 사용한다. */
   const FINAL7_ACCESS_KEY='mock-final-7';
   const FINAL8_ACCESS_KEY='mock-final-8';
-  const ADDITIONAL_ROUND_ACCESS=[['mock-mid-7','중급 7회','middle7'],['mock-mid-8','중급 8회','middle8'],[FINAL7_ACCESS_KEY,'최종 7회',7],[FINAL8_ACCESS_KEY,'최종 8회',8],['mock-top-secret-finish-1','시크릿 마무리 1회','secretFinish1'],['mock-top-secret-finish-2','시크릿 마무리 2회','secretFinish2']];
+  const ADDITIONAL_ROUND_ACCESS=[['mock-mid-1','중급 1회','middle1'],['mock-mid-2','중급 2회','middle2'],['mock-mid-3','중급 3회','middle3'],['mock-mid-4','중급 4회','middle4'],['mock-mid-7','중급 7회','middle7'],['mock-mid-8','중급 8회','middle8'],[FINAL7_ACCESS_KEY,'최종 7회',7],[FINAL8_ACCESS_KEY,'최종 8회',8],['mock-top-secret-finish-1','시크릿 마무리 1회','secretFinish1'],['mock-top-secret-finish-2','시크릿 마무리 2회','secretFinish2']];
   function finalRoundAccessKey(round){ const item=ADDITIONAL_ROUND_ACCESS.find(item=>String(item[2])===String(round)); return item?item[0]:''; }
   function isAdditionalAccessKey(key){ return ADDITIONAL_ROUND_ACCESS.some(item=>item[0]===key); }
   function finalRoundAccessArr(round){ const key=finalRoundAccessKey(round); return Array.isArray(S.archiveProductAccess[key])?S.archiveProductAccess[key]:[]; }
@@ -1229,6 +1229,10 @@
     [SEMINAR_ACCESS_KEY,'2026 황소 설명회 영상·자료'],
     ['concept-basic','개념 과정 BASIC'],
     ['concept-core','개념 과정 CORE'],
+    ['mock-mid-1','중급 모의고사 1회'],
+    ['mock-mid-2','중급 모의고사 2회'],
+    ['mock-mid-3','중급 모의고사 3회'],
+    ['mock-mid-4','중급 모의고사 4회'],
     ['mock-mid-7','중급 모의고사 7회'],
     ['mock-mid-8','중급 모의고사 8회'],
     ['mock-final-5','최종 실전 모의고사 5회'],

@@ -328,7 +328,7 @@
 <script src="final-last-routes.js?v=20261108-fresh-access1"></script>
 <script>if(window.GFIELD_FINAL_LAST_ROUTES)window.GFIELD_FINAL_LAST_ROUTES.redirectCurrent('mock.html');</script>
 <script src="middle-access.js?v=20261108-fresh-access1"></script>
-<script src="mock-data.js?v=20261207-middle1-q20-q30"></script>
+<script src="mock-data.js?v=20261207-middle-answers"></script>
 <script src="mock-data-hw.js?v=20261012-hw1-q25"></script>
 <script src="bank/applied-learning-index.js?v=20261026-r20"></script>
 <script src="bank/balanced-practice-index.js?v=20261026-applied2-source-pending-r2"></script>
@@ -508,7 +508,10 @@ function parentRoundKeys(){
   return window.GFIELD_MIDDLE_ACCESS.rounds(D,me,M);
 }
 /* 원장 승인이 끝난 고정 유사문제 은행이 있는 중급 회차만 넣는다. 접근 권한 규칙은 회차별 mock-mid-N 그대로다. */
-const MIDDLE_PRACTICE_ROUNDS=Object.freeze([7,8]);
+const MIDDLE_PRACTICE_ROUNDS=Object.freeze([1,2,3,4,7,8]);
+/* 유사문제를 만들지 않은 보류 원문 번호. 원고(tools/middle-bank/rounds)와 검사에서 맞춰 본다. */
+const MIDDLE_BLOCKED=Object.freeze({});
+function middleBlocked(r,no){ return (MIDDLE_BLOCKED[Number(r)]||[]).includes(Number(no)); }
 function middleCanPractice(r){
   const round=Number(r);
   if(SET!=='mid'||!MIDDLE_PRACTICE_ROUNDS.includes(round))return false;
@@ -522,13 +525,16 @@ function middleVariantUrl(r,numbers){
     query.set('practice','wrong');
     query.set('source','middle|'+round+'|'+(numbers.length===1?numbers[0]:'all'));
     query.set('gens',numbers.map(no=>'mid'+round+'-q'+String(no).padStart(2,'0')).join(','));
+  }else if(MIDDLE_BLOCKED[round]){
+    // 보류 문항이 있는 회차의 '전체'는 열려 있는 번호만 요청한다(30개를 모두 요청하면 은행이 거절한다).
+    query.set('gens',Array.from({length:30},(_,i)=>i+1).filter(no=>!middleBlocked(round,no)).map(no=>'mid'+round+'-q'+String(no).padStart(2,'0')).join(','));
   }
   return 'bank/index.html?'+query.toString()+'#student='+encodeURIComponent(me||'');
 }
 /* 틀린 문항마다 유사문제 링크. 학습 포인트 줄은 승인된 학습 지도가 있는 회차(8회)만 보인다. */
 function middleStudyHTML(r,no){
   const n=Number(no);
-  if(!middleCanPractice(r)||!Number.isInteger(n)||n<1||n>30)return '';
+  if(!middleCanPractice(r)||!Number.isInteger(n)||n<1||n>30||middleBlocked(r,n))return '';
   const point=(window['GFIELD_MIDDLE'+Number(r)+'_LEARNING_MAP']||{})[n];
   const url=middleVariantUrl(r,[n]);
   return '<div class="middle-study" style="margin-top:7px;padding:8px 10px;border-radius:7px;background:#f0fdf4;font-size:12px;line-height:1.55">'+
@@ -543,14 +549,20 @@ function middleReviewPracticeHTML(r,wrongItems){
     const video=/youtu(?:\.be|be\.com)/i.test(String(link.url));
     return '<a class="btn '+(video?'gray':'navy')+'" href="'+esc(link.url)+'" target="_blank" rel="noopener">'+(video?'복습 풀이 강의':'인쇄용 복습 문제')+'</a>';
   }).join('');
-  let bankAction='';
+  let bankAction='',pendingHint='';
   if(middleCanPractice(r)){
-    const numbers=Array.from(new Set((wrongItems||[]).map(item=>Number(item.no)).filter(no=>Number.isInteger(no)&&no>=1&&no<=30)));
-    const url=middleVariantUrl(r,numbers);
-    bankAction='<a class="btn navy" href="'+esc(url)+'">'+(numbers.length?'오답 '+numbers.length+'유형 · 유사문제 '+(numbers.length*3)+'문항':'전체 유사문제 90문항')+' · 답안/풀이</a>';
+    const wrong=Array.from(new Set((wrongItems||[]).map(item=>Number(item.no)).filter(no=>Number.isInteger(no)&&no>=1&&no<=30)));
+    // 보류 문항은 은행 링크에서 빼고 준비 중이라고 알린다.
+    const numbers=wrong.filter(no=>!middleBlocked(r,no)),pending=wrong.filter(no=>middleBlocked(r,no));
+    const total=(30-(MIDDLE_BLOCKED[Number(r)]||[]).length)*3;
+    if(numbers.length||!wrong.length){
+      const url=middleVariantUrl(r,numbers);
+      bankAction='<a class="btn navy" href="'+esc(url)+'">'+(numbers.length?'오답 '+numbers.length+'유형 · 유사문제 '+(numbers.length*3)+'문항':'전체 유사문제 '+total+'문항')+' · 답안/풀이</a>';
+    }
+    if(pending.length)pendingHint='<div class="hint">추가 연습 준비 중인 오답: '+pending.join(', ')+'번</div>';
   }
-  if(!actions&&!bankAction)return '';
-  return '<div class="card middle-review-practice"><h3>복습 유사문제</h3><div class="hint">이번 회차와 연결된 복습 문제를 종이로 다시 풀고, 풀이 강의로 확인하세요.</div><div class="row-inline">'+actions+bankAction+'</div></div>';
+  if(!actions&&!bankAction&&!pendingHint)return '';
+  return '<div class="card middle-review-practice"><h3>복습 유사문제</h3><div class="hint">이번 회차와 연결된 복습 문제를 종이로 다시 풀고, 풀이 강의로 확인하세요.</div><div class="row-inline">'+actions+bankAction+'</div>'+pendingHint+'</div>';
 }
 /* Reviewed Applied pools: recommendations follow actual wrong source numbers. */
 function appliedPoolRound(r){ return SET==='hw'&&window.GFIELD_APPLIED_LEARNING_INDEX&&window.GFIELD_APPLIED_LEARNING_INDEX.rounds[String(Number(r))]||null; }

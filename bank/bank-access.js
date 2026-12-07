@@ -35,10 +35,8 @@
     if(query.get('practice')==='wrong'&&source[0]==='final'&&source[1]==='8')return 'mock-final-8';
     if(/^last[1234]$/.test(bank))return 'mock-last-'+bank.slice(4);
     if(query.get('practice')==='wrong'&&source[0]==='last'&&/^[1234]$/.test(source[1]))return 'mock-last-'+source[1];
-    if(bank==='middle7')return 'mock-mid-7';
-    if(query.get('practice')==='wrong'&&source[0]==='middle'&&source[1]==='7')return 'mock-mid-7';
-    if(bank==='middle8')return 'mock-mid-8';
-    if(query.get('practice')==='wrong'&&source[0]==='middle'&&source[1]==='8')return 'mock-mid-8';
+    if(/^middle[1-8]$/.test(bank))return 'mock-mid-'+bank.slice(6);
+    if(query.get('practice')==='wrong'&&source[0]==='middle'&&/^[1-8]$/.test(source[1]))return 'mock-mid-'+source[1];
     return '';
   }
   function scopedPermissionList(){
@@ -62,6 +60,9 @@
       return registeredStudent(name)&&policy.allows(data,name,'products',key||PRODUCT_KEY,false);
     }
     /* 일반 문제은행은 자료실 등록 학생 전체, 회차 자료는 해당 회차 승인만 허용한다. */
+    /* 중급 회차는 기존 명단에 더해 2월 과정에서 열린 주차의 권한도 인정한다. */
+    var round=scopedProductKey();
+    if(/^mock-mid-[1-8]$/.test(round)&&policy)return policy.allows(data,name,'products',round,listed(scopedPermissionList(),name));
     if(scopedProductKey())return listed(scopedPermissionList(),account.student);
     return registeredStudent(account.student);
   }
