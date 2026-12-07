@@ -5,26 +5,24 @@
 <script src="../hs-student-guard.js?v=20261011-email-login-1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>모의고사 생성기 | 지필드 영재교육</title>
-<link rel="stylesheet" href="personal-mock.css?v=20261208-narrow">
+<link rel="stylesheet" href="personal-mock.css?v=20261208-review">
 <link rel="stylesheet" href="math-markup.css?v=20261027-mathml-1">
 </head>
 <body class="bank-access-pending">
-<main id="personalMock" aria-live="polite">
+<main id="personalMock">
   <header class="pm-toolbar">
     <a href="../index.html">← 자료실</a>
     <h1>모의고사 생성기</h1>
+    <button type="button" id="pmSavedOpen" class="pm-saved-open" aria-haspopup="dialog">내 시험지 <b id="pmSavedCount" hidden></b></button>
   </header>
   <div class="pm-layout">
   <section class="pm-controls" aria-label="시험지 설정">
     <div class="pm-pair">
     <div class="pm-control-row" role="group" aria-label="문항 수"><strong>문항 수</strong><button type="button" data-count="10">10문항</button><button type="button" data-count="20">20문항</button><button type="button" data-count="30">모의고사형 · 30문항</button></div>
     <div class="pm-control-row" role="group" aria-label="배점대"><strong>배점대</strong><button type="button" data-band="all">전체</button><button type="button" data-band="2.7">2점대</button><button type="button" data-band="3.4">3점대</button><button type="button" data-band="4.2">4점대</button></div>
-    </div>
-    <div class="pm-pair">
     <div class="pm-control-row" role="group" aria-label="출제 범위"><strong>출제 범위</strong><button type="button" data-scope="all">승인된 시험 전체</button><button type="button" data-scope="wrong">틀린 문제</button><button type="button" data-scope="correct">맞은 문제</button></div>
-    <div class="pm-control-row pm-title-row"><label for="pmTitle"><strong>시험지 제목</strong></label><input id="pmTitle" type="text" maxlength="30" value="지필드 맞춤 모의고사" autocomplete="off"></div>
-    </div>
     <div class="pm-control-row" role="group" aria-label="시험 난이도"><strong>시험 난이도</strong><button type="button" data-priority="balanced">배점 균형형</button><button type="button" data-priority="easy">쉬운</button><button type="button" data-priority="normal">보통</button><button type="button" data-priority="hard">어려운</button><span class="pm-priority-hint">원문 정답률 기준(없으면 배점 기준)이라 총점은 달라질 수 있습니다.</span></div>
+    </div>
     <details class="pm-more" id="pmFilterBox"><summary><strong>회차·영역·유형 고르기</strong><span id="pmFilterBrief">전체</span></summary>
     <div class="pm-filter-panel" aria-label="출제 필터">
       <section class="pm-filter-group" aria-labelledby="pmSourceHeading"><div class="pm-filter-heading"><h2 id="pmSourceHeading">출제 회차</h2><span id="pmSourceSummary">불러오는 중</span></div><div class="pm-filter-actions"><button type="button" data-filter-all="source">전체 선택</button><button type="button" data-filter-clear="source">선택 해제</button></div><div id="pmSourceList" class="pm-check-list" role="group" aria-label="출제 회차 여러 개 선택"></div></section>
@@ -42,10 +40,35 @@
       <div class="pm-control-row"><strong>중복 방지</strong><button type="button" id="pmSkipDone" aria-pressed="true">이미 푼 문제 제외 · 켜짐</button><span id="pmSkipInfo">인쇄한 문항은 다음 시험지에서 빠집니다</span></div>
     </details>
   </section>
-  <div class="pm-actions"><p id="pmStatus" role="status">응시 기록을 확인하고 있습니다.</p><div class="pm-export-actions"><button id="pmTypst" type="button" disabled>시험지·풀이 PDF 저장</button><button id="pmPrint" type="button" disabled>브라우저 인쇄</button><button type="button" id="pmFresh" disabled>다른 새 문제로 바꾸기</button></div><span id="pmFreshHint" class="pm-sr">선택한 조건의 다른 문제로 바꿉니다.</span></div>
-  <div id="pmPages"></div>
+  <div class="pm-actions">
+    <p id="pmStatus" role="status">응시 기록을 확인하고 있습니다.</p>
+    <div class="pm-dock">
+      <div class="pm-pick" id="pmPick" role="group" aria-label="선택한 문제" hidden></div>
+      <div class="pm-save"><label class="pm-sr" for="pmTitle">시험지 이름</label><input id="pmTitle" type="text" maxlength="30" value="지필드 맞춤 모의고사" autocomplete="off" placeholder="시험지 이름"><button type="button" id="pmSave" disabled>저장</button></div>
+      <div class="pm-export-actions"><button id="pmTypst" type="button" disabled>시험지·풀이 PDF 저장</button><button id="pmPrint" type="button" disabled>브라우저 인쇄</button><button type="button" id="pmFresh" disabled>전체 새 문제</button></div>
+    </div>
+    <span id="pmFreshHint" class="pm-sr">선택한 조건의 다른 문제로 바꿉니다.</span>
+  </div>
+  <div class="pm-review">
+    <details class="pm-side" id="pmSide" open>
+      <summary><strong>문제 목록</strong><span id="pmSideMeta"></span></summary>
+      <div class="pm-side-tools"><span>문제를 누르면 바꾸기·난이도·빼기를 고를 수 있습니다.</span><button type="button" id="pmUndo" disabled>되돌리기</button></div>
+      <ol id="pmQuestionList" class="pm-qlist" aria-label="시험지 문제 목록"></ol>
+    </details>
+    <section class="pm-stage" aria-label="시험지 미리보기">
+      <header class="pm-stage-head"><span>시험지 미리보기</span><strong id="pmStageMeta"></strong></header>
+      <div id="pmPages"></div>
+    </section>
+  </div>
   </div>
 </main>
+<section id="pmSavedPanel" class="pm-saved-panel" hidden>
+  <div class="pm-saved-box" role="dialog" aria-modal="true" aria-labelledby="pmSavedTitle">
+    <header><div><h2 id="pmSavedTitle">내 시험지</h2><p>이 기기(브라우저)에 저장됩니다. 다른 기기에서는 보이지 않습니다.</p></div><button type="button" id="pmSavedClose" aria-label="닫기">×</button></header>
+    <div id="pmSavedList" class="pm-saved-list"></div>
+  </div>
+</section>
+<aside id="pmHover" class="pm-hover" hidden aria-hidden="true"></aside>
 <script src="../hs-auth.js?v=20260913-bank-access"></script>
 <script>document.write('<script src="../data.js?v='+Date.now()+'"><\/script>');</script>
 <script src="../mock-data-final.js?v=20261029-priority"></script>
@@ -86,6 +109,6 @@
 <script src="important-generators.js?v=20261001-personal-mock"></script>
 <script src="final-source-generators.js?v=20261001-final34-pilot"></script>
 <script src="personal-mock-typst.js?v=20261030-visual-data-2"></script>
-<script src="personal-mock.js?v=20261208-clean"></script>
+<script src="personal-mock.js?v=20261208-review"></script>
 </body>
 </html>

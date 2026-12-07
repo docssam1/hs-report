@@ -241,6 +241,42 @@
     var replacement=choices[0],questions=paper.questions.slice();questions[index]={index:current.index,item:replacement.item,code:replacement.code,origin:'attempt'};
     return Object.assign({},paper,{questions:questions,attemptCount:questions.filter(function(row){return row.origin==='attempt';}).length,libraryCount:questions.filter(function(row){return row.origin==='library';}).length,generatedCount:questions.filter(function(row){return row.origin==='generated';}).length});
   }
+  var LEVELS=['low','middle','high'],LEVEL_LABEL={low:'하',middle:'중',high:'상'};
+  function recount(paper,questions){
+    questions=questions.map(function(row,index){return Object.assign({},row,{index:index+1});});
+    return Object.assign({},paper,{questions:questions,available:questions.length,attemptCount:questions.filter(function(row){return row.origin==='attempt';}).length,libraryCount:questions.filter(function(row){return row.origin==='library';}).length,generatedCount:questions.filter(function(row){return row.origin==='generated';}).length});
+  }
+  /* 한 문제 빼기: 남은 문제 번호를 다시 매긴다. 마지막 한 문제는 뺄 수 없다. */
+  function removeOne(paper,index){
+    if(!paper||!Array.isArray(paper.questions)||paper.questions.length<2||!paper.questions[index])return null;
+    return recount(paper,paper.questions.filter(function(_,at){return at!==index;}));
+  }
+  /* 한 문제 난이도 바꾸기: 검수 문항은 난이도가 정해져 있으므로, 한 단계 쉬운(-1)·어려운(+1) 다른 검수 문항으로 바꾼다.
+     가까운 단계 → 같은 소영역 → 같은 대영역 순으로 고르고, 출제 범위·열람 권한·이미 푼 문제 제외는 그대로 지킨다. */
+  function shiftLevel(paper,index,direction,attempts,datasets,scope,excluded){
+    var current=paper&&paper.questions&&paper.questions[index];if(!current)return null;
+    var meta=profileOf(current.item),at=LEVELS.indexOf(meta.difficulty);if(at<0)return null;
+    var usedIds=new Set(paper.questions.map(function(row){return row.item.id;})),usedContent=new Set(paper.questions.map(function(row){return signature(row.item);})),choices=[];
+    (attempts||[]).forEach(function(attempt){
+      var code=codeOf(attempt),data=datasets&&datasets[code],ox=String(attempt.score&&attempt.score.ox||attempt.ox||'').toUpperCase();
+      if(!code||!data||!Array.isArray(data.items)||scope!=='all'&&!/^[OX]{30}$/.test(ox))return;
+      data.items.forEach(function(item){var no=Number(item.sourceNo);
+        if(item.reviewStatus!=='verified'||!Object.prototype.hasOwnProperty.call(COUNTS[30],item.pointBand)||scope==='wrong'&&ox[no-1]!=='X'||scope==='correct'&&ox[no-1]!=='O'||excluded&&excluded.has(itemKey(item))||usedIds.has(item.id)||usedContent.has(signature(item)))return;
+        var other=profileOf(item),level=LEVELS.indexOf(other.difficulty);
+        if(level<0||(direction>0?level<=at:level>=at))return;
+        choices.push({item:item,code:code,rank:[Math.abs(level-at),other.subarea===meta.subarea?0:other.area===meta.area?1:2,item.pointBand===current.item.pointBand?0:1,code===current.code?0:1,sourceOrder(code),no,Number(item.variantNo)||0]});
+      });
+    });
+    if(!choices.length)return null;
+    choices.sort(function(a,b){for(var i=0;i<a.rank.length;i++)if(a.rank[i]!==b.rank[i])return a.rank[i]-b.rank[i];return 0;});
+    var questions=paper.questions.slice();questions[index]={index:current.index,item:choices[0].item,code:choices[0].code,origin:'attempt'};
+    return recount(paper,questions);
+  }
+  function previewHtml(item,small,title){
+    var given=questionLines(item),picture='';
+    try{picture=figure(item.asset);}catch(error){picture='';}
+    return '<header><small>'+esc(small)+'</small><b>'+esc(title)+'</b></header><div class="pm-hover-body"><p>'+mathText(item.stemHtml||item.text)+'</p>'+(given.length?'<div class="pm-given">'+given.map(mathText).join('<br>')+'</div>':'')+visualData(item)+picture+'</div>';
+  }
   function figure(asset){
     if(!asset)return '';
     if(!/^data:image\/png;base64,/.test(asset.src||'')&&!/^assets\/[A-Za-z0-9/_-]+\.(?:png|svg)$/.test(asset.src||''))throw Error('검수 그림을 확인할 수 없습니다.');
@@ -424,7 +460,7 @@
       document.querySelectorAll('[data-page-density]').forEach(function(button){button.setAttribute('aria-pressed',String(Number(button.dataset.pageDensity)===pageDensity));});
       var fresh=document.getElementById('pmFresh');
       fresh.disabled=!attempts.length;
-      fresh.textContent='다른 새 문제로 바꾸기';
+      fresh.textContent='전체 새 문제';
       var skip=document.getElementById('pmSkipDone');
       if(skip){skip.setAttribute('aria-pressed',String(skipDone));skip.textContent=skipDone?'이미 푼 문제 제외 · 켜짐':'이미 푼 문제 제외 · 꺼짐';}
       var skipInfo=document.getElementById('pmSkipInfo');
@@ -452,7 +488,7 @@
       return choices.size>paper.available;
     }
     async function render(){
-      var current=++revision;refreshTaxonomy();controls();print.disabled=true;typstButton.disabled=true;pages.innerHTML='';currentPaperCount=0;currentPaper=null;
+      var current=++revision;refreshTaxonomy();controls();print.disabled=true;typstButton.disabled=true;pages.innerHTML='';currentPaperCount=0;currentPaper=null;picked=-1;undoStack=[];saveButton.disabled=true;hideHover();renderList();
       var selectedAttempts=selectedSources===null?attempts:attempts.filter(function(attempt){return selectedSources.has(codeOf(attempt));});
       var filter=currentFilter(),paper=buildPool(selectedAttempts,datasets,scope,band,count,null,null,freshRound,root.BANK_FINAL_SOURCE_GENERATORS,skipSet(),filter,priority),note=availabilityNote(unavailable);
       if(skipDone&&doneKeys.size)note+=' · 이미 푼 문제 제외';
@@ -478,7 +514,8 @@
         pages.querySelectorAll('.wm-layer').forEach(function(layer){root.BANK_CORE.buildWatermarkTiles(layer,student);});
         currentPaper=paper;currentAttempts=selectedAttempts;currentFilterFn=filter;currentPaperCount=paper.questions.length;print.disabled=false;typstButton.disabled=false;
         currentKeys=paper.questions.map(function(q){return {key:itemKey(q.item),code:q.code};});
-      }catch(error){pages.innerHTML='';status.innerHTML='<span class="pm-error">'+esc(error.message||'시험지를 만들지 못했습니다.')+'</span>';}
+        saveButton.disabled=false;renderList();
+      }catch(error){pages.innerHTML='';currentPaper=null;renderList();status.innerHTML='<span class="pm-error">'+esc(error.message||'시험지를 만들지 못했습니다.')+'</span>';}
     }
     document.querySelectorAll('[data-scope]').forEach(function(button){button.addEventListener('click',function(){scope=button.dataset.scope;render();});});
     document.querySelectorAll('[data-priority]').forEach(function(button){button.addEventListener('click',function(){priority=button.dataset.priority;freshRound=0;render();});});
@@ -491,24 +528,181 @@
     document.getElementById('pmClearTypes').addEventListener('click',function(){selectedTypes.clear();render();});
     document.querySelectorAll('[data-band]').forEach(function(button){button.addEventListener('click',function(){band=button.dataset.band;render();});});
     document.querySelectorAll('[data-count]').forEach(function(button){button.addEventListener('click',function(){count=Number(button.dataset.count);if(!titleEdited)titleInput.value=examTitle('',count);render();});});
-    document.querySelectorAll('[data-page-density]').forEach(function(button){button.addEventListener('click',function(){pageDensity=Number(button.dataset.pageDensity);render();});});
+    document.querySelectorAll('[data-page-density]').forEach(function(button){button.addEventListener('click',function(){pageDensity=Number(button.dataset.pageDensity);if(currentPaper){controls();drawPaper(currentPaper,status.innerHTML);}else render();});});
     titleInput.addEventListener('input',function(){titleEdited=!!titleInput.value.trim();showTitle();});
     titleInput.addEventListener('blur',function(){if(!titleEdited)titleInput.value=examTitle('',count);});
     document.getElementById('pmFresh').addEventListener('click',function(){if(this.disabled)return;freshRound++;render();});
-    pages.addEventListener('click',async function(event){
-      var card=event.target&&event.target.closest&&event.target.closest('.pm-q');
-      if(!card||!currentPaper||root.getSelection&&String(root.getSelection()).trim())return;
-      var index=Number(card.dataset.questionIndex),next=replaceOne(currentPaper,index,currentAttempts,datasets,scope,band,skipSet(),currentFilterFn);
-      if(!next){status.textContent=(index+1)+'번은 현재 조건에서 같은 세부 유형의 다른 검수 문항이 없습니다.';return;}
-      var current=++revision;print.disabled=true;typstButton.disabled=true;currentPaper=next;
+    /* ---- 문제 목록·미리보기·한 문제 바꾸기·빼기·난이도·저장 ---- */
+    var qlist=document.getElementById('pmQuestionList'),pick=document.getElementById('pmPick'),undoButton=document.getElementById('pmUndo'),saveButton=document.getElementById('pmSave'),hover=document.getElementById('pmHover'),side=document.getElementById('pmSide');
+    var picked=-1,undoStack=[],hoverTimer=0,hoverFrom=null,saveAsked=false;
+    function scoreText(paper){var total=0;paper.questions.forEach(function(entry){total+=Number(entry.item.pointBand)||0;});return paper.questions.length+'문항 · '+total.toFixed(1).replace(/\.0$/,'')+'점';}
+    function actionsHtml(index){
+      var level=LEVELS.indexOf(profileOf(currentPaper.questions[index].item).difficulty);
+      return '<button type="button" data-act="swap">다른 문제로</button><button type="button" data-act="easier"'+(level<=0?' disabled':'')+'>쉽게</button><button type="button" data-act="harder"'+(level<0||level>=2?' disabled':'')+'>어렵게</button><button type="button" data-act="remove"'+(currentPaper.questions.length<2?' disabled':'')+'>빼기</button>';
+    }
+    function renderList(){
+      var paper=currentPaper;
+      undoButton.disabled=!undoStack.length;
+      if(!paper){qlist.innerHTML='';document.getElementById('pmSideMeta').textContent='';document.getElementById('pmStageMeta').textContent='';pick.hidden=true;pick.innerHTML='';return;}
+      if(picked>=paper.questions.length)picked=-1;
+      qlist.innerHTML=paper.questions.map(function(entry,index){
+        var meta=profileOf(entry.item),on=index===picked,level=LEVEL_LABEL[meta.difficulty];
+        return '<li class="pm-row'+(on?' is-picked':'')+'" data-index="'+index+'"><button type="button" class="pm-row-main" aria-pressed="'+on+'"><b>'+(index+1)+'</b><span class="pm-row-copy"><strong>'+esc(typeLabel(entry.item.detailType)||meta.type)+'</strong><small>'+esc(meta.area+' · '+entry.item.pointBand+'점')+'</small></span><em class="pm-level pm-level-'+esc(meta.difficulty)+'" aria-label="난이도 '+(level||'미분류')+'">'+(level||'–')+'</em></button>'+(on?'<div class="pm-row-actions" role="group" aria-label="'+(index+1)+'번 문제 바꾸기">'+actionsHtml(index)+'</div>':'')+'</li>';
+      }).join('');
+      document.getElementById('pmSideMeta').textContent=scoreText(paper);
+      document.getElementById('pmStageMeta').textContent=scoreText(paper);
+      if(picked>=0){pick.hidden=false;pick.innerHTML='<strong>'+(picked+1)+'번</strong>'+actionsHtml(picked)+'<button type="button" data-act="unpick" aria-label="선택 해제">×</button>';}
+      else{pick.hidden=true;pick.innerHTML='';}
+    }
+    function markCards(){pages.querySelectorAll('.pm-q').forEach(function(card){card.classList.toggle('is-picked',Number(card.dataset.questionIndex)===picked);});}
+    function select(index,from){
+      picked=index===picked&&from==='list'?-1:index;
+      hideHover();
+      renderList();markCards();
+      if(picked<0)return;
+      var smooth=root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+      if(from==='list'){var card=pages.querySelector('.pm-q[data-question-index="'+picked+'"]');if(card)card.scrollIntoView({block:'center',behavior:smooth});var again=qlist.querySelector('.pm-row.is-picked .pm-row-main');if(again)again.focus({preventScroll:true});}
+      else{var row=qlist.querySelector('.pm-row.is-picked');if(row&&side.open&&root.matchMedia&&root.matchMedia('(min-width:1160px)').matches)row.scrollIntoView({block:'nearest'});}
+    }
+    async function drawPaper(next,doneHtml){
+      var current=++revision;print.disabled=true;typstButton.disabled=true;saveButton.disabled=true;currentPaper=next;hideHover();
       try{pages.innerHTML=renderPaper(next,scope,band,student,currentTitle(),pageDensity);
+        renderList();markCards();
         await Promise.all([document.fonts.ready].concat(Array.from(pages.querySelectorAll('img')).map(function(img){return img.decode();})));
         if(current!==revision)return;
         pages.querySelectorAll('.wm-layer').forEach(function(layer){root.BANK_CORE.buildWatermarkTiles(layer,student);});
-        currentPaperCount=next.questions.length;currentKeys=next.questions.map(function(q){return {key:itemKey(q.item),code:q.code};});print.disabled=false;typstButton.disabled=false;
-        status.innerHTML='<span class="pm-ready">'+(index+1)+'번 문제 교체 완료</span> · '+next.questions.length+'문항 · '+esc(sourceLabel());
-      }catch(error){pages.innerHTML='';status.innerHTML='<span class="pm-error">'+esc(error.message||'문항을 바꾸지 못했습니다.')+'</span>';}
+        currentPaperCount=next.questions.length;currentKeys=next.questions.map(function(q){return {key:itemKey(q.item),code:q.code};});print.disabled=false;typstButton.disabled=false;saveButton.disabled=false;
+        status.innerHTML=doneHtml;
+      }catch(error){pages.innerHTML='';currentPaper=null;currentPaperCount=0;renderList();status.innerHTML='<span class="pm-error">'+esc(error.message||'문항을 바꾸지 못했습니다.')+'</span>';}
+    }
+    function act(name,index){
+      if(!currentPaper||!currentPaper.questions[index])return;
+      var number=index+1,next=null,done='',current0=currentPaper.questions[index],before=LEVEL_LABEL[profileOf(currentPaper.questions[index].item).difficulty];
+      if(name==='swap'){
+        next=replaceOne(currentPaper,index,currentAttempts,datasets,scope,band,skipSet(),currentFilterFn);
+        if(!next){status.textContent=number+'번은 현재 조건에서 같은 세부 유형의 다른 검수 문항이 없습니다.';return;}
+        done='<span class="pm-ready">'+number+'번 문제 교체 완료</span> · '+next.questions.length+'문항 · '+esc(sourceLabel());
+      }else if(name==='easier'||name==='harder'){
+        next=shiftLevel(currentPaper,index,name==='harder'?1:-1,currentAttempts,datasets,scope,skipSet());
+        if(!next){status.textContent=number+'번을 바꿀 '+(name==='harder'?'더 어려운':'더 쉬운')+' 검수 문항이 없습니다.';return;}
+        done='<span class="pm-ready">'+number+'번 난이도 변경 완료</span> · '+esc(before+' → '+LEVEL_LABEL[profileOf(next.questions[index].item).difficulty])+(function(){var was=current0.item.pointBand,now=next.questions[index].item.pointBand,same=profileOf(current0.item).area===profileOf(next.questions[index].item).area;return ' · '+(same?'같은 영역의 ':'')+'다른 문제로 바꿨습니다.'+(was!==now?' 배점 '+esc(was)+'점 → '+esc(now)+'점 · 합계 '+esc(scoreText(next).split(' · ')[1]):'');})();
+      }else if(name==='remove'){
+        next=removeOne(currentPaper,index);if(!next)return;
+        picked=-1;done='<span class="pm-ready">'+number+'번 문제를 뺐습니다</span> · '+next.questions.length+'문항 · 되돌리기로 다시 넣을 수 있습니다.';
+      }else return;
+      undoStack.push(currentPaper);if(undoStack.length>20)undoStack.shift();
+      drawPaper(next,done);
+    }
+    function onAct(event){
+      var button=event.target.closest&&event.target.closest('button[data-act]');
+      if(!button||button.disabled)return false;
+      if(button.dataset.act==='unpick'){picked=-1;renderList();markCards();return true;}
+      var row=button.closest('.pm-row');act(button.dataset.act,row?Number(row.dataset.index):picked);return true;
+    }
+    qlist.addEventListener('click',function(event){
+      if(onAct(event))return;
+      var main=event.target.closest&&event.target.closest('.pm-row-main');
+      if(main)select(Number(main.closest('.pm-row').dataset.index),'list');
     });
+    pick.addEventListener('click',onAct);
+    undoButton.addEventListener('click',function(){if(!undoStack.length)return;var previous=undoStack.pop();picked=-1;drawPaper(previous,'<span class="pm-ready">되돌렸습니다</span> · '+previous.questions.length+'문항');});
+    pages.addEventListener('click',function(event){
+      var card=event.target&&event.target.closest&&event.target.closest('.pm-q');
+      if(!card||!currentPaper||root.getSelection&&String(root.getSelection()).trim())return;
+      var index=Number(card.dataset.questionIndex);
+      if(event.target.closest('.pm-replace')){act('swap',index);return;}
+      select(index,'paper');
+    });
+    /* PC에서 마우스를 올리면 문제를 옆에 띄운다. 정답·풀이는 넣지 않는다. */
+    function hideHover(){clearTimeout(hoverTimer);hoverFrom=null;hover.hidden=true;}
+    function showHover(node,html){
+      hover.innerHTML=html;hover.hidden=false;
+      var r=node.getBoundingClientRect(),w=hover.offsetWidth,h=hover.offsetHeight,gap=12,left=r.right+gap,top=r.top+r.height/2-h/2;
+      if(left+w>root.innerWidth-gap)left=r.left-w-gap;
+      if(left<gap){left=Math.max(gap,Math.min(root.innerWidth-w-gap,r.left));top=r.bottom+gap;if(top+h>root.innerHeight-gap)top=r.top-h-gap;}
+      hover.style.left=left+'px';hover.style.top=Math.max(gap,Math.min(root.innerHeight-h-gap,top))+'px';
+    }
+    var lastX=-1,lastY=-1;
+    function trackPointer(event){lastX=event.clientX;lastY=event.clientY;}
+    root.addEventListener('pointermove',trackPointer);root.addEventListener('pointerover',trackPointer);
+    function watchHover(host,selector,build){
+      function consider(event){
+        if(event.pointerType!=='mouse'||event.clientX===lastX&&event.clientY===lastY)return;
+        var node=event.target.closest&&event.target.closest(selector);
+        if(!node||node===hoverFrom)return;
+        hideHover();hoverFrom=node;
+        hoverTimer=setTimeout(function(){var html=node.isConnected&&build(node);if(html)showHover(node,html);},150);
+      }
+      host.addEventListener('pointerover',consider);host.addEventListener('pointermove',consider);
+      host.addEventListener('pointerout',function(event){if(!hoverFrom||event.relatedTarget&&hoverFrom.contains(event.relatedTarget))return;hideHover();});
+    }
+    watchHover(qlist,'.pm-row-main',function(node){
+      var entry=currentPaper&&currentPaper.questions[Number(node.closest('.pm-row').dataset.index)];if(!entry)return '';
+      var meta=profileOf(entry.item);
+      return previewHtml(entry.item,entry.index+'번 · '+meta.area+' · '+entry.item.pointBand+'점'+(LEVEL_LABEL[meta.difficulty]?' · 난이도 '+LEVEL_LABEL[meta.difficulty]:''),typeLabel(entry.item.detailType)||meta.type);
+    });
+    watchHover(document.getElementById('pmTypeList'),'.pm-type-row',function(node){
+      var input=node.querySelector('input[data-type-key]'),group=input&&visibleTypes.find(function(row){return row.key===input.dataset.typeKey;});if(!group)return '';
+      return previewHtml(group.sample,group.meta.area+' · '+group.meta.subarea+' · '+label(group.code)+' 원문 '+group.no+'번 유형',group.meta.type);
+    });
+    root.addEventListener('scroll',hideHover,true);
+    root.addEventListener('keydown',function(event){if(event.key==='Escape')hideHover();});
+    /* 좁은 화면에서는 문제 목록을 접어 두고, 넓은 화면에서는 늘 펼친다. */
+    var wide=root.matchMedia?root.matchMedia('(min-width:1160px)'):null;
+    function fitSide(){side.open=!wide||wide.matches;}
+    fitSide();if(wide&&wide.addEventListener)wide.addEventListener('change',fitSide);
+    side.querySelector('summary').addEventListener('click',function(event){if(wide&&wide.matches)event.preventDefault();});
+    /* ---- 이름을 정해 저장 · 내 시험지 ---- */
+    var SAVE_KEY='gfield_mock_saved_v1',SAVE_KEEP=30,savedPanel=document.getElementById('pmSavedPanel'),savedList=document.getElementById('pmSavedList'),savedOpen=document.getElementById('pmSavedOpen');
+    function readSaved(){try{var all=JSON.parse(root.localStorage.getItem(SAVE_KEY)||'{}');return all&&typeof all==='object'&&!Array.isArray(all)?all:{};}catch(error){return {};}}
+    function savedRows(){var rows=readSaved()[student];return Array.isArray(rows)?rows:[];}
+    function writeSaved(rows){var all=readSaved();all[student]=rows.slice(0,SAVE_KEEP);try{root.localStorage.setItem(SAVE_KEY,JSON.stringify(all));return true;}catch(error){return false;}}
+    function savedWhen(iso){var d=new Date(iso);return isNaN(d)?'':(d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+    function savedBadge(){var count=savedRows().length,badge=document.getElementById('pmSavedCount');badge.hidden=!count;badge.textContent=count;}
+    function renderSaved(){
+      var rows=savedRows();
+      savedList.innerHTML=rows.length?rows.map(function(row){return '<article class="pm-saved-item" data-id="'+esc(row.id)+'"><h3>'+esc(row.title)+'</h3><p>'+esc(savedWhen(row.created_at))+' · '+(row.questions||[]).length+'문항</p><div><button type="button" data-saved="open">열기</button><button type="button" data-saved="delete">삭제</button></div></article>';}).join(''):'<p class="pm-saved-empty">아직 저장한 시험지가 없습니다.<br>시험지 이름을 정하고 저장을 누르면 여기에 모입니다.</p>';
+    }
+    function openSaved(){renderSaved();savedPanel.hidden=false;document.getElementById('pmSavedClose').focus();}
+    function closeSaved(){if(savedPanel.hidden)return;savedPanel.hidden=true;savedOpen.focus();}
+    saveButton.addEventListener('click',function(){
+      if(saveButton.disabled||!currentPaper)return;
+      if(!titleEdited&&!saveAsked){saveAsked=true;titleInput.focus();titleInput.select();status.textContent='시험지 이름을 정해 주세요. 지금 이름 그대로 저장하려면 저장을 한 번 더 누르세요.';return;}
+      var title=currentTitle(),rows=savedRows(),same=rows.find(function(row){return row.title===title;});
+      if(same&&!root.confirm('「'+title+'」 이름의 시험지가 이미 있습니다. 지금 시험지로 바꿔 저장할까요?'))return;
+      var record={id:'m'+Date.now().toString(36),title:title,created_at:new Date().toISOString(),target:currentPaper.target,density:pageDensity,questions:currentPaper.questions.map(function(entry){
+        var row={code:entry.code,id:String(entry.item.id||''),origin:entry.origin};
+        if(entry.origin!=='attempt'){var text=JSON.stringify(entry.item);if(text.length<=12000)row.item=entry.item;}
+        return row;})};
+      if(!writeSaved([record].concat(rows.filter(function(row){return row!==same;})))){status.innerHTML='<span class="pm-short">저장하지 못했습니다.</span> 이 기기의 저장 공간을 확인해 주세요.';return;}
+      saveAsked=false;savedBadge();
+      status.innerHTML='<span class="pm-ready">「'+esc(title)+'」 저장 완료</span> · '+record.questions.length+'문항 · 내 시험지에서 다시 열 수 있습니다.';
+    });
+    function openRecord(record){
+      var questions=[],lost=0;
+      (record.questions||[]).forEach(function(saved){
+        var data=datasets[saved.code],item=null;
+        if(saved.item&&saved.origin!=='attempt')item=saved.item;
+        else if(data&&Array.isArray(data.items))item=data.items.find(function(row){return String(row.id)===String(saved.id)&&row.reviewStatus==='verified';});
+        if(!item||typeof item.text!=='string'||item.answer==null||!Object.prototype.hasOwnProperty.call(COUNTS[30],item.pointBand)){lost++;return;}
+        questions.push({index:questions.length+1,item:item,code:saved.code,origin:saved.item&&saved.origin!=='attempt'?saved.origin:'attempt'});
+      });
+      if(!questions.length){status.innerHTML='<span class="pm-short">저장한 시험지의 문제를 지금은 열 수 없습니다.</span>';closeSaved();return;}
+      var target=COUNTS[record.target]&&Number(record.target)>=questions.length?Number(record.target):30;
+      titleInput.value=record.title;titleEdited=true;saveAsked=false;pageDensity=Number(record.density)===6?6:4;
+      currentAttempts=attempts;currentFilterFn=null;picked=-1;undoStack=[];controls();closeSaved();
+      drawPaper(recount({target:target,missing:0},questions),'<span class="pm-ready">「'+esc(record.title)+'」 불러옴</span> · '+questions.length+'문항'+(lost?' · '+lost+'문항은 지금 열 수 없어 빠졌습니다.':''));
+    }
+    savedOpen.addEventListener('click',openSaved);
+    savedPanel.addEventListener('click',function(event){
+      if(event.target===savedPanel||event.target.closest('#pmSavedClose')){closeSaved();return;}
+      var button=event.target.closest('button[data-saved]'),item=button&&button.closest('.pm-saved-item');if(!item)return;
+      var rows=savedRows(),record=rows.find(function(row){return String(row.id)===item.dataset.id;});if(!record)return;
+      if(button.dataset.saved==='open')openRecord(record);
+      else if(root.confirm('「'+record.title+'」 시험지를 지울까요? 지우면 되돌릴 수 없습니다.')){writeSaved(rows.filter(function(row){return row!==record;}));savedBadge();renderSaved();}
+    });
+    root.addEventListener('keydown',function(event){if(event.key==='Escape')closeSaved();});
+    savedBadge();
     var skipBtn=document.getElementById('pmSkipDone');
     if(skipBtn)skipBtn.addEventListener('click',function(){skipDone=!skipDone;render();});
     print.addEventListener('click',function(){if(!print.disabled&&currentPaperCount>0&&pages.querySelectorAll('.pm-q').length===currentPaperCount){root.print();saveHistory();}});
@@ -540,7 +734,7 @@
       render();
     }catch(error){status.innerHTML='<span class="pm-error">'+esc(error.message||'응시 기록을 확인하지 못했습니다.')+'</span>';}
   }
-  root.GFIELD_PERSONAL_MOCK={buildPool:buildPool,replaceOne:replaceOne,isAllowed:isAllowed,approvedAttempts:approvedAttempts,profileOf:profileOf,sourceItems:sourceItems,sourceRate:sourceRate,priorityOf:priorityOf,examTitle:examTitle,renderPaper:renderPaper,availability:availability,availabilityNote:availabilityNote};
+  root.GFIELD_PERSONAL_MOCK={buildPool:buildPool,replaceOne:replaceOne,removeOne:removeOne,shiftLevel:shiftLevel,isAllowed:isAllowed,approvedAttempts:approvedAttempts,profileOf:profileOf,sourceItems:sourceItems,sourceRate:sourceRate,priorityOf:priorityOf,examTitle:examTitle,renderPaper:renderPaper,availability:availability,availabilityNote:availabilityNote};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.GFIELD_PERSONAL_MOCK;
   if(typeof document!=='undefined')mount();
 })(typeof window!=='undefined'?window:globalThis);
