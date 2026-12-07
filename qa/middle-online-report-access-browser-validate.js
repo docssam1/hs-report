@@ -91,16 +91,16 @@ const server=http.createServer((req,res)=>{
     assert.equal(variantUrl.searchParams.get('gens').split(',').length,30);
     assert.equal(variantUrl.searchParams.get('view'),'mixed','multiple wrong types interleave their three variants');
     assert.equal(variantUrl.searchParams.get('layout'),'compact','multi-type report worksheet uses two columns and three rows');
-    const threeTypeUrl=new URL(await approved.evaluate(()=>middle8VariantUrl([2,5,8])),base+'/mock.html');
+    const threeTypeUrl=new URL(await approved.evaluate(()=>middleVariantUrl(8,[2,5,8])),base+'/mock.html');
     assert.equal(threeTypeUrl.searchParams.get('view'),'mixed','three recommended types interleave their variants');
     assert.equal(threeTypeUrl.searchParams.get('layout'),'compact');
     assert.equal(threeTypeUrl.searchParams.get('gens'),'mid8-q02,mid8-q05,mid8-q08');
-    const recommendationCoverage=await approved.locator('.wt-item').evaluateAll(rows=>({wrong:rows.length,study:rows.filter(row=>row.textContent.includes('권장 학습 위치')&&row.querySelector('.middle8-study a')).length,points:rows.filter(row=>row.textContent.includes('학습 포인트')).length}));
+    const recommendationCoverage=await approved.locator('.wt-item').evaluateAll(rows=>({wrong:rows.length,study:rows.filter(row=>row.textContent.includes('권장 학습 위치')&&row.querySelector('.middle-study a')).length,points:rows.filter(row=>row.textContent.includes('학습 포인트')).length}));
     assert.deepEqual(recommendationCoverage,{wrong:30,study:30,points:30},'each wrong Middle 8 source has its own study location and point');
     assert.match(await approved.locator('.wt-item').first().innerText(),/자리를 바꾸면 45 차이 나는 네 자리 수/,'Q1 report uses the shared direction-neutral label');
-    const studyLinks=await approved.locator('.middle8-study a').evaluateAll(links=>links.map(link=>new URL(link.href).searchParams.get('gens')));
+    const studyLinks=await approved.locator('.middle-study a').evaluateAll(links=>links.map(link=>new URL(link.href).searchParams.get('gens')));
     assert.deepEqual(studyLinks,Array.from({length:30},(_,i)=>'mid8-q'+String(i+1).padStart(2,'0')));
-    assert.ok(await approved.locator('.middle8-study a').evaluateAll(links=>links.every(link=>new URL(link.href).searchParams.get('view')==='grouped')),
+    assert.ok(await approved.locator('.middle-study a').evaluateAll(links=>links.every(link=>new URL(link.href).searchParams.get('view')==='grouped')),
       'single-type study links keep the three variants together');
     const threeTypeBank=await context.newPage();threeTypeBank.on('pageerror',error=>errors.push(error.message));
     await threeTypeBank.addInitScript(name=>localStorage.setItem('gfield_student',name),student);
@@ -115,7 +115,7 @@ const server=http.createServer((req,res)=>{
       'three-type compact worksheet keeps all question content inside its print cells');
     if(outputDir)await threeTypeBank.pdf({path:path.join(outputDir,'middle-round8-three-type-mixed.pdf'),preferCSSPageSize:true,printBackground:true});
     await threeTypeBank.close();
-    const singleTypeUrl=new URL(await approved.locator('.middle8-study a').first().getAttribute('href'),base+'/mock.html');
+    const singleTypeUrl=new URL(await approved.locator('.middle-study a').first().getAttribute('href'),base+'/mock.html');
     assert.equal(singleTypeUrl.searchParams.get('layout'),'editorial','single-type worksheet keeps its wider writing space');
     const singleTypeBank=await context.newPage();singleTypeBank.on('pageerror',error=>errors.push(error.message));
     await singleTypeBank.addInitScript(name=>localStorage.setItem('gfield_student',name),student);
