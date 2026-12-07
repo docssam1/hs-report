@@ -328,7 +328,7 @@
 <script src="final-last-routes.js?v=20261108-fresh-access1"></script>
 <script>if(window.GFIELD_FINAL_LAST_ROUTES)window.GFIELD_FINAL_LAST_ROUTES.redirectCurrent('mock.html');</script>
 <script src="middle-access.js?v=20261108-fresh-access1"></script>
-<script src="mock-data.js?v=20261018-middle8-q4-answer"></script>
+<script src="mock-data.js?v=20261207-middle1-q20-q30"></script>
 <script src="mock-data-hw.js?v=20261012-hw1-q25"></script>
 <script src="bank/applied-learning-index.js?v=20261026-r20"></script>
 <script src="bank/balanced-practice-index.js?v=20261026-applied2-source-pending-r2"></script>
@@ -507,26 +507,33 @@ function parentRoundKeys(){
   if(SET!=='mid'||!window.GFIELD_MIDDLE_ACCESS) return roundKeys();
   return window.GFIELD_MIDDLE_ACCESS.rounds(D,me,M);
 }
-function middle8CanPractice(r){
-  const approved=(D.archiveProductAccess||{})['mock-mid-8'];
-  return SET==='mid'&&Number(r)===8&&(mode==='teacher'||window.GFIELD_STUDENT_ACCESS.allows(D,me,'products','mock-mid-8',Array.isArray(approved)&&(approved.includes('*')||approved.includes(me))));
+/* 원장 승인이 끝난 고정 유사문제 은행이 있는 중급 회차만 넣는다. 접근 권한 규칙은 회차별 mock-mid-N 그대로다. */
+const MIDDLE_PRACTICE_ROUNDS=Object.freeze([7,8]);
+function middleCanPractice(r){
+  const round=Number(r);
+  if(SET!=='mid'||!MIDDLE_PRACTICE_ROUNDS.includes(round))return false;
+  const key='mock-mid-'+round,approved=(D.archiveProductAccess||{})[key];
+  return mode==='teacher'||window.GFIELD_STUDENT_ACCESS.allows(D,me,'products',key,Array.isArray(approved)&&(approved.includes('*')||approved.includes(me)));
 }
-function middle8VariantUrl(numbers){
-  const query=new URLSearchParams({bank:'middle8',printMode:'both',layout:numbers.length===1?'editorial':'compact',view:numbers.length===1?'grouped':'mixed',from:'archive',name:me||''});
+function middleVariantUrl(r,numbers){
+  const round=Number(r);
+  const query=new URLSearchParams({bank:'middle'+round,printMode:'both',layout:numbers.length===1?'editorial':'compact',view:numbers.length===1?'grouped':'mixed',from:'archive',name:me||''});
   if(numbers.length){
     query.set('practice','wrong');
-    query.set('source','middle|8|'+(numbers.length===1?numbers[0]:'all'));
-    query.set('gens',numbers.map(no=>'mid8-q'+String(no).padStart(2,'0')).join(','));
+    query.set('source','middle|'+round+'|'+(numbers.length===1?numbers[0]:'all'));
+    query.set('gens',numbers.map(no=>'mid'+round+'-q'+String(no).padStart(2,'0')).join(','));
   }
   return 'bank/index.html?'+query.toString()+'#student='+encodeURIComponent(me||'');
 }
-function middle8StudyHTML(r,no){
-  const point=(window.GFIELD_MIDDLE8_LEARNING_MAP||{})[Number(no)];
-  if(!middle8CanPractice(r)||!point)return '';
-  const url=middle8VariantUrl([Number(no)]);
-  return '<div class="middle8-study" style="margin-top:7px;padding:8px 10px;border-radius:7px;background:#f0fdf4;font-size:12px;line-height:1.55">'+
-    '<b>권장 학습 위치</b> <a href="'+esc(url)+'">중급 모의고사 8회 원문 '+Number(no)+'번 → 유사문제 3문항·답안</a><br>'+
-    '<b>학습 포인트</b> '+esc(point)+'</div>';
+/* 틀린 문항마다 유사문제 링크. 학습 포인트 줄은 승인된 학습 지도가 있는 회차(8회)만 보인다. */
+function middleStudyHTML(r,no){
+  const n=Number(no);
+  if(!middleCanPractice(r)||!Number.isInteger(n)||n<1||n>30)return '';
+  const point=(window['GFIELD_MIDDLE'+Number(r)+'_LEARNING_MAP']||{})[n];
+  const url=middleVariantUrl(r,[n]);
+  return '<div class="middle-study" style="margin-top:7px;padding:8px 10px;border-radius:7px;background:#f0fdf4;font-size:12px;line-height:1.55">'+
+    '<b>권장 학습 위치</b> <a href="'+esc(url)+'">중급 모의고사 '+Number(r)+'회 원문 '+n+'번 → 유사문제 3문항·답안</a>'+
+    (point?'<br><b>학습 포인트</b> '+esc(point):'')+'</div>';
 }
 function middleReviewPracticeHTML(r,wrongItems){
   if(SET!=='mid'||!window.GFIELD_MIDDLE_ACCESS) return '';
@@ -537,9 +544,9 @@ function middleReviewPracticeHTML(r,wrongItems){
     return '<a class="btn '+(video?'gray':'navy')+'" href="'+esc(link.url)+'" target="_blank" rel="noopener">'+(video?'복습 풀이 강의':'인쇄용 복습 문제')+'</a>';
   }).join('');
   let bankAction='';
-  if(middle8CanPractice(r)){
+  if(middleCanPractice(r)){
     const numbers=Array.from(new Set((wrongItems||[]).map(item=>Number(item.no)).filter(no=>Number.isInteger(no)&&no>=1&&no<=30)));
-    const url=middle8VariantUrl(numbers);
+    const url=middleVariantUrl(r,numbers);
     bankAction='<a class="btn navy" href="'+esc(url)+'">'+(numbers.length?'오답 '+numbers.length+'유형 · 유사문제 '+(numbers.length*3)+'문항':'전체 유사문제 90문항')+' · 답안/풀이</a>';
   }
   if(!actions&&!bankAction)return '';
@@ -979,7 +986,7 @@ function renderReport(student,r,prevOx,sent){
         </div>
         <div class="wt-c">${esc(typeComment(it))}</div>
         ${miniRxHTML(w.type,!w.reviewRequired)}
-        ${middle8StudyHTML(r,w.no)}
+        ${middleStudyHTML(r,w.no)}
         ${appliedStudyHTML(r,w.no)}
       </div>`;
     });
