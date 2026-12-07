@@ -15,6 +15,8 @@
   var TYPE_LABELS={'관통 구멍이 있는 주사위 직육면체의 눈의 합 최적화':'구멍이 있는 주사위 쌓기의 눈의 합','자리 수하기':'원형 자리에서 남는 사람 찾기','단계별 바둑돌 배열의 흰·검은 수':'바둑돌 배열에서 검은 돌과 흰 돌의 수'};
   function typeLabel(value){return TYPE_LABELS[value]||value||'';}
   function label(code){if(/^applied[1-9]$/.test(code))return '활용 모의고사 '+code.slice(7)+'회';if(/^middle[1-8]$/.test(code))return '중급 모의고사 '+code.slice(6)+'회';if(/^last[1234]$/.test(code))return '최종 실전 '+code.slice(4)+'회';if(code.indexOf('original')===0)return '시그니처 '+code.slice(8)+'회';var n=Number(code.slice(5));return n===7?'최종 실전 7회':n===8?'최종 실전 8회':'파이널 '+n+'회';}
+  /* 출제 회차 목록 순서: 중급 → 활용 → 파이널 → 최종 실전 → 시그니처, 같은 묶음 안에서는 회차순 */
+  function sourceOrder(code){var m=/^([a-z]+)(\d+)$/.exec(String(code))||['','',0],n=Number(m[2]);var group=m[1]==='middle'?1:m[1]==='applied'?2:m[1]==='final'&&n<7?3:m[1]==='last'||m[1]==='final'?4:5;return group*100+n;}
   function codeOf(attempt){var key=String(attempt&&attempt.key||attempt&&attempt.round||'');if(/^[1-8]$/.test(key)&&MIDDLE_ROUNDS.indexOf(Number(key))>=0)return 'middle'+key;if(/^hw[1-9]$/.test(key))return 'applied'+key.slice(2);return SUPPORTED.test(key)?key:'';}
   function attemptLabel(attempt){var key=String(attempt&&attempt.key||attempt&&attempt.round||''),code=codeOf(attempt),m;if(code)return label(code);if(/^\d+$/.test(key))return '중급 모의고사 '+Number(key)+'회';if((m=/^hw(\d+)$/.exec(key)))return '활용 모의고사 '+Number(m[1])+'회';if((m=/^last(\d+)$/.exec(key)))return '최종 실전 '+Number(m[1])+'회';if((m=/^final(\d+)$/.exec(key)))return '파이널 '+Number(m[1])+'회';return '응시 회차 '+key;}
   function availability(attempt,student,data){var code=codeOf(attempt);return {code:code,label:attemptLabel(attempt),reason:!code?'preparing':isAllowed(code,student,data)?'ready':'denied'};}
@@ -520,7 +522,7 @@
         if(state.reason!=='ready'){unavailable[state.reason].push(state.label);return;}
         try{datasets[code]=await loadDataset(code);}catch(error){unavailable.failed.push(state.label);}
       }));
-      availableCodes=Array.from(new Set(attempts.map(codeOf).filter(function(code){return !!datasets[code];})));
+      availableCodes=Array.from(new Set(attempts.map(codeOf).filter(function(code){return !!datasets[code];}))).sort(function(a,b){return sourceOrder(a)-sourceOrder(b);});
       selectedSources=availableCodes.indexOf(query.get('source'))>=0?new Set([query.get('source')]):null;
       render();
     }catch(error){status.innerHTML='<span class="pm-error">'+esc(error.message||'응시 기록을 확인하지 못했습니다.')+'</span>';}

@@ -3831,3 +3831,11 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 - `bank/catalog.html`, `bank/catalog.js`, `bank/catalog-learning.css`에서 소영역 선택을 추가하고, 시험지별 화면은 같은 유형명이라도 원문 번호별 카드로 분리했다. 각 카드에 회차·문항 번호와 기존 9문항/3문항 은행 링크를 표시한다. 유형별 검색 화면은 기존 묶음 동작을 유지한다.
 - 브라우저 검사 `qa/bank-learning-profile-browser-validate.cjs`: 활용 1~9회와 고정 은행 14회, **23회×원문 30문항=690카드**에 각각 고유 링크가 있음을 확인했다. 대영역·소영역·유형 검색·상중하 필터, 1440/375px, 원자료 불변, 외부 쓰기 0 확인. 기존 `qa/bank-existing-status-browser-validate.cjs`도 로컬에서 12개 고정 은행 실제 로드·360개 연결·자료실 진입을 통과했다. `qa/bank-learning-profile-validate.cjs` 난도 기준 검사는 통과했다.
 - 2026-10-27 추가 검수: 과거 `qa/bank-existing-availability-validate.cjs`의 검사용 권한 목록에 중급 8회가 빠져 있던 부분을 현재 14개 고정 은행에 맞췄다. **14개 은행·1,260개 저장 문항**의 연결과 정답/오답 범위 검사가 통과했다. `qa/bank-existing-status-browser-validate.cjs`도 최종 4회·중급 8회를 포함한 실제 은행 14개 로드, 원문별 링크 420개, 자료실 진입, PC/모바일, 외부 쓰기 0을 확인했다. 현재 다른 작업의 미커밋 final7·활용7 Q08·초안 파일은 그대로 보존한다.
+
+## 2026-12-08 문제은행 목록 정렬 · 파이널 8회 연습지 복구
+
+- `bank/catalog.html`: 상단 회차 버튼을 중급 → 활용 → 파이널 → 최종 실전 → 시그니처의 묶음별 회차순으로 재배치(27개). 출제 회차 필터도 같은 순서.
+- `bank/personal-mock.js`: 모의고사 생성기의 `출제 회차` 목록을 같은 순서로 정렬(문항 구성 로직은 그대로).
+- `bank/final1-worksheet.js`: 파이널 8회 15번의 검수된 SVG 그림이 거부되어 연습지가 열리지 않던 문제를 해결. CSS는 15번의 그림·단계 이름·답 칸이 카드 안에 들어가도록 조정(A4 4문항·6문항, 휴대폰 확인).
+- 중급 5·6회는 미승인 상태라 목록에 없음. 실제 학생 계정 로그인 확인은 하지 않음(가상 응시 기록 사용).
+- 기존 실패: `qa/bank-catalog-validate.js`, `qa/bank-catalog-browser-validate.js`는 이번 변경 전후 동일하게 실패.

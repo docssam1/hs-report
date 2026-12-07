@@ -61,7 +61,8 @@
   }
   function raster(a,cls){
     if(!a)return '';
-    if(a.kind!=='raster'||!/^data:image\/png;base64,/.test(a.src||''))throw Error('문항 그림을 확인할 수 없습니다. 선생님께 문의해 주세요.');
+    var figure=a.kind==='raster'&&/^data:image\/png;base64,/.test(a.src||'')||a.kind==='svg'&&/^assets\/final8\/[a-z0-9-]+\.svg$/.test(a.src||'');
+    if(!figure)throw Error('문항 그림을 확인할 수 없습니다. 선생님께 문의해 주세요.');
     return '<img class="'+cls+'" src="'+esc(a.src)+'"'+(a.width&&a.height?' width="'+Number(a.width)+'" height="'+Number(a.height)+'"':'')+' alt="'+esc(a.description||'문항 그림')+'">';
   }
   function essentialBlock(item){

@@ -24,6 +24,11 @@
   .topnav{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:18px}
   .back{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;color:var(--navy);font-size:13px;font-weight:800}
   .topnav .crumb{font-size:12px;color:var(--muted)}
+  .bank-list{display:grid;gap:8px;margin-bottom:22px}
+  .bank-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .bank-row strong{width:112px;font-size:13px;color:var(--navy)}
+  .bank-row .back{justify-content:center;min-width:52px;min-height:44px}
+  @media(max-width:600px){.bank-row strong{width:100%}}
   .hero{position:relative;overflow:hidden;padding:28px;border-radius:24px;background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;box-shadow:0 16px 42px rgba(15,37,71,.18)}
   .hero:after{content:"";position:absolute;right:-80px;top:-130px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(78,127,219,.36),rgba(78,127,219,0) 68%);pointer-events:none}
   .eyebrow{font-size:12px;font-weight:900;letter-spacing:.13em;color:#b8c9ef}
@@ -122,38 +127,14 @@
   <nav class="topnav screen-only" aria-label="문제은행 이동">
     <a class="back" href="index.html">← 문제은행 연습지</a>
     <a class="back" href="../index.html">자료실</a>
-    <a class="back" href="index.html?bank=final1">파이널 1회 유사문제 90개</a>
-    <a class="back" href="index.html?bank=final2">파이널 2회 유사문제 90개</a>
-    <a class="back" href="index.html?bank=final3">파이널 3회 유사문제 90개</a>
-    <a class="back" href="index.html?bank=final4">파이널 4회 유사문제 90개</a>
-    <a class="back" href="pool.html?bank=applied1&amp;count=9">활용 1회 유사문제 225개</a>
-    <a class="back" href="pool.html?bank=applied2&amp;count=9">활용 2회 유사문제 270개</a>
-    <a class="back" href="pool.html?bank=applied3&amp;count=9">활용 3회 유사문제 216개</a>
-    <a class="back" href="pool.html?bank=applied4&amp;count=9">활용 4회 유사문제 252개</a>
-    <a class="back" href="pool.html?bank=applied5&amp;count=9">활용 5회 유사문제 270개</a>
-    <a class="back" href="pool.html?bank=applied6&amp;count=9">활용 6회 유사문제 252개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=2&amp;count=9">활용 7회 · 원문 2번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=3&amp;count=9">활용 7회 · 원문 3번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=4&amp;count=9">활용 7회 · 원문 4번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=5&amp;count=9">활용 7회 · 원문 5번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=6&amp;count=9">활용 7회 · 원문 6번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=7&amp;count=9">활용 7회 · 원문 7번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=9&amp;count=9">활용 7회 · 원문 9번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=10&amp;count=9">활용 7회 · 원문 10번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=11&amp;count=9">활용 7회 · 원문 11번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=12&amp;count=9">활용 7회 · 원문 12번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=14&amp;count=9">활용 7회 · 원문 14번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=16&amp;count=9">활용 7회 · 원문 16번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=18&amp;count=9">활용 7회 · 원문 18번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=20&amp;count=9">활용 7회 · 원문 20번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=22&amp;count=9">활용 7회 · 원문 22번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=25&amp;count=9">활용 7회 · 원문 25번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=27&amp;count=9">활용 7회 · 원문 27번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied7&amp;nos=29&amp;count=9">활용 7회 · 원문 29번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied8&amp;nos=13&amp;count=9">활용 8회 · 원문 13번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied8&amp;nos=14&amp;count=9">활용 8회 · 원문 14번 유형 9개</a>
-    <a class="back" href="pool.html?bank=applied8&amp;nos=15&amp;count=9">활용 8회 · 원문 15번 유형 9개</a>
     <span class="crumb">문제은행 유형 선택</span>
+  </nav>
+  <nav class="bank-list screen-only" aria-label="시험지별 유사문제">
+    <div class="bank-row"><strong>중급 모의고사</strong><a class="back" href="index.html?bank=middle1" aria-label="중급 모의고사 1회 유사문제">1회</a><a class="back" href="index.html?bank=middle2" aria-label="중급 모의고사 2회 유사문제">2회</a><a class="back" href="index.html?bank=middle3" aria-label="중급 모의고사 3회 유사문제">3회</a><a class="back" href="index.html?bank=middle4" aria-label="중급 모의고사 4회 유사문제">4회</a><a class="back" href="index.html?bank=middle7" aria-label="중급 모의고사 7회 유사문제">7회</a><a class="back" href="index.html?bank=middle8" aria-label="중급 모의고사 8회 유사문제">8회</a></div>
+    <div class="bank-row"><strong>활용 모의고사</strong><a class="back" href="pool.html?bank=applied1&amp;count=9" aria-label="활용 모의고사 1회 유사문제">1회</a><a class="back" href="pool.html?bank=applied2&amp;count=9" aria-label="활용 모의고사 2회 유사문제">2회</a><a class="back" href="pool.html?bank=applied3&amp;count=9" aria-label="활용 모의고사 3회 유사문제">3회</a><a class="back" href="pool.html?bank=applied4&amp;count=9" aria-label="활용 모의고사 4회 유사문제">4회</a><a class="back" href="pool.html?bank=applied5&amp;count=9" aria-label="활용 모의고사 5회 유사문제">5회</a><a class="back" href="pool.html?bank=applied6&amp;count=9" aria-label="활용 모의고사 6회 유사문제">6회</a><a class="back" href="pool.html?bank=applied7&amp;count=9" aria-label="활용 모의고사 7회 유사문제">7회</a><a class="back" href="pool.html?bank=applied8&amp;count=9" aria-label="활용 모의고사 8회 유사문제">8회</a><a class="back" href="pool.html?bank=applied9&amp;count=9" aria-label="활용 모의고사 9회 유사문제">9회</a></div>
+    <div class="bank-row"><strong>파이널 모의고사</strong><a class="back" href="index.html?bank=final1" aria-label="파이널 모의고사 1회 유사문제">1회</a><a class="back" href="index.html?bank=final2" aria-label="파이널 모의고사 2회 유사문제">2회</a><a class="back" href="index.html?bank=final3" aria-label="파이널 모의고사 3회 유사문제">3회</a><a class="back" href="index.html?bank=final4" aria-label="파이널 모의고사 4회 유사문제">4회</a></div>
+    <div class="bank-row"><strong>최종 실전</strong><a class="back" href="index.html?bank=last1" aria-label="최종 실전 1회 유사문제">1회</a><a class="back" href="index.html?bank=last2" aria-label="최종 실전 2회 유사문제">2회</a><a class="back" href="index.html?bank=last3" aria-label="최종 실전 3회 유사문제">3회</a><a class="back" href="index.html?bank=last4" aria-label="최종 실전 4회 유사문제">4회</a><a class="back" href="index.html?bank=final7" aria-label="최종 실전 7회 유사문제">7회</a><a class="back" href="index.html?bank=final8" aria-label="최종 실전 8회 유사문제">8회</a></div>
+    <div class="bank-row"><strong>시그니처 실전</strong><a class="back" href="index.html?bank=original1" aria-label="시그니처 실전 1회 유사문제">1회</a><a class="back" href="index.html?bank=original2" aria-label="시그니처 실전 2회 유사문제">2회</a></div>
   </nav>
 
   <header class="hero">
@@ -170,7 +151,7 @@
     <form id="filter-form">
       <div class="finder-panel" id="paper-panel" role="tabpanel" aria-labelledby="paper-tab">
         <div class="filter-grid">
-          <div class="field"><label for="source-filter">시험지</label><select id="source-filter"><option value="applied">활용 모의고사</option><option value="final">파이널 모의고사</option><option value="last">최종 모의고사</option><option value="original">시그니처 실전</option><option value="middle">중급 모의고사</option></select></div>
+          <div class="field"><label for="source-filter">시험지</label><select id="source-filter"><option value="middle">중급 모의고사</option><option value="applied" selected>활용 모의고사</option><option value="final">파이널 모의고사</option><option value="last">최종 모의고사</option><option value="original">시그니처 실전</option></select></div>
           <div class="field"><label for="round-filter">회차</label><select id="round-filter"><option value="all">전체 회차</option></select></div>
           <button class="reset" id="reset-paper" type="button">처음으로</button>
         </div>
