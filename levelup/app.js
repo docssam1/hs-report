@@ -102,15 +102,18 @@
         (done ? '<p class="tv-answer">정답 <b>' + esc(it.answer) + '</b></p>' + (it.noteAfter ? '<p class="tv-note">' + esc(it.noteAfter) + '</p>' : '') : '');
     }
     if (!h) h = '<div class="tv-wait"><p>먼저 스스로 풀어 보세요.</p><p>막히면 「힌트 보기」를 눌러 하나씩 열어 보세요.</p></div>';
-    /* 풀이 칸으로 내려가기 직전에만 MISSION 안내를 보인다 */
-    if (it.steps.length && f.section.kind === 'mission' && !state.step && nx === 'step') {
+    /* 풀이가 막힌 MISSION만 이유를 알려 준다 */
+    if (it.steps.length && f.section.kind === 'mission' && !state.step && !can) {
       var own = INDEX[owners(f.section)[0]];
-      h += '<p class="tv-rule">' + (can ? 'MISSION은 과제입니다. 풀이는 한 쪽에 한 문제만 볼 수 있어요.' : '이 쪽에서는 ' + esc(own ? no(own.item) : '') + '번 풀이를 골랐어요. 이 문제는 힌트와 핵심 설명으로 풀어 보세요.') + '</p>';
+      h += '<p class="tv-rule">이 쪽에서는 ' + esc(own ? no(own.item) : '') + '번 풀이를 골랐어요. 이 문제는 힌트와 핵심 설명으로 풀어 보세요.</p>';
     }
     var label = { hint: state.hint ? '힌트 하나 더' : '힌트 보기', key: '핵심 설명 보기', step: state.step ? '다음 단계' : '풀이 보기', answer: '정답 보기' }[nx];
     var canMove = nx && (can || nx === 'hint' || nx === 'key');
     var canBack = state.hint || state.key || state.step;
+    /* 힌트를 거치지 않고 바로 풀이를 여는 버튼. 다음 칸이 이미 풀이면 아래 큰 버튼이 같은 일을 한다. */
+    var jump = !state.step && (nx === 'hint' || nx === 'key') && it.steps.length;
     return h + '<div class="tv-next">' +
+      (jump ? '<button type="button" class="sub play" data-act="walk"' + (can ? '' : ' disabled') + '>풀이 보기</button>' : '') +
       (BOARD.has(it.id) && state.step && !done ? '<button type="button" class="sub play" data-act="play" aria-pressed="' + !!state.play + '">' + (state.play ? '멈추기' : '이어서 보기') + '</button>' : '') +
       (canBack ? '<button type="button" class="sub" data-act="prev-step">이전 단계</button>' : '') +
       (canMove ? '<button type="button" data-act="next-step">' + label + '</button>' : '') + '</div>';
@@ -206,7 +209,12 @@
     if (!d.mark) stopPlay();
     if (d.act === 'list') { if (history.state && history.state.lv) history.back(); else { history.replaceState(null, '', location.pathname + location.search); toList(); } return; }
     if (d.go) { pick(f.unit.order[f.at + Number(d.go)], 'replace'); var g = q('[data-go="' + d.go + '"]'); if (wide.matches && g && !g.disabled) g.focus(); return; }
-    if (d.act === 'next-step') {
+    if (d.act === 'walk') {
+      if (!openWalk(f)) return;
+      update(f.item.id, { walk: true }); state.step = 1; state.fresh = true;
+      focus = ['[data-act="next-step"]', '[data-act="prev-step"]'];
+    }
+    else if (d.act === 'next-step') {
       var nx = nextRung(f.item);
       if (nx === 'hint') { state.hint += 1; update(f.item.id, { hint: true }); }
       else if (nx === 'key') state.key = 1;
@@ -225,7 +233,7 @@
     renderScreen();
     focus.some(function (s) { var x = q('#lvScreen ' + s); if (x) x.focus({ preventScroll: true }); return !!x; });
     /* 새로 나온 줄만 살짝 올라오게 한다(정답이 나오거나 되돌아갈 때는 움직이지 않음) */
-    if (d.act === 'next-step' && state.step <= f.item.steps.length) q('.tv-board').classList.add('fresh');
+    if ((d.act === 'walk' || d.act === 'next-step') && state.step && state.step <= f.item.steps.length) q('.tv-board').classList.add('fresh');
     if (!d.mark) showNewest();
   });
   addEventListener('popstate', function () { var id = location.hash.slice(1); if (INDEX[id]) pick(id, ''); else toList(); });
