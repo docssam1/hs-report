@@ -406,3 +406,4 @@ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pm-stage{margin:0 -10px;padding:8px;border-radius:0}
 }
 @media print{.pm-side,.pm-stage-head,.pm-hover,.pm-saved-panel,.pm-saved-open{display:none!important}.pm-review{display:block}.pm-stage{margin:0;padding:0;border-radius:0;background:none}}
+.pm-saved-item p em{padding:1px 6px;border-radius:4px;background:#eaf0ff;color:#2456c4;font-style:normal;font-weight:700}

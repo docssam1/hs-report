@@ -5,7 +5,7 @@
 <script src="../hs-student-guard.js?v=20261011-email-login-1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>모의고사 생성기 | 지필드 영재교육</title>
-<link rel="stylesheet" href="personal-mock.css?v=20261208-review">
+<link rel="stylesheet" href="personal-mock.css?v=20261208-account">
 <link rel="stylesheet" href="math-markup.css?v=20261027-mathml-1">
 </head>
 <body class="bank-access-pending">
@@ -64,12 +64,13 @@
 </main>
 <section id="pmSavedPanel" class="pm-saved-panel" hidden>
   <div class="pm-saved-box" role="dialog" aria-modal="true" aria-labelledby="pmSavedTitle">
-    <header><div><h2 id="pmSavedTitle">내 시험지</h2><p>이 기기(브라우저)에 저장됩니다. 다른 기기에서는 보이지 않습니다.</p></div><button type="button" id="pmSavedClose" aria-label="닫기">×</button></header>
+    <header><div><h2 id="pmSavedTitle">내 시험지</h2><p id="pmSavedNote">저장한 시험지를 불러오고 있습니다.</p></div><button type="button" id="pmSavedClose" aria-label="닫기">×</button></header>
     <div id="pmSavedList" class="pm-saved-list"></div>
   </div>
 </section>
 <aside id="pmHover" class="pm-hover" hidden aria-hidden="true"></aside>
-<script src="../hs-auth.js?v=20260913-bank-access"></script>
+<script src="../hs-auth.js?v=20261201-saved"></script>
+<script src="../bank-saved-store.js?v=20261208-mock"></script>
 <script>document.write('<script src="../data.js?v='+Date.now()+'"><\/script>');</script>
 <script src="../mock-data-final.js?v=20261029-priority"></script>
 <script src="../last-score-data.js?v=20261029-priority"></script>
@@ -109,6 +110,6 @@
 <script src="important-generators.js?v=20261001-personal-mock"></script>
 <script src="final-source-generators.js?v=20261001-final34-pilot"></script>
 <script src="personal-mock-typst.js?v=20261030-visual-data-2"></script>
-<script src="personal-mock.js?v=20261208-review"></script>
+<script src="personal-mock.js?v=20261208-account"></script>
 </body>
 </html>

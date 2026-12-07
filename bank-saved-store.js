@@ -1,12 +1,14 @@
-/* 문제은행에서 만든 문제지 기록 저장소.
+/* 문제은행·모의고사 생성기에서 만든 문제지 기록 저장소.
    로그인한 학생 계정(Supabase hs_bank_worksheets)에 저장한다. 문제 전체가 아니라 고른 유형·난이도·문항 수·번호표(seed)만 남긴다.
    계정에 저장하지 못하면(로그인 정보 없음·연결 실패) 이 기기에만 남기고, 다음에 연결되면 계정으로 옮긴다.
-   쓰는 곳: elementary4/saved.js(4학년 유사문제 은행·테스트 문제은행), index.html 홈의 「내가 만든 문제지」. */
+   쓰는 곳: elementary4/saved.js(4학년 유사문제 은행·테스트 문제은행), bank/personal-mock.js(모의고사 생성기), index.html 홈의 「내가 만든 문제지」.
+   모의고사 시험지(bank='mock')는 문제 번호만 남기고, 보관 개수를 문제은행 문제지와 따로 센다. */
 (function (root) {
   'use strict';
   var TABLE = 'hs_bank_worksheets';
   var LOCAL_KEY = 'gfield_bank_saved_v1';
-  var KEEP = 60;          // 학생 한 명이 계정에 남기는 문제지 수
+  var KEEP = 60;          // 학생 한 명이 계정에 남기는 문제은행 문제지 수
+  var MOCK_KEEP = 30;     // 모의고사 생성기 시험지는 따로 센다
   var LOCAL_KEEP = 20;
   var COLUMNS = 'id,bank,title,question_count,recipe,wrong,created_at';
   var accountPromise = null;
@@ -19,13 +21,14 @@
   }
   function localRows(name) { var rows = readLocal()[name]; return Array.isArray(rows) ? rows : []; }
   function writeLocal(name, rows) {
-    var all = readLocal(); all[name] = rows.slice(0, LOCAL_KEEP);
+    var all = readLocal(), mock = 0, sheet = 0;
+    all[name] = rows.filter(function (r) { return r.bank === 'mock' ? ++mock <= MOCK_KEEP : ++sheet <= LOCAL_KEEP; });
     try { localStorage.setItem(LOCAL_KEY, JSON.stringify(all)); return true; } catch (e) { return false; }
   }
   function clean(record) {
     var wrong = (record.wrong || []).map(Number).filter(function (n) { return Number.isInteger(n) && n >= 1 && n <= 150; });
     return {
-      bank: record.bank === 'testbank' ? 'testbank' : 'elementary4',
+      bank: record.bank === 'testbank' || record.bank === 'mock' ? record.bank : 'elementary4',
       title: String(record.title || '문제지').slice(0, 120),
       question_count: Math.max(1, Math.min(150, Number(record.question_count) || 1)),
       recipe: record.recipe || {},
@@ -60,8 +63,13 @@
     var rows = await call(TABLE + '?select=' + COLUMNS, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(Object.assign(clean(record), { student: me.student })) });
     return rows && rows[0];
   }
-  /* 이 기기에만 남아 있던 문제지를 계정으로 옮긴다. */
-  async function uploadLocal(me) {
+  /* 이 기기에만 남아 있던 문제지를 계정으로 옮긴다. 동시에 두 번 옮겨 기록이 겹치지 않게 한 번씩만 돈다. */
+  var uploading = null;
+  function uploadLocal(me) {
+    if (!uploading) uploading = moveLocal(me).finally(function () { uploading = null; });
+    return uploading;
+  }
+  async function moveLocal(me) {
     var name = me.student, rows = localRows(name);
     if (!rows.length) return;
     var left = [];
@@ -70,16 +78,17 @@
     }
     writeLocal(name, left);
   }
-  async function prune(me) {
+  async function prune(me, bank) {
+    var mock = bank === 'mock', group = mock ? '&bank=eq.mock' : '&bank=in.(elementary4,testbank)';
     try {
-      var old = await call(TABLE + '?select=id&owner_id=eq.' + me.id + '&order=created_at.desc&offset=' + KEEP + '&limit=100', { headers: { Accept: 'application/json' } });
+      var old = await call(TABLE + '?select=id&owner_id=eq.' + me.id + group + '&order=created_at.desc&offset=' + (mock ? MOCK_KEEP : KEEP) + '&limit=100', { headers: { Accept: 'application/json' } });
       if (old && old.length) await call(TABLE + '?id=in.(' + old.map(function (r) { return r.id; }).join(',') + ')', { method: 'DELETE' });
     } catch (e) {}
   }
 
   /* 최근 문제지 목록. { rows, device }: device가 true면 계정이 아니라 이 기기에서만 읽은 목록이다. */
   async function list(options) {
-    var opt = options || {}, limit = Math.max(1, Math.min(KEEP, opt.limit || KEEP));
+    var opt = options || {}, max = opt.bank === 'mock' ? MOCK_KEEP : opt.bank ? KEEP : KEEP + MOCK_KEEP, limit = Math.max(1, Math.min(max, opt.limit || max));
     var me = await account();
     var name = me ? me.student : studentName();
     var pick = function (rows) { return rows.filter(function (r) { return !opt.bank || r.bank === opt.bank; }).slice(0, limit); };
@@ -102,10 +111,12 @@
       try {
         var row;
         if (replaceId) {
-          var rows = await call(TABLE + '?id=eq.' + encodeURIComponent(replaceId) + '&select=' + COLUMNS, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(Object.assign({}, data, { updated_at: new Date().toISOString() })) });
+          var change = Object.assign({}, data, { updated_at: new Date().toISOString() });
+          delete change.bank;   // bank 칸은 바꿀 권한이 없어, 함께 보내면 덮어쓰기가 거절된다
+          var rows = await call(TABLE + '?id=eq.' + encodeURIComponent(replaceId) + '&select=' + COLUMNS, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(change) });
           row = rows && rows[0];
         }
-        if (!row) { row = await insert(me, data); prune(me); }
+        if (!row) { row = await insert(me, data); prune(me, data.bank); }
         if (row) return row;
       } catch (e) {}
     }
@@ -144,7 +155,7 @@
     if (isNaN(d)) return '';
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
-  var BANKS = { elementary4: { name: '4학년 유사문제 은행', path: 'elementary4/' }, testbank: { name: '테스트 문제은행', path: 'testbank/index.html' } };
+  var BANKS = { elementary4: { name: '4학년 유사문제 은행', path: 'elementary4/' }, testbank: { name: '테스트 문제은행', path: 'testbank/index.html' }, mock: { name: '모의고사 생성기', path: 'bank/personal-mock.html' } };
 
-  root.GFIELD_BANK_SAVED = { list: list, save: save, setWrong: setWrong, remove: remove, get: get, account: account, when: when, BANKS: BANKS, KEEP: KEEP };
+  root.GFIELD_BANK_SAVED = { list: list, save: save, setWrong: setWrong, remove: remove, get: get, account: account, when: when, BANKS: BANKS, KEEP: KEEP, MOCK_KEEP: MOCK_KEEP };
 })(window);

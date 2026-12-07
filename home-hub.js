@@ -90,12 +90,13 @@
   var savedRows = [], drawn = '';
   function savedHtml() {
     if (!savedRows.length || !store) return '';
-    return '<section class="hub-box" aria-label="내가 만든 문제지"><h3 class="hub-h disp">내가 만든 문제지 <small>문제은행에서 만든 문제지가 자동으로 모입니다</small></h3>' +
+    return '<section class="hub-box" aria-label="내가 만든 문제지"><h3 class="hub-h disp">내가 만든 문제지 <small>문제은행·모의고사 생성기의 문제지가 모입니다</small></h3>' +
       savedRows.map(function (r) {
-        var bank = store.BANKS[r.bank] || store.BANKS.elementary4, link = bank.path + '?saved=' + encodeURIComponent(r.id) + '&mode=';
+        var bank = store.BANKS[r.bank] || store.BANKS.elementary4, mock = r.bank === 'mock', link = bank.path + '?saved=' + encodeURIComponent(r.id) + (mock ? '' : '&mode=');
         return '<div class="hub-row"><span class="t"><b>' + esc(r.title) + '</b><small>' + esc(store.when(r.created_at)) + ' · ' + r.question_count + '문항 · ' + esc(bank.name) +
           ((r.wrong || []).length ? ' · 틀린 문제 ' + r.wrong.length + '개' : '') + '</small></span>' +
-          '<a class="b" target="_blank" rel="noopener" href="' + esc(link + 'replay') + '">다시 보기</a><a class="b main" target="_blank" rel="noopener" href="' + esc(link + 'similar') + '">유사문제</a></div>';
+          (mock ? '<a class="b main" target="_blank" rel="noopener" href="' + esc(link) + '">다시 보기</a>' :
+          '<a class="b" target="_blank" rel="noopener" href="' + esc(link + 'replay') + '">다시 보기</a><a class="b main" target="_blank" rel="noopener" href="' + esc(link + 'similar') + '">유사문제</a>') + '</div>';
       }).join('') + '</section>';
   }
   function day(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? Number(m[2]) + '월 ' + Number(m[3]) + '일' : ''; }
