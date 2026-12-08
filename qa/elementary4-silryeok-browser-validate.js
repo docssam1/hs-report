@@ -1,4 +1,4 @@
-// 4학년 유사문제 은행: 교재 고르기(심화·실력). 실력을 고르면 실력 단원·유형만 보이고, 변형 단계 이름·설명이 실력으로 바뀌며,
+// 4학년 유사문제 은행: 교재 고르기(심화·실력·일품). 실력을 고르면 실력 단원·유형만 보이고, 변형 단계 이름·설명이 실력으로 바뀌며,
 // 실력 문제지를 만들고 「내 문제지」에서 다시 열면 같은 문제가 나온다. 테스트 문제은행(같은 app.js)은 교재 칸 없이 그대로다.
 // 4학년 밖 학기는 없어야 한다. 실제 서버에는 아무것도 보내지 않는다(저장은 이 기기 저장으로 확인).
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
@@ -24,9 +24,11 @@ for(const width of [1280,390]){
   const info=await p.evaluate(()=>{const C=HSE_CURRICULUM;const n=(sem,book)=>sem.units.filter(u=>(u.book||'simwha')===book).reduce((a,u)=>a+u.subunits.reduce((x,s)=>x+s.types.length,0),0);
     return {grades:[...new Set(C.semesters.map(s=>s.grade))],counts:C.semesters.map(s=>[s.id,n(s,'simwha'),n(s,'silryeok')]),
       locked:C.semesters.flatMap(s=>s.units.flatMap(u=>u.subunits.flatMap(x=>x.types))).filter(t=>t.reviewLocked).length};});
-  assert.deepEqual(info.grades,[4],'4학년만');assert.deepEqual(info.counts,[['4-1',329,329],['4-2',306,308]],'심화·실력 유형 수 '+JSON.stringify(info.counts));assert.equal(info.locked,0,'잠긴 유형 없음');
+  assert.deepEqual(info.grades,[4],'4학년만');assert.deepEqual(info.counts,[['4-1',329,645],['4-2',306,308]],'심화·실력 유형 수 '+JSON.stringify(info.counts));assert.equal(info.locked,0,'잠긴 유형 없음');
   assert.equal(await p.$eval('#bookFilter',e=>e.hidden),false,'교재 칸이 보임');
-  assert.deepEqual(await p.$$eval('#bookFilter button',e=>e.map(x=>x.textContent+(x.classList.contains('is-active')?'*':''))),['심화*','실력']);
+  assert.deepEqual(await p.$$eval('#bookFilter button',e=>e.map(x=>x.textContent+(x.classList.contains('is-active')?'*':''))),['심화*','실력','일품']);
+  const ilpum=await p.evaluate(()=>HSE_CURRICULUM.semesters.map(s=>s.units.filter(u=>u.book==='ilpum').reduce((a,u)=>a+u.subunits.reduce((x,g)=>x+g.types.length,0),0)));
+  assert.deepEqual(ilpum,[1154,0],'일품은 4-1에만 1154유형');
   assert.match(await p.innerText('#bankIntro'),/원본 심화 문제/);assert.equal(await p.innerText('#treeStandard'),'심화 문제은행');
   assert.deepEqual(await p.$$eval('#difficultyFilter button',e=>e.map(x=>x.textContent)),['심화 쉬움','심화 기준','심화 어려움']);
   const simUnits=await units(p);assert.equal(simUnits.length,6);
@@ -56,7 +58,7 @@ for(const width of [1280,390]){
   assert.equal((await prompts(p)).length,4);
   // 2학기에도 실력이 있다
   await p.click('#backButton');await p.click('#termFilter [data-term="2"]');
-  assert.equal(await p.$eval('#bookFilter',e=>e.hidden),false);await p.click('#bookFilter [data-book="silryeok"]');assert.equal((await units(p)).length,6,'4-2 실력 6단원');
+  assert.equal(await p.$eval('#bookFilter',e=>e.hidden),false);assert.equal(await p.$eval('#bookFilter [data-book="ilpum"]',e=>e.hidden),true,'4-2에는 일품 단추 없음');await p.click('#bookFilter [data-book="silryeok"]');assert.equal((await units(p)).length,6,'4-2 실력 6단원');
   await ctx.close();
 
   // 테스트 문제은행: 교재 칸 없음, 난이도 이름 그대로

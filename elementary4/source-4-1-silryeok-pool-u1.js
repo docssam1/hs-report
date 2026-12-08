@@ -56,17 +56,17 @@
    {
     "prompt": "<p>다음 수를 읽어 보세요.</p><div class=\"source41-masked-number\">3500675801300</div>",
     "answer": "삼조 오천육억 칠천오백팔십만 천삼백",
-    "solution": "<ol><li>뒤에서부터 네 자리씩 끊으면 3조 5006억 7580만 1300입니다.</li><li>따라서 삼조 오천육억 칠천오백팔십만 천삼백이라고 읽습니다.</li></ol>"
+    "solution": "<ol><li>일의 자리부터 네 자리씩 끊으면 3 | 5006 | 7580 | 1300이고, 왼쪽부터 조, 억, 만, 일의 묶음입니다.</li><li>즉 3조 5006억 7580만 1300입니다. 묶음마다 네 자리 수를 읽고 단위를 붙이며, 숫자가 없는 자리는 읽지 않습니다.</li><li>앞 묶음부터 읽으면 3조 → 삼조, 5006억 → 오천육억</li><li>이어서 7580만 → 칠천오백팔십만, 1300 → 천삼백</li><li>따라서 삼조 오천육억 칠천오백팔십만 천삼백이라고 읽습니다.</li></ol>"
    },
    {
     "prompt": "<p>다음 수를 읽어 보세요.</p><div class=\"source41-masked-number\">4070926300508</div>",
     "answer": "사조 칠백구억 이천육백삼십만 오백팔",
-    "solution": "<ol><li>뒤에서부터 네 자리씩 끊으면 4조 709억 2630만 508입니다.</li><li>따라서 사조 칠백구억 이천육백삼십만 오백팔이라고 읽습니다.</li></ol>"
+    "solution": "<ol><li>일의 자리부터 네 자리씩 끊으면 4 | 0709 | 2630 | 0508이고, 왼쪽부터 조, 억, 만, 일의 묶음입니다.</li><li>즉 4조 709억 2630만 508입니다. 묶음마다 네 자리 수를 읽고 단위를 붙이며, 숫자가 없는 자리는 읽지 않습니다.</li><li>앞 묶음부터 읽으면 4조 → 사조, 709억 → 칠백구억</li><li>이어서 2630만 → 이천육백삼십만, 508 → 오백팔</li><li>따라서 사조 칠백구억 이천육백삼십만 오백팔이라고 읽습니다.</li></ol>"
    },
    {
     "prompt": "<p>다음 수를 읽어 보세요.</p><div class=\"source41-masked-number\">6203018450070</div>",
     "answer": "육조 이천삼십억 천팔백사십오만 칠십",
-    "solution": "<ol><li>뒤에서부터 네 자리씩 끊으면 6조 2030억 1845만 70입니다.</li><li>따라서 육조 이천삼십억 천팔백사십오만 칠십이라고 읽습니다.</li></ol>"
+    "solution": "<ol><li>일의 자리부터 네 자리씩 끊으면 6 | 2030 | 1845 | 0070이고, 왼쪽부터 조, 억, 만, 일의 묶음입니다.</li><li>즉 6조 2030억 1845만 70입니다. 묶음마다 네 자리 수를 읽고 단위를 붙이며, 숫자가 없는 자리는 읽지 않습니다.</li><li>앞 묶음부터 읽으면 6조 → 육조, 2030억 → 이천삼십억</li><li>이어서 1845만 → 천팔백사십오만, 70 → 칠십</li><li>따라서 육조 이천삼십억 천팔백사십오만 칠십이라고 읽습니다.</li></ol>"
    }
   ]
  },
@@ -78,17 +78,17 @@
    {
     "prompt": "<p>다음을 수로 나타낼 때 숫자 0은 모두 몇 개인가요?</p><div class=\"source41-masked-number\">사천오백칠조 삼십이억 육백구십만 이</div>",
     "answer": "8개",
-    "solution": "<ol><li>사천오백칠조 삼십이억 육백구십만 이를 수로 나타내면 4507003206900002입니다.</li><li>숫자 0은 모두 8개입니다.</li></ol>"
+    "solution": "<ol><li>조·억·만·일의 묶음마다 네 자리로 씁니다(맨 앞 묶음은 필요한 자리만). 말하지 않은 자리에는 0을 씁니다.</li><li>사천오백칠조 → 4507, 삼십이억 → 0032</li><li>육백구십만 → 0690, 이 → 0002</li><li>묶음을 차례로 붙여 쓰면 4507003206900002입니다.</li><li>묶음마다 0의 개수를 세어 더하면 1 + 2 + 2 + 3 = 8(개)입니다.</li></ol>"
    },
    {
     "prompt": "<p>다음을 수로 나타낼 때 숫자 0은 모두 몇 개인가요?</p><div class=\"source41-masked-number\">삼천이십조 칠백억 오만 사십</div>",
     "answer": "11개",
-    "solution": "<ol><li>삼천이십조 칠백억 오만 사십을 수로 나타내면 3020070000050040입니다.</li><li>숫자 0은 모두 11개입니다.</li></ol>"
+    "solution": "<ol><li>조·억·만·일의 묶음마다 네 자리로 씁니다(맨 앞 묶음은 필요한 자리만). 말하지 않은 자리에는 0을 씁니다.</li><li>삼천이십조 → 3020, 칠백억 → 0700</li><li>오만 → 0005, 사십 → 0040</li><li>묶음을 차례로 붙여 쓰면 3020070000050040입니다.</li><li>묶음마다 0의 개수를 세어 더하면 2 + 3 + 3 + 3 = 11(개)입니다.</li></ol>"
    },
    {
     "prompt": "<p>다음을 수로 나타낼 때 숫자 0은 모두 몇 개인가요?</p><div class=\"source41-masked-number\">구천십이조 오십억 칠백만 삼백육</div>",
     "answer": "9개",
-    "solution": "<ol><li>구천십이조 오십억 칠백만 삼백육을 수로 나타내면 9012005007000306입니다.</li><li>숫자 0은 모두 9개입니다.</li></ol>"
+    "solution": "<ol><li>조·억·만·일의 묶음마다 네 자리로 씁니다(맨 앞 묶음은 필요한 자리만). 말하지 않은 자리에는 0을 씁니다.</li><li>구천십이조 → 9012, 오십억 → 0050</li><li>칠백만 → 0700, 삼백육 → 0306</li><li>묶음을 차례로 붙여 쓰면 9012005007000306입니다.</li><li>묶음마다 0의 개수를 세어 더하면 1 + 3 + 3 + 2 = 9(개)입니다.</li></ol>"
    }
   ]
  },
@@ -560,17 +560,17 @@
   "answerVisualRequired": false,
   "pool": [
    {
-    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 38849912이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 5, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">5</span><span class=\"source41-number-card\" style=\"background:#9aa7b1;border-color:#6b7b88\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
+    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 38849912이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 5, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">5</span><span class=\"source41-number-card\" style=\"background:#a4a4a4;border-color:#787878\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
     "answer": "88855500",
     "solution": "<ol><li>뒤집힌 카드의 숫자를 □라 하고 □에 1부터 9까지(5 제외) 넣어 가장 큰 수와 가장 작은 수를 만들어 차를 구해 봅니다.</li><li>□=8일 때 가장 큰 수는 88855500, 가장 작은 수는 50005588이고 차는 88855500-50005588=38849912입니다.</li><li>다른 숫자는 차가 38849912가 되지 않으므로 가장 큰 수는 88855500입니다.</li></ol>"
    },
    {
-    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 47729923이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 3, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">3</span><span class=\"source41-number-card\" style=\"background:#9aa7b1;border-color:#6b7b88\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
+    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 47729923이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 3, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">3</span><span class=\"source41-number-card\" style=\"background:#a4a4a4;border-color:#787878\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
     "answer": "77733300",
     "solution": "<ol><li>뒤집힌 카드의 숫자를 □라 하고 □에 1부터 9까지(3 제외) 넣어 가장 큰 수와 가장 작은 수를 만들어 차를 구해 봅니다.</li><li>□=7일 때 가장 큰 수는 77733300, 가장 작은 수는 30003377이고 차는 77733300-30003377=47729923입니다.</li><li>다른 숫자는 차가 47729923이 되지 않으므로 가장 큰 수는 77733300입니다.</li></ol>"
    },
    {
-    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 59939901이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 9, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">9</span><span class=\"source41-number-card\" style=\"background:#9aa7b1;border-color:#6b7b88\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
+    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 59939901이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 9, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">9</span><span class=\"source41-number-card\" style=\"background:#a4a4a4;border-color:#787878\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
     "answer": "99944400",
     "solution": "<ol><li>뒤집힌 카드의 숫자를 □라 하고 □에 1부터 9까지(9 제외) 넣어 가장 큰 수와 가장 작은 수를 만들어 차를 구해 봅니다.</li><li>□=4일 때 가장 큰 수는 99944400, 가장 작은 수는 40004499이고 차는 99944400-40004499=59939901입니다.</li><li>다른 숫자는 차가 59939901이 되지 않으므로 가장 큰 수는 99944400입니다.</li></ol>"
    }

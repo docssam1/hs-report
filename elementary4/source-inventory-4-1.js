@@ -4271,7 +4271,7 @@ window.HSE_SOURCE_INVENTORY_41 = {
       "sourceItemLabel": "예제 3-3",
       "sourcePdfPage": 54,
       "sourcePrintedPage": 50,
-      "typeLabel": "위아래로 오가는 무늬에서 가운데 모양이 125번 나오는 자리",
+      "typeLabel": "위아래로 오가는 무늬에서 ㉠ 모양이 125개가 되는 조각 수",
       "sourceVerified": true,
       "typeLanguageVerified": true,
       "generatorKey": "source41PlaneTransformThree",

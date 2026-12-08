@@ -114,6 +114,33 @@
       }
       return previousGenerate(type, ...rest);
     };
+    // 2026-12-07: 심화 생성기를 빌려 쓰는 실력 유형은 기본값이 교재와 다른 수·문제다. 교재 원문(HSE_TEXTBOOK_ORIGINALS)이
+    // 있으면 「교재 문제」 자리에서 그것을 쓴다. 난이도·유사문제 생성(generate)은 바꾸지 않는다.
+    generators.textbookOriginal = type => {
+      if (!type || type.book !== "silryeok" || !type.copyOfTypeId) return null;
+      const item = (target.HSE_TEXTBOOK_ORIGINALS || {})[type.sourceItemId], sid = type.sourceItemId;
+      if (!item || !item.prompt || item.answer === undefined || item.answer === "" || !item.solution) return null;
+      return {
+        prompt: wrap(sid, 0, item.prompt), answer: item.answer, solution: wrap(sid, 0, item.solution),
+        ...(item.answerVisual ? { answerVisual: item.answerVisual, answerKeyVisual: true } : {}),
+        automaticGrading: false, resultContract: "single-value", sourceItemId: sid, typeId: type.id, generator: "textbookOriginal",
+        generationMode: "textbook-original", verifiedPoolIndex: 0, sourceStructurePreserved: true, sourceExact: true,
+        publisherAnswerVerified: false, officialAnswerVerified: false
+      };
+    };
+    // 교재 원문과 같은 구조로 만들어 둔 유사문제(원문 항목의 similar). 빌려 온 생성기의 유사문제가 원문과 다른 종류이거나
+    // 원문과 수가 같은 유형에만 넣는다. 있으면 어드바이저의 「유사문제」가 생성기 대신 이것을 쓴다.
+    generators.textbookSimilars = type => {
+      if (!generators.textbookOriginal(type)) return [];
+      const sid = type.sourceItemId, list = (target.HSE_TEXTBOOK_ORIGINALS || {})[sid].similar || [];
+      return list.filter(entry => entry && entry.prompt && entry.answer !== undefined && entry.answer !== "" && entry.solution).map((entry, i) => ({
+        prompt: wrap(sid, i + 1, entry.prompt), answer: entry.answer, solution: wrap(sid, i + 1, entry.solution),
+        ...(entry.answerVisual ? { answerVisual: entry.answerVisual, answerKeyVisual: true } : {}),
+        automaticGrading: false, resultContract: "single-value", sourceItemId: sid, typeId: type.id, generator: "textbookSimilar",
+        generationMode: "textbook-similar", practiceIndex: i, sourceStructurePreserved: true, sourceExact: false,
+        publisherAnswerVerified: false, officialAnswerVerified: false
+      }));
+    };
     Object.defineProperty(generators, "__silryeok41Installed", { value: true });
     return true;
   }

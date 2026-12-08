@@ -11,8 +11,8 @@
   const hash = (value) => [...value].reduce((sum, character) => Math.imul(sum ^ character.charCodeAt(0), 16777619), 2166136261) >>> 0;
   const typeDisplayName = type => type.label && type.label !== "핵심 유형" ? type.label : type.name;
   // 2026-11-29: 교재(심화·실력). 실력 교재 유형은 단원에 book: "silryeok"이 붙는다(source-4-1-silryeok.js).
-  const BOOK_NAMES = { simwha: "심화", silryeok: "실력" };
-  const difficultyBandLabel = type => curriculum.showBand === false ? "" : type.book === "silryeok" ? "실력 교재" : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
+  const BOOK_NAMES = { simwha: "심화", silryeok: "실력", ilpum: "일품" };
+  const difficultyBandLabel = type => curriculum.showBand === false ? "" : type.book === "silryeok" ? "실력 교재" : type.book === "ilpum" ? "일품 교재" : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
 
   function renderMathNotation(markup) {
     const template = document.createElement("template");
@@ -227,7 +227,7 @@
     const linked = !ready && Boolean(commonType?.generator && !commonType.reviewLocked);
     const selected = isTypeSelected(type);
     const number = String(type.typeNumber || type.number).padStart(2, "0");
-    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? (type.book === "silryeok" ? "실력 원문 " : "원문 ") + escapeHtml(type.sourceItemLabel) + " · " : "";
+    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? (type.book === "ilpum" ? "일품 " : type.book === "silryeok" ? "실력 원문 " : "원문 ") + escapeHtml(type.sourceItemLabel) + " · " : "";
     const alternativeHint = !ready && !linked && availableAlternative(type) ? '<span class="tree-alternative-hint">유사문항 있음 · 눌러서 선택</span>' : '';
     return '<div class="tree-type ' + (selected ? "is-selected" : "") + (ready || linked ? "" : " is-pending") + (alternativeHint ? " has-alternative" : "") + '" data-preview-type-id="' + type.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(typeDisplayName(type)) + (alternativeHint ? ' 유사문항 있음' : '') + ' 유형 예시 미리보기" aria-controls="typePreviewPopover" aria-expanded="false">' +
       '<input type="checkbox" data-type-id="' + type.id + '" ' + (selected ? "checked" : "") + (ready ? "" : " disabled") + '>' +
@@ -360,7 +360,7 @@
     previewAnchor = anchor;
     previewAnchor.classList.add("is-previewing");
     previewAnchor.setAttribute("aria-expanded", "true");
-    const sourcePage = type.sourcePrintedPage !== undefined && type.sourcePrintedPage !== null && type.sourcePrintedPage !== ""
+    const sourcePage = type.book !== "ilpum" && type.sourcePrintedPage !== undefined && type.sourcePrintedPage !== null && type.sourcePrintedPage !== ""
       ? ` · 교재 ${escapeHtml(type.sourcePrintedPage)}쪽`
       : "";
     const source = type.creativePractice
@@ -509,7 +509,7 @@
     if (bookFilter) {
       bookFilter.hidden = books.size < 2;
       if ($("bookCaption")) $("bookCaption").hidden = books.size < 2;
-      bookFilter.querySelectorAll("button[data-book]").forEach(button => { button.disabled = !books.has(button.dataset.book); });
+      bookFilter.querySelectorAll("button[data-book]").forEach(button => { button.disabled = !books.has(button.dataset.book); button.hidden = button.dataset.book === "ilpum" && button.disabled; });
       refreshSegments("bookFilter", "book", state.book);
     }
     $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => { button.textContent = difficultyLabel(Number(button.dataset.difficulty)); });
@@ -517,7 +517,9 @@
     if (!curriculum.difficultyLabels && difficultyField?.classList.contains("field-label")) difficultyField.textContent = `${BOOK_NAMES[state.book] || "심화"} 문제 변형 단계`;
     // 2026-11-30: 맨 위 설명과 유형 목록 머리표도 고른 교재 이름을 따른다(실력을 골라도 "심화"로 남던 것).
     const bookName = BOOK_NAMES[state.book] || "심화";
-    if ($("bankIntro")) $("bankIntro").textContent = `원본 ${bookName} 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.`;
+    if ($("bankIntro")) $("bankIntro").textContent = state.book === "ilpum"
+      ? "일품 문항을 개념탐구, 예제, Mission, 확인학습 순서로 보고 문항 번호로 골라 보세요."
+      : `원본 ${bookName} 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.`;
     if ($("treeStandard")) $("treeStandard").textContent = `${bookName} 문제은행`;
   }
 
@@ -696,6 +698,8 @@
   }
 
   function problemWeight(question) {
+    // 일품 문항 중 두 단 네 문항 칸에 맞춰 둔 것은 한 칸으로 센다.
+    if (question.type?.book === "ilpum" && question.prompt.includes("data-four-up-balanced")) return 1;
     // These mixed-calculation prompts fit four-up with the compact print style.
     if (["5-1-u1-t1", "5-1-u1-t1-2", "5-1-u1-t1-3", "5-1-u1-t1-4"].includes(question.type?.id)) return 1;
     // These parallel-line diagrams fit a standard four-up cell.
@@ -1555,9 +1559,9 @@
         difficulty: state.difficulty, mix: state.mixDifficulty, difficulties: [...state.difficulties], semesters: [...state.extraSemesters],
         selected: selected.map(type => type.id),
         questions: state.questions.map(question => ({ t: question.type.id, d: question.difficultyValue })),
-        units: [...new Set(selected.map(type => `${type.book === "silryeok" ? "실력 " : ""}${type.unitNumber}단원 ${type.unitName}`))],
+        units: [...new Set(selected.map(type => `${type.book === "silryeok" ? "실력 " : type.book === "ilpum" ? "일품 " : ""}${type.unitNumber}단원 ${type.unitName}`))],
         sheets: [...new Set(selected.map(type => type.subunitName))],
-        names: Object.fromEntries(selected.map(type => [type.id, typeDisplayName(type)])),
+        names: Object.fromEntries(state.questions.map(question => [question.type.id, typeDisplayName(question.type)])),
         label: worksheetDifficultyLabel()
       };
     },

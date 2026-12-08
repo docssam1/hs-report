@@ -2858,7 +2858,7 @@
       {
        "id": "4-1s-u4-t27",
        "number": 27,
-       "label": "규칙 무늬에서 가운데 모양이 n개일 때 조각 수",
+       "label": "규칙 무늬에서 같은 모양이 n개일 때 조각 수",
        "sourceItemId": "4-1s-u4-e3-example-3-4",
        "sourceItemLabel": "예제 3-4",
        "sourceSection": "example",

@@ -54,6 +54,15 @@
     ro: text => /[036]$/.test(String(text)) ? "으로" : "로",
     ieotda: text => /[013678]$/.test(String(text)) ? "이었" : "였"
   };
+  /* 큰 수 읽기의 끝소리에 맞는 조사. 0으로 끝나면 단위(십·백·천·만·억·경은 받침, 조는 받침 없음)를 본다. */
+  const bigNumberBatchim = value => {
+    const digits = String(value).replace(/\D/g, "");
+    const zeros = digits.length - digits.replace(/0+$/, "").length;
+    return zeros ? zeros % 16 !== 12 : "013678".includes(digits.at(-1));
+  };
+  const bigJosa = (value, withBatchim, withoutBatchim) => bigNumberBatchim(value) ? withBatchim : withoutBatchim;
+  const bigRo = value => { const text = String(value).replace(/\D/g, ""); return (/0$/.test(text) ? bigNumberBatchim(text) : /[36]$/.test(text)) ? "으로" : "로"; };
+  const textEulReul = text => (String(text).charCodeAt(String(text).length - 1) - 0xac00) % 28 ? "을" : "를";
   const plainDecimal = (scaled, places) => String(Number(fixedDecimal(scaled, places)));
   const roundTo = (value, unit) => Math.round(value / unit) * unit;
   const floorTo = (value, unit) => Math.floor(value / unit) * unit;
@@ -1310,7 +1319,7 @@
     const second = source41AngleFivePoint(center, angle - 90, 4.5);
     return `<line class="source41-fold-correspondence" data-fold-correspondence="${index}" data-fold-ray-angle="${source41AngleFiveNormalize(angle).toFixed(3)}" x1="${first[0].toFixed(1)}" y1="${first[1].toFixed(1)}" x2="${second[0].toFixed(1)}" y2="${second[1].toFixed(1)}"/>`;
   };
-  const source41AngleFiveArrowDefinition = () => '<defs><marker id="source41-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" style="fill:#d18b08;stroke:none"/></marker></defs>';
+  const source41AngleFiveArrowDefinition = () => '<defs><marker id="source41-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" style="fill:#222222;stroke:none"/></marker></defs>';
   const source41AngleFiveLineIntersection = (firstOrigin, firstAngle, secondOrigin, secondAngle) => {
     const firstRadians = firstAngle * Math.PI / 180;
     const secondRadians = secondAngle * Math.PI / 180;
@@ -1558,8 +1567,9 @@
   const source41AngleSixClockSvg = ({ hour = 0, minute = 0, rotation = 0, numerals = true, showHour = true, showMinute = true, angleLabel = null, labelDirection = "hour-to-minute", state = "time" }) => {
     const data = source41AngleSixTimeData(hour, minute);
     const center = [110, 110];
-    const hourTip = source41AngleSixPoint(data.hourAngle, 48, rotation, center);
-    const minuteTip = source41AngleSixPoint(data.minuteAngle, 72, rotation, center);
+    const hourLength = numerals ? 40 : 48, minuteLength = numerals ? 56 : 72; /* 숫자 있는 시계는 숫자(반지름 66) 안쪽에서 바늘이 멈춘다 */
+    const hourTip = source41AngleSixPoint(data.hourAngle, hourLength, rotation, center);
+    const minuteTip = source41AngleSixPoint(data.minuteAngle, minuteLength, rotation, center);
     const ticks = Array.from({ length: 60 }, (_, index) => {
       const major = index % 5 === 0;
       const outer = source41AngleSixPoint(index * 6, 87, 0, center);
@@ -1579,7 +1589,7 @@
     const endPoint = source41AngleSixPoint(arcEnd, arcRadius, rotation, center);
     const labelPoint = source41AngleSixPoint(arcStart + directed / 2, 43, rotation, center);
     const angleMarkup = angleLabel === null ? "" : `<path class="source41-clock-angle" data-angle-direction="${labelDirection}" data-angle-value="${directed}" d="M${startPoint[0].toFixed(1)},${startPoint[1].toFixed(1)} A${arcRadius},${arcRadius} 0 ${directed > 180 ? 1 : 0} 1 ${endPoint[0].toFixed(1)},${endPoint[1].toFixed(1)}"/><text class="source41-clock-angle-label" data-angle-label="${angleLabel}" x="${labelPoint[0].toFixed(1)}" y="${labelPoint[1].toFixed(1)}">${angleLabel}°</text>`;
-    const hands = `${showHour ? `<line class="hour-hand" data-hand="hour" data-clock-angle="${data.hourAngle}" data-hand-length="48" x1="${center[0]}" y1="${center[1]}" x2="${hourTip[0].toFixed(1)}" y2="${hourTip[1].toFixed(1)}"/>` : ""}${showMinute ? `<line class="minute-hand" data-hand="minute" data-clock-angle="${data.minuteAngle}" data-hand-length="72" x1="${center[0]}" y1="${center[1]}" x2="${minuteTip[0].toFixed(1)}" y2="${minuteTip[1].toFixed(1)}"/>` : ""}`;
+    const hands = `${showHour ? `<line class="hour-hand" data-hand="hour" data-clock-angle="${data.hourAngle}" data-hand-length="${hourLength}" x1="${center[0]}" y1="${center[1]}" x2="${hourTip[0].toFixed(1)}" y2="${hourTip[1].toFixed(1)}"/>` : ""}${showMinute ? `<line class="minute-hand" data-hand="minute" data-clock-angle="${data.minuteAngle}" data-hand-length="${minuteLength}" x1="${center[0]}" y1="${center[1]}" x2="${minuteTip[0].toFixed(1)}" y2="${minuteTip[1].toFixed(1)}"/>` : ""}`;
     return `<svg class="geometry-diagram source41-clock${numerals ? " is-numbered" : " is-numberless"}" viewBox="0 0 220 220" data-clock-state="${state}" data-hour="${data.hour}" data-minute="${minute}" data-hour-angle="${data.hourAngle}" data-minute-angle="${data.minuteAngle}" data-small-angle="${data.smallAngle}" data-directed-angle="${data.directedAngle}" data-clock-rotation="${rotation}" data-numerals="${numerals}" aria-label="${numerals ? "숫자와 눈금이 있는" : "숫자와 12의 위치를 알 수 없는"} 시계"><circle class="source41-clock-face" cx="110" cy="110" r="90"/>${ticks}${numbers}${angleMarkup}${hands}<circle class="source41-clock-center" cx="110" cy="110" r="4"/></svg>`;
   };
   const source41AngleSixClockGrid = items => `<div class="source41-clock-grid">${items.map((item, index) => `<figure data-clock-item="${index + 1}">${source41AngleSixClockSvg(item)}<figcaption>${item.caption || source41AngleSixFormatTime(item.hour, item.minute)}</figcaption></figure>`).join("")}</div>`;
@@ -5404,7 +5414,7 @@
     const center = [70, 70];
     const rim = [[20, 20], [70, 20], [120, 20], [120, 70], [120, 120], [70, 120], [20, 120], [20, 70]];
     const sectors = [
-      { label: "나", x: 43, y: 43, starX: 56, starY: 57, vector: [-1, -2] }, { label: "다", x: 97, y: 43, starX: 84, starY: 57, vector: [1, -2] },
+      { label: "나", x: 53, y: 36, starX: 56, starY: 57, vector: [-1, -2] }, { label: "다", x: 87, y: 36, starX: 84, starY: 57, vector: [1, -2] },
       { label: "라", x: 110, y: 58, starX: 94, starY: 64, vector: [2, -1] }, { label: "마", x: 110, y: 92, starX: 94, starY: 80, vector: [2, 1] },
       { label: "바", x: 97, y: 107, starX: 84, starY: 93, vector: [1, 2] }, { label: "사", x: 43, y: 107, starX: 56, starY: 93, vector: [-1, 2] },
       { label: "아", x: 30, y: 92, starX: 46, starY: 80, vector: [-2, 1] }, { label: "가", x: 30, y: 58, starX: 46, starY: 64, vector: [-2, -1] }
@@ -5915,8 +5925,8 @@
         const unitRules = namedUnits.map((unit, index) => index === 0
           ? `천을 10묶음 모은 값을 <b>${unit}</b>`
           : `${namedUnits[index - 1]}을 10묶음 모은 값을 <b>${unit}</b>`).join(", ");
-        const prompt = `<div class="source-exploration"><ol class="source-parts"><li>${unitRules}${(namedUnits.at(-1).charCodeAt(namedUnits.at(-1).length - 1) - 0xac00) % 28 ? "이라고" : "라고"} 부르기로 했습니다. ${source41FormatInteger(customNumber)}을 새 단위로 읽으세요.</li><li>보기에서 이 방법의 장점과 단점을 차례로 고르세요.<ul class="choice-list">${statements.map(statement => `<li><b>${statement.label}</b> ${statement.text}</li>`).join("")}</ul></li><li>${source41FormatInteger(comparisonNumber)}을 우리말과 영어로 각각 읽고, 오른쪽부터 몇 자리씩 묶는지도 쓰세요.</li><li>${storyPlace}에는 ${storyReading}개의 ${storyThing}${(storyThing.charCodeAt(storyThing.length - 1) - 0xac00) % 28 ? "이" : "가"} 있습니다. 이 큰 수 이야기에 나온 수를 숫자로 쓰세요.</li></ol></div>${evidence}`;
-        const solution = `(1) 각 숫자를 그 자리의 새 이름과 짝지으면 ${customReading}입니다. (2) 자리값을 바로 살피는 설명은 ${advantage}, 새 이름을 계속 외워야 한다는 설명은 ${disadvantage}입니다. (3) 우리말로 ${koreanReading}, 영어로 ${englishReading}입니다. 우리말은 오른쪽부터 네 자리씩, 영어는 세 자리씩 묶습니다. (4) ${storyReading}을 네 자리씩 나누어 쓰면 ${source41FormatInteger(storyNumber)}입니다.`;
+        const prompt = `<div class="source-exploration"><ol class="source-parts"><li>${unitRules}${(namedUnits.at(-1).charCodeAt(namedUnits.at(-1).length - 1) - 0xac00) % 28 ? "이라고" : "라고"} 부르기로 했습니다. ${source41FormatInteger(customNumber)}${bigJosa(customNumber, "을", "를")} 새 단위로 읽으세요.</li><li>보기에서 이 방법의 장점과 단점을 차례로 고르세요.<ul class="choice-list">${statements.map(statement => `<li><b>${statement.label}</b> ${statement.text}</li>`).join("")}</ul></li><li>${source41FormatInteger(comparisonNumber)}${bigJosa(comparisonNumber, "을", "를")} 우리말과 영어로 각각 읽고, 오른쪽부터 몇 자리씩 묶는지도 쓰세요.</li><li>${storyPlace}에는 ${storyReading}개의 ${storyThing}${(storyThing.charCodeAt(storyThing.length - 1) - 0xac00) % 28 ? "이" : "가"} 있습니다. 이 큰 수 이야기에 나온 수를 숫자로 쓰세요.</li></ol></div>${evidence}`;
+        const solution = `(1) 각 숫자를 그 자리의 새 이름과 짝지으면 ${customReading}입니다. (2) 자리값을 바로 살피는 설명은 ${advantage}, 새 이름을 계속 외워야 한다는 설명은 ${disadvantage}입니다. (3) 우리말로 ${koreanReading}, 영어로 ${englishReading}입니다. 우리말은 오른쪽부터 네 자리씩, 영어는 세 자리씩 묶습니다. (4) ${storyReading}${textEulReul(storyReading)} 네 자리씩 나누어 쓰면 ${source41FormatInteger(storyNumber)}입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -5928,7 +5938,7 @@
         const answer = `(1) ${readText} / (2) ${source41FormatInteger(writeNumber)}`;
         const payload = { variant, level, readNumber, writeNumber };
         const evidence = source41Evidence("read-and-write", payload, answer);
-        const prompt = `<ol class="source-parts"><li>${source41FormatInteger(readNumber)}을 우리말로 읽으세요.</li><li>${writeText}을 숫자로 나타내세요.</li></ol>${evidence}`;
+        const prompt = `<ol class="source-parts"><li>${source41FormatInteger(readNumber)}${bigJosa(readNumber, "을", "를")} 우리말로 읽으세요.</li><li>${writeText}${textEulReul(writeText)} 숫자로 나타내세요.</li></ol>${evidence}`;
         const solution = `(1) 오른쪽부터 네 자리씩 끊어 만, 억, 조, 경의 단위를 붙이면 ${readText}입니다. (2) ${writeText}의 각 묶음을 알맞은 네 자리에 놓으면 ${source41FormatInteger(writeNumber)}입니다.`;
         return result(prompt, answer, solution);
       }
@@ -5968,8 +5978,8 @@
         const evidence = source41Evidence("scaled-place-ratio", payload, answer);
         const firstShown = source41MarkedInteger(first.toString(), [{ exponent: firstMarkedExponent, label: "㉠" }]);
         const secondShown = source41MarkedInteger(second.toString(), [{ exponent: secondMarkedExponent, label: "㉡" }]);
-        const prompt = `첫째 수 ${firstShown}을 ${source41FormatInteger(source41Power(config.upPower))}배 한 수에서 표시한 숫자 ㉠이 나타내는 값은, 둘째 수 ${secondShown}을 1/${source41Power(config.downPower)}로 한 수에서 표시한 숫자 ㉡이 나타내는 값의 몇 배인지 구하세요.${evidence}`;
-        const solution = `첫째 수를 ${source41FormatInteger(source41Power(config.upPower))}배 하면 ㉠의 값은 ${source41FormatInteger(highValue)}입니다. 둘째 수를 1/${source41Power(config.downPower)}로 하면 ㉡의 값은 ${source41FormatInteger(lowValue)}입니다. ${source41FormatInteger(highValue)}을 ${source41FormatInteger(lowValue)}으로 나누면 ${answer}배입니다.`;
+        const prompt = `첫째 수 ${firstShown}${bigJosa(first, "을", "를")} ${source41FormatInteger(source41Power(config.upPower))}배 한 수에서 표시한 숫자 ㉠이 나타내는 값은, 둘째 수 ${secondShown}${bigJosa(second, "을", "를")} 1/${source41Power(config.downPower)}로 한 수에서 표시한 숫자 ㉡이 나타내는 값의 몇 배인지 구하세요.${evidence}`;
+        const solution = `첫째 수를 ${source41FormatInteger(source41Power(config.upPower))}배 하면 ㉠의 값은 ${source41FormatInteger(highValue)}입니다. 둘째 수를 1/${source41Power(config.downPower)}로 하면 ㉡의 값은 ${source41FormatInteger(lowValue)}입니다. ${source41FormatInteger(highValue)}${bigJosa(highValue, "을", "를")} ${source41FormatInteger(lowValue)}${bigRo(lowValue)} 나누면 ${answer}배입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -5985,11 +5995,11 @@
         const answer = counts[1];
         const payload = { variant, level, total: total.toString(), exponents, counts: counts.map((count, index) => index === 1 ? null : count), blankIndex: 1 };
         const evidence = source41Evidence("expanded-count-blank", payload, answer);
-        const terms = exponents.map((exponent, index) => `${source41FormatInteger(source41Power(exponent))}이 ${index === 1 ? "□" : counts[index]}개`).join(", ");
-        const prompt = `${source41FormatInteger(total)}은 ${terms}인 수입니다. □에 알맞은 수를 구하세요.${evidence}`;
+        const terms = exponents.map((exponent, index) => `${source41FormatInteger(source41Power(exponent))}${bigJosa(source41Power(exponent), "이", "가")} ${index === 1 ? "□" : counts[index]}개`).join(", ");
+        const prompt = `${source41FormatInteger(total)}${bigJosa(total, "은", "는")} ${terms}인 수입니다. □에 알맞은 수를 구하세요.${evidence}`;
         const knownValue = counts.reduce((sum, count, index) => index === 1 ? sum : sum + BigInt(count) * source41Power(exponents[index]), 0n);
         const remainder = total - knownValue;
-        const solution = `전체 수에서 □가 아닌 네 부분의 값을 빼면 ${source41FormatInteger(remainder)}이 남습니다. 이것은 ${source41FormatInteger(source41Power(exponents[1]))}이 몇 개인지를 나타내므로 ${source41FormatInteger(remainder)}을 ${source41FormatInteger(source41Power(exponents[1]))}으로 나누면 □는 ${answer}입니다.`;
+        const solution = `전체 수에서 □가 아닌 네 부분의 값을 빼면 ${source41FormatInteger(remainder)}${bigJosa(remainder, "이", "가")} 남습니다. 이것은 ${source41FormatInteger(source41Power(exponents[1]))}${bigJosa(source41Power(exponents[1]), "이", "가")} 몇 개인지를 나타내므로 ${source41FormatInteger(remainder)}${bigJosa(remainder, "을", "를")} ${source41FormatInteger(source41Power(exponents[1]))}${bigRo(source41Power(exponents[1]))} 나누면 □는 ${answer}입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -6036,8 +6046,8 @@
           fourthCounts: fourth.counts
         };
         const evidence = source41Evidence("represented-digit-order", payload, answer);
-        const fourthText = fourth.unitExponents.map((exponent, index) => `${source41FormatInteger(source41Power(exponent))}이 ${fourth.counts[index]}개`).join(", ");
-        const prompt = `다음 네 수에서 숫자 ${targetDigit}이 나타내는 값을 비교하여 큰 것부터 기호를 쓰세요.<ol class="choice-list"><li><b>㉠</b> ${source41ReadKorean(firstText)}</li><li><b>㉡</b> ${source41FormatInteger(secondText)}</li><li><b>㉢</b> ${source41FormatInteger(thirdBase)}을 ${source41FormatInteger(source41Power(scalePower))}배 한 수</li><li><b>㉣</b> ${fourthText}인 수</li></ol>${evidence}`;
+        const fourthText = fourth.unitExponents.map((exponent, index) => `${source41FormatInteger(source41Power(exponent))}${bigJosa(source41Power(exponent), "이", "가")} ${fourth.counts[index]}개`).join(", ");
+        const prompt = `다음 네 수에서 숫자 ${targetDigit}${bigJosa(targetDigit, "이", "가")} 나타내는 값을 비교하여 큰 것부터 기호를 쓰세요.<ol class="choice-list"><li><b>㉠</b> ${source41ReadKorean(firstText)}</li><li><b>㉡</b> ${source41FormatInteger(secondText)}</li><li><b>㉢</b> ${source41FormatInteger(thirdBase)}${bigJosa(thirdBase, "을", "를")} ${source41FormatInteger(source41Power(scalePower))}배 한 수</li><li><b>㉣</b> ${fourthText}인 수</li></ol>${evidence}`;
         const solution = `네 수를 숫자로 나타내면 ㉠은 ${source41FormatInteger(firstText)}, ㉡은 ${source41FormatInteger(secondText)}, ㉢은 ${source41FormatInteger(thirdFinalText)}, ㉣은 ${source41FormatInteger(fourth.value)}입니다. 숫자 ${targetDigit}의 자리값을 각각 살펴 큰 것부터 놓으면 ${answer}입니다.`;
         return result(prompt, answer, solution);
       }
@@ -6080,7 +6090,7 @@
         const answer = requested[0].digit + requested[1].digit;
         const payload = { variant, level, exponents: config.exponents, counts, scalePower: config.scalePower, requestedExponents: requested.map(item => item.exponent) };
         const evidence = source41Evidence("unit-count-scaled-digit-sum", payload, answer);
-        const parts = config.exponents.map((exponent, index) => `${source41FormatInteger(source41Power(exponent))}이 ${counts[index]}개`).join(", ");
+        const parts = config.exponents.map((exponent, index) => `${source41FormatInteger(source41Power(exponent))}${bigJosa(source41Power(exponent), "이", "가")} ${counts[index]}개`).join(", ");
         const prompt = `${parts}인 수를 ${source41FormatInteger(source41Power(config.scalePower))}배 했습니다. 이 수의 ${source41PlaceLabel(requested[0].exponent)}의 자리 숫자와 ${source41PlaceLabel(requested[1].exponent)}의 자리 숫자의 합을 구하세요.${evidence}`;
         const solution = `먼저 단위와 개수를 곱해 모두 더하면 ${source41FormatInteger(base)}입니다. 이를 ${source41FormatInteger(source41Power(config.scalePower))}배 한 수는 ${source41FormatInteger(scaled)}입니다. 두 자리 숫자는 ${requested[0].digit}, ${requested[1].digit}이므로 합은 ${answer}입니다.`;
         return result(prompt, answer, solution);
@@ -6112,7 +6122,7 @@
           { exponent: lowExponent, label: "㉡" }
         ]);
         const prompt = `다음 수에서 표시한 숫자 ㉠이 나타내는 값은 표시한 숫자 ㉡이 나타내는 값의 몇 배인지 구하세요.<div class="equation expanded">${shown}</div>${evidence}`;
-        const solution = `㉠이 나타내는 값은 ${source41FormatInteger(highValue)}, ㉡이 나타내는 값은 ${source41FormatInteger(lowValue)}입니다. ${source41FormatInteger(highValue)}을 ${source41FormatInteger(lowValue)}으로 나누면 ${answer}배입니다.`;
+        const solution = `㉠이 나타내는 값은 ${source41FormatInteger(highValue)}, ㉡이 나타내는 값은 ${source41FormatInteger(lowValue)}입니다. ${source41FormatInteger(highValue)}${bigJosa(highValue, "을", "를")} ${source41FormatInteger(lowValue)}${bigRo(lowValue)} 나누면 ${answer}배입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -6134,8 +6144,8 @@
         const answer = source41DigitAt(upValue, upExponent) + source41DigitAt(downValue, downExponent);
         const payload = { variant, level, base: baseText, upPower: config.upPower, downPower: config.downPower, upExponent, downExponent };
         const evidence = source41Evidence("two-scale-digit-sum", payload, answer);
-        const prompt = `${source41FormatInteger(baseText)}을 ${source41FormatInteger(source41Power(config.upPower))}배 한 수의 ${source41PlaceLabel(upExponent)}의 자리 숫자와, 같은 수를 1/${source41Power(config.downPower)}로 한 수의 ${source41PlaceLabel(downExponent)}의 자리 숫자의 합을 구하세요.${evidence}`;
-        const solution = `${source41FormatInteger(baseText)}을 ${source41FormatInteger(source41Power(config.upPower))}배 하면 ${source41FormatInteger(upValue)}, 1/${source41Power(config.downPower)}로 하면 ${source41FormatInteger(downValue)}입니다. 구하는 두 자리 숫자가 ${source41DigitAt(upValue, upExponent)}, ${source41DigitAt(downValue, downExponent)}이므로 합은 ${answer}입니다.`;
+        const prompt = `${source41FormatInteger(baseText)}${bigJosa(baseText, "을", "를")} ${source41FormatInteger(source41Power(config.upPower))}배 한 수의 ${source41PlaceLabel(upExponent)}의 자리 숫자와, 같은 수를 1/${source41Power(config.downPower)}로 한 수의 ${source41PlaceLabel(downExponent)}의 자리 숫자의 합을 구하세요.${evidence}`;
+        const solution = `${source41FormatInteger(baseText)}${bigJosa(baseText, "을", "를")} ${source41FormatInteger(source41Power(config.upPower))}배 하면 ${source41FormatInteger(upValue)}, 1/${source41Power(config.downPower)}로 하면 ${source41FormatInteger(downValue)}입니다. 구하는 두 자리 숫자가 ${source41DigitAt(upValue, upExponent)}, ${source41DigitAt(downValue, downExponent)}이므로 합은 ${answer}입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -6179,7 +6189,7 @@
       const payload = { variant, level, speed, seconds, requestedExponents: requested.map(item => item.exponent), centimeterUnit: 100 };
       const evidence = source41Evidence("signal-distance-digit-difference", payload, answer);
       const prompt = `${situation}는 1초에 약 ${source41FormatInteger(speed)}m를 갑니다. 이 신호가 ${source41FormatInteger(seconds)}초 동안 간 거리를 cm로 나타냈을 때 ${source41PlaceLabel(requested[0].exponent)}의 자리 숫자와 ${source41PlaceLabel(requested[1].exponent)}의 자리 숫자의 차를 구하세요.${evidence}`;
-      const solution = `${source41FormatInteger(seconds)}초 동안 간 거리는 ${source41FormatInteger(speed)} × ${source41FormatInteger(seconds)} = ${source41FormatInteger(BigInt(speed) * BigInt(seconds))}m입니다. 1m는 100cm이므로 ${source41FormatInteger(centimeters)}cm입니다. 두 자리 숫자의 차는 ${requested[0].digit}과 ${requested[1].digit}의 차인 ${answer}입니다.`;
+      const solution = `${source41FormatInteger(seconds)}초 동안 간 거리는 ${source41FormatInteger(speed)} × ${source41FormatInteger(seconds)} = ${source41FormatInteger(BigInt(speed) * BigInt(seconds))}m입니다. 1m는 100cm이므로 ${source41FormatInteger(centimeters)}cm입니다. 두 자리 숫자의 차는 ${requested[0].digit}${bigJosa(requested[0].digit, "과", "와")} ${requested[1].digit}의 차인 ${answer}입니다.`;
       return result(prompt, answer, solution);
     },
     source41LargeNumberTwo({ rng, level, variant = 0 }) {
@@ -6276,7 +6286,7 @@
         const thirdLow = values[2] % unit;
         const representations = [
           source41ReadKorean(values[0]),
-          `${source41FormatInteger(values[1] / scale)}을 ${source41FormatInteger(scale)}배 한 수`,
+          `${source41FormatInteger(values[1] / scale)}${bigJosa(values[1] / scale, "을", "를")} ${source41FormatInteger(scale)}배 한 수`,
           `${unitName}이 ${thirdHigh}개이고 일이 ${source41FormatInteger(thirdLow)}개인 수`,
           expandedTerms.map(source41FormatInteger).join(" + ")
         ];
@@ -6307,7 +6317,7 @@
         const payload = { variant, level, lower: String(lower), upper: String(upper), digitLength: String(upper - 1n).length, conditions, complexity: freeDigits + 4 };
         const evidence = source41Evidence("bounded-fixed-digit-count", payload, answer);
         const prompt = `${source41FormatInteger(lower)}보다 크고 ${source41FormatInteger(upper)}보다 작은 ${payload.digitLength}자리 자연수 중에서 ${source41PlaceLabel(conditions[0].exponent)}의 자리 숫자가 ${digits[0]}이고 ${source41PlaceLabel(conditions[1].exponent)}의 자리 숫자가 ${digits[1]}인 수는 모두 몇 개인지 구하세요.${evidence}`;
-        const solution = `앞부분은 ${prefix}${targetPair}로 정해지고, 뒤의 ${freeDigits}자리에는 각각 0부터 9까지 들어갈 수 있습니다. 따라서 가능한 수는 ${answer}개입니다.`;
+        const solution = `앞부분은 ${prefix}${targetPair}${bigRo(targetPair)} 정해지고, 뒤의 ${freeDigits}자리에는 각각 0부터 9까지 들어갈 수 있습니다. 따라서 가능한 수는 ${answer}개입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -6440,7 +6450,7 @@
         const prompt = `□와 ○에 알맞은 숫자를 써 넣는 방법은 모두 몇 가지인지 구하세요.<div class="equation expanded">${source41FormatInteger(top)} &gt; ${source41FormatMaskedInteger(squarePattern)} &gt; ${source41FormatInteger(middle)} &gt; ${source41FormatMaskedInteger(circlePattern, "○")}</div>${evidence}`;
         const squareDigits = [...new Set(validPairs.map(pair => pair[0]))];
         const circleDigits = [...new Set(validPairs.map(pair => pair[1]))];
-        const solution = `□에는 ${squareDigits.join(", ")}, ○에는 ${circleDigits.join(", ")}가 들어갈 수 있습니다. 서로 독립적으로 고르므로 ${squareDigits.length} × ${circleDigits.length} = ${answer}가지입니다.`;
+        const solution = `□에는 ${squareDigits.join(", ")}, ○에는 ${circleDigits.join(", ")}${bigJosa(circleDigits.at(-1), "이", "가")} 들어갈 수 있습니다. 서로 독립적으로 고르므로 ${squareDigits.length} × ${circleDigits.length} = ${answer}가지입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -6449,10 +6459,13 @@
         const leadingUnit = source41Power(length - 1);
         const step = source41Power(length - 4);
         const base = 2n * leadingUnit + BigInt(source41RandomFixedDigits(rng, length - 4));
-        const offsets = shuffle(rng, Array.from({ length: 60 }, (_, index) => index + 5)).slice(0, 4).sort((left, right) => left - right);
-        const orderedValues = offsets.map(offset => base + BigInt(offset) * step);
-        const values = shuffle(rng, orderedValues);
         const difference = source41Power(length - 3);
+        let values;
+        // ㉡의 기준수가 다른 보기의 수와 같으면 비교가 뻔해지므로 다시 뽑는다.
+        do {
+          const offsets = shuffle(rng, Array.from({ length: 60 }, (_, index) => index + 5)).slice(0, 4).sort((left, right) => left - right);
+          values = shuffle(rng, offsets.map(offset => base + BigInt(offset) * step));
+        } while (values.includes(values[1] - difference));
         const representations = [
           source41FormatInteger(values[0]),
           `${source41FormatInteger(values[1] - difference)}보다 ${source41FormatInteger(difference)} 큰 수`,
@@ -6542,7 +6555,7 @@
         const answer = `(가) ${format(values[2])}, (나) ${format(values[8])}`;
         const payload = { variant, level, start: String(start), step: String(step), intervals: 9, knownIndices: [0, 5], targetIndices: [2, 8], expectedValues: [String(values[2]), String(values[8])], complexity: String(step).length };
         const evidence = source41Evidence("large-number-line-two-targets", payload, answer);
-        const line = source41BigNumberLineSvg({ start, step, intervals: 9, markers, ariaLabel: `${format(values[0])}과 ${format(values[5])}가 표시된 같은 간격 수직선` });
+        const line = source41BigNumberLineSvg({ start, step, intervals: 9, markers, ariaLabel: `같은 간격 수직선, 표시된 수: ${format(values[0])}, ${format(values[5])}` });
         const prompt = `수직선의 눈금은 모두 같은 간격입니다. (가)와 (나)에 알맞은 수를 각각 구하세요.${line}${evidence}`;
         const solution = `${format(values[0])}에서 ${format(values[5])}까지 5칸이므로 한 칸은 ${format(step)}입니다. 처음에서 2칸 간 수는 ${format(values[2])}, 처음에서 8칸 간 수는 ${format(values[8])}입니다. 따라서 ${answer}입니다.`;
         return result(prompt, answer, solution);
@@ -6603,7 +6616,7 @@
         const answer = format(target);
         const payload = { variant, level, lineStart: String(lineStart), step: String(step), intervals: 19, knownIndices: [1, 11], targetIndex: 18, target: String(target), complexity: 17 + level * 5 };
         const evidence = source41Evidence("large-number-line-far-target", payload, answer);
-        const line = source41BigNumberLineSvg({ start: lineStart, step, intervals: 19, markers, ariaLabel: `${format(knownA)}과 ${format(knownB)}가 표시된 같은 간격 수직선` });
+        const line = source41BigNumberLineSvg({ start: lineStart, step, intervals: 19, markers, ariaLabel: `같은 간격 수직선, 표시된 수: ${format(knownA)}, ${format(knownB)}` });
         const prompt = `수직선의 눈금은 모두 같은 간격입니다. ㉠이 나타내는 수를 구하세요.${line}${evidence}`;
         const solution = `${format(knownA)}에서 ${format(knownB)}까지 10칸이므로 한 칸은 ${format(step)}입니다. ㉠은 ${format(knownB)}에서 7칸 더 간 곳이므로 ${answer}입니다.`;
         return result(prompt, answer, solution);
@@ -6741,7 +6754,7 @@
         }
         return total;
       };
-      const moneyTable = rows => `<table class="problem-table source41-money-table"><thead><tr><th>돈의 종류</th><th>개수</th></tr></thead><tbody>${rows.map(([denomination, count]) => `<tr><th>${source41FormatInteger(denomination)}원짜리</th><td>${typeof count === "number" || typeof count === "bigint" ? source41FormatInteger(count) : count}개</td></tr>`).join("")}</tbody></table>`;
+      const moneyTable = rows => `<table class="problem-table source41-money-table"><thead><tr><th>돈의 종류</th><th>개수</th></tr></thead><tbody>${rows.map(([denomination, count]) => `<tr><th>${source41FormatInteger(denomination)}원짜리</th><td>${typeof count === "number" || typeof count === "bigint" ? source41FormatInteger(count) : count}${denomination >= 1000 ? "장" : "개"}</td></tr>`).join("")}</tbody></table>`;
       const concatPreview = end => `<div class="source41-concat-preview" aria-label="1부터 ${source41FormatInteger(end)}까지 자연수를 차례로 이어 쓴 모습">12345678910111213<span aria-hidden="true">…</span>${source41FormatInteger(end - 1)}${source41FormatInteger(end)}</div>`;
 
       if (variant === 0) {
@@ -7030,7 +7043,8 @@
         const higherExponent = length - 1;
         const lowerExponent = length - 2;
         const higherDigit = int(rng, 3, 9);
-        const lowerDigit = int(rng, 0, higherDigit - 1);
+        // 두 숫자를 바꾼 수의 맨 앞이 0이 되지 않게 한다. 0이 뽑힌 때만 1로 바꾸어 다른 시드의 문제는 그대로 둔다.
+        const lowerDigit = int(rng, 0, higherDigit - 1) || 1;
         const suffix = source41RandomFixedDigits(rng, length - 2);
         const numberText = `${higherDigit}${lowerDigit}${suffix}`;
         const digitTotal = higherDigit + lowerDigit;
@@ -12360,6 +12374,9 @@
       // variant 0·2는 시간(분)·거리(m) 답에 단위를 붙인다(손글씨 대조 2026-11-28: 답 단위 누락).
       const expected = variant === 3 ? (level === 2 ? `${data.values[1]}명, ${data.answer}명` : `${data.answer}명`)
         : variant === 0 ? `${data.answer}분`
+        : variant === 1 || (variant === 4 && level > 0) ? `${data.answer}원`
+        : variant === 4 ? `${data.answer}마리`
+        : variant === 5 ? `${data.answer}명`
           : variant === 2 ? `${data.answer}${level === 0 ? "m" : "분"}`
             : data.answer;
       const evidence = source41Evidence("4-1-u5-e2-bar-graph", { variant, level, source41Evidence: true, fixed, data }, expected);
@@ -12402,7 +12419,7 @@
         const solution = level === 0
           ? `단팥빵은 ${data.values[2]}개입니다. ${data.pack}개씩 ${data.values[2] / data.pack}묶음이므로 ${data.values[2] / data.pack}×${data.price}=${data.answer}원입니다.`
           : `빈 두 막대의 합은 ${data.total}-${data.values[0]}-${data.values[3]}=${data.values[1] + data.values[2]}개입니다. 크림빵이 ${data.difference}개 더 많으므로 단팥빵은 (${data.values[1] + data.values[2]}-${data.difference})÷2=${data.values[2]}개입니다. ${data.remaining ? `준비한 단팥빵 중 ${data.remaining}개가 남아 ${sold}개를 팔았고, ` : ""}${data.pack}개씩 ${sold / data.pack}묶음이므로 ${data.answer}원입니다.`;
-        return result(prompt, data.answer, `${solution}${vertical({ title: level === 2 ? "완성한 빵별 준비한 수" : "완성한 빵별 판매한 수", visible: [], complete: true, unit: "개", xAxis: "빵" })}`);
+        return result(prompt, expected, `${solution}${vertical({ title: level === 2 ? "완성한 빵별 준비한 수" : "완성한 빵별 판매한 수", visible: [], complete: true, unit: "개", xAxis: "빵" })}`);
       }
       if (variant === 2) {
         const graph = vertical({ title: "집에서 학교까지의 거리", visible: [0, 1, 2, 3], unit: "m", xAxis: "이름" });
@@ -12440,7 +12457,7 @@
         const priceSolution = level === 0 ? "" : level === 1
           ? ` ${data.revenue}원을 ${missing}마리로 나누면 한 마리 가격은 ${data.answer}원입니다.`
           : ` ${data.revenue}원을 ${missing}마리로 나누면 한 마리 가격은 ${onePrice}원이고, ${data.buyCount}마리 가격은 ${onePrice}×${data.buyCount}=${data.answer}원입니다.`;
-        return result(prompt, data.answer, `라 가게 판매 수는 ${data.total}-${data.values[0]}-${data.values[1]}-${data.values[2]}=${missing}마리입니다.${priceSolution}${vertical({ title: "완성한 가게별 오징어 판매 수", visible: [], complete: true, unit: "마리", xAxis: "가게" })}`);
+        return result(prompt, expected, `라 가게 판매 수는 ${data.total}-${data.values[0]}-${data.values[1]}-${data.values[2]}=${missing}마리입니다.${priceSolution}${vertical({ title: "완성한 가게별 오징어 판매 수", visible: [], complete: true, unit: "마리", xAxis: "가게" })}`);
       }
       if (variant === 5) {
         const visible = level === 0 ? [0, 2, 3] : level === 1 ? [0, 3] : [3];
@@ -12460,7 +12477,7 @@
           : level === 1
             ? `햄버거와 떡볶이의 합은 ${data.total}-${data.values[0]}-${data.values[3]}=${data.values[1] + data.values[2]}명입니다. 햄버거가 ${data.difference}명 더 많으므로 햄버거는 ${data.values[1]}명, 떡볶이는 ${data.values[2]}명입니다.`
             : `햄버거는 떡볶이보다 ${data.difference}명 많고, ${manduRelation}피자를 빼고 남은 ${data.total}-${data.values[3]}=${data.total - data.values[3]}명을 세 조건에 맞춰 나누면 만두 ${data.values[0]}명, 햄버거 ${data.values[1]}명, 떡볶이 ${data.values[2]}명입니다.`;
-        return result(prompt, data.answer, `${solution} 가장 많은 수는 ${Math.max(...data.values)}명, 가장 적은 수는 ${Math.min(...data.values)}명이므로 차는 ${data.answer}명입니다.${vertical({ title: "완성한 좋아하는 간식별 학생 수", visible: [], complete: true, unit: "명", xAxis: "간식" })}`);
+        return result(prompt, expected, `${solution} 가장 많은 수는 ${Math.max(...data.values)}명, 가장 적은 수는 ${Math.min(...data.values)}명이므로 차는 ${data.answer}명입니다.${vertical({ title: "완성한 좋아하는 간식별 학생 수", visible: [], complete: true, unit: "명", xAxis: "간식" })}`);
       }
       const visibleSecond = level === 0 ? [0, 1, 3, 4] : level === 1 ? [0, 1, 3] : [0, 3];
       const graph = source41GroupedBarGraphSvg({ kind: `e2-v${variant}`, title: "반별 남녀 학생 수", labels: data.labels, firstLabel: "남자", secondLabel: "여자", firstValues: data.first, secondValues: data.second, visibleFirst: [0, 1, 2, 3, 4], visibleSecond, step: data.step, scaleMax: data.scaleMax, unit: "명", majorTicks: [0, 5, 10], complete: false });
@@ -12833,24 +12850,24 @@
       const symbolTile = (kind, rotation, title) => {
         const trianglePositions = ["top", "right", "bottom", "left"];
         const trianglePosition = trianglePositions[((rotation / 90) % 4 + 4) % 4];
-        return `<svg class="geometry-diagram source41-e3-tile" viewBox="0 0 110 110" style="width:min(132px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-rotation="${rotation}" data-triangle-position="${trianglePosition}" data-symbols="circle,triangle,square,star"><rect x="15" y="15" width="80" height="80" class="source41-e3-tile-frame"/><g transform="rotate(${rotation} 55 55)"><path d="M15 15 L95 95 M95 15 L15 95" fill="none" stroke="#174866" stroke-width="1.5"/><text class="source41-e3-label" x="55" y="35" text-anchor="middle">△</text><text class="source41-e3-label" x="77" y="59" text-anchor="middle">□</text><text class="source41-e3-label" x="55" y="82" text-anchor="middle">★</text><text class="source41-e3-label" x="33" y="59" text-anchor="middle">○</text></g></svg>`;
+        return `<svg class="geometry-diagram source41-e3-tile" viewBox="0 0 110 110" style="width:min(132px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-rotation="${rotation}" data-triangle-position="${trianglePosition}" data-symbols="circle,triangle,square,star"><rect x="15" y="15" width="80" height="80" class="source41-e3-tile-frame"/><g transform="rotate(${rotation} 55 55)"><path d="M15 15 L95 95 M95 15 L15 95" fill="none" stroke="#3f3f3f" stroke-width="1.5"/><text class="source41-e3-label" x="55" y="35" text-anchor="middle">△</text><text class="source41-e3-label" x="77" y="59" text-anchor="middle">□</text><text class="source41-e3-label" x="55" y="82" text-anchor="middle">★</text><text class="source41-e3-label" x="33" y="59" text-anchor="middle">○</text></g></svg>`;
       };
-      const diagonalTile = (kind, rotation, title) => `<svg class="geometry-diagram source41-e3-tile" viewBox="0 0 110 110" style="width:min(132px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-rotation="${rotation}" data-asymmetric-diagonal="true"><rect x="15" y="15" width="80" height="80" class="source41-e3-tile-frame"/><g transform="rotate(${rotation} 55 55)"><path d="M55 55 L95 15 V95 H15 Z" class="source41-e3-fill"/><path d="M15 15 L55 55 L15 95" fill="none" stroke="#174866" stroke-width="2"/><path d="M55 55 L95 15 M55 55 L95 95" fill="none" stroke="#174866" stroke-width="2"/></g></svg>`;
+      const diagonalTile = (kind, rotation, title) => `<svg class="geometry-diagram source41-e3-tile" viewBox="0 0 110 110" style="width:min(132px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-rotation="${rotation}" data-asymmetric-diagonal="true"><rect x="15" y="15" width="80" height="80" class="source41-e3-tile-frame"/><g transform="rotate(${rotation} 55 55)"><path d="M55 55 L95 15 V95 H15 Z" class="source41-e3-fill"/><path d="M15 15 L55 55 L15 95" fill="none" stroke="#3f3f3f" stroke-width="2"/><path d="M55 55 L95 15 M55 55 L95 95" fill="none" stroke="#3f3f3f" stroke-width="2"/></g></svg>`;
       const blankTile = (kind, position, title) => `<svg class="geometry-diagram source41-e3-tile" viewBox="0 0 110 126" style="width:min(112px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-position="${position}" data-blank-tile="true"><rect x="15" y="15" width="80" height="80" class="source41-e3-tile-frame"/><text class="source41-e3-title" x="55" y="116" text-anchor="middle">${title}</text></svg>`;
       const circleBoard = ({ kind, rows, cols, centers = [], title }) => {
         const cell = 34; const margin = 22; const width = cols * cell + margin * 2; const height = rows * cell + 48;
         const lines = Array.from({ length: cols + 1 }, (_, index) => `<line x1="${margin + index * cell}" y1="${margin}" x2="${margin + index * cell}" y2="${margin + rows * cell}"/>`).join("") + Array.from({ length: rows + 1 }, (_, index) => `<line x1="${margin}" y1="${margin + index * cell}" x2="${margin + cols * cell}" y2="${margin + index * cell}"/>`).join("");
-        const circles = centers.map(([x, y]) => `<circle cx="${margin + x * cell}" cy="${margin + y * cell}" r="${cell * .43}" fill="none" stroke="#2e709e" stroke-width="2.5"/>`).join("");
+        const circles = centers.map(([x, y]) => `<circle cx="${margin + x * cell}" cy="${margin + y * cell}" r="${cell * .43}" fill="none" stroke="#656565" stroke-width="2.5"/>`).join("");
         return `<svg class="geometry-diagram source41-e3-grid" viewBox="0 0 ${width} ${height}" style="width:min(${Math.max(width, 250)}px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-rows="${rows}" data-cols="${cols}" data-circle-centers="${encode(centers)}"><g class="source41-e3-grid-lines">${lines}</g>${circles}<text class="source41-e3-title" x="${width / 2}" y="${height - 10}" text-anchor="middle">${title}</text></svg>`;
       };
       const polyominoBoard = ({ kind, top, bottom, tiles, blank = [], title }) => {
         const panel = 62; const mini = 15; const width = panel * 8 + 18; const height = panel * 2 + 40; const blankSet = new Set(blank.map(point => point.join(",")));
-        const draw = (key, column, row) => { const isBlank = blankSet.has(`${column},${row}`); const x = 9 + column * panel; const y = 10 + row * panel; const frame = `<rect x="${x}" y="${y}" width="${panel}" height="${panel}" fill="#f8fbfd" stroke="#9eb5c7"/>`; if (isBlank) return `<g data-panel-index="${row * 8 + column}" data-blank="true">${frame}</g>`; const cells = tiles[key].map(([cx, cy]) => `<rect class="source41-e3-fill" x="${x + 9 + cx * mini}" y="${y + 9 + cy * mini}" width="${mini -1}" height="${mini - 1}" data-shape-key="${key}"/>`).join(""); return `<g data-panel-index="${row * 8 + column}" data-shape-key="${key}">${frame}${cells}</g>`; };
+        const draw = (key, column, row) => { const isBlank = blankSet.has(`${column},${row}`); const x = 9 + column * panel; const y = 10 + row * panel; const frame = `<rect x="${x}" y="${y}" width="${panel}" height="${panel}" fill="#fbfbfb" stroke="#b1b1b1"/>`; if (isBlank) return `<g data-panel-index="${row * 8 + column}" data-blank="true">${frame}</g>`; const cells = tiles[key].map(([cx, cy]) => `<rect class="source41-e3-fill" x="${x + 9 + cx * mini}" y="${y + 9 + cy * mini}" width="${mini -1}" height="${mini - 1}" data-shape-key="${key}"/>`).join(""); return `<g data-panel-index="${row * 8 + column}" data-shape-key="${key}">${frame}${cells}</g>`; };
         return `<svg class="geometry-diagram source41-e3-grid" viewBox="0 0 ${width} ${height}" style="width:min(${width}px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-top="${top.join(",")}" data-bottom="${bottom.join(",")}" data-blank-panels="${encode(blank)}">${top.map((key, index) => draw(key, index, 0)).join("")}${bottom.map((key, index) => draw(key, index, 1)).join("")}<text class="source41-e3-title" x="${width / 2}" y="${height - 10}" text-anchor="middle">${title}</text></svg>`;
       };
       const cornerSectors = { ul: "M10 10 H90 A80 80 0 0 1 10 90 Z", ur: "M90 10 H10 A80 80 0 0 0 90 90 Z", lr: "M90 90 H10 A80 80 0 0 1 90 10 Z", ll: "M10 90 H90 A80 80 0 0 0 10 10 Z" };
       const cornerTile = (kind, corner, title) => `<svg class="geometry-diagram source41-e3-tile" viewBox="0 0 110 118" style="width:min(132px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-corner="${corner}"><rect x="10" y="10" width="80" height="80" class="source41-e3-tile-frame"/><path d="${cornerSectors[corner]}" class="source41-e3-corner-fill" data-quarter-circle="${corner}"/><text class="source41-e3-title" x="50" y="110" text-anchor="middle">${title}</text></svg>`;
-      const emptyPairBoard = (kind, title) => `<svg class="geometry-diagram source41-e3-pair" viewBox="0 0 210 118" style="width:min(250px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-empty-pair="true"><rect x="15" y="10" width="80" height="80" class="source41-e3-tile-frame"/><rect x="95" y="10" width="80" height="80" class="source41-e3-tile-frame"/><line x1="95" y1="10" x2="95" y2="90" stroke="#7892a5" stroke-width="1.5" stroke-dasharray="4 3"/><text class="source41-e3-title" x="95" y="110" text-anchor="middle">${title}</text></svg>`;
+      const emptyPairBoard = (kind, title) => `<svg class="geometry-diagram source41-e3-pair" viewBox="0 0 210 118" style="width:min(250px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-empty-pair="true"><rect x="15" y="10" width="80" height="80" class="source41-e3-tile-frame"/><rect x="95" y="10" width="80" height="80" class="source41-e3-tile-frame"/><line x1="95" y1="10" x2="95" y2="90" stroke="#8d8d8d" stroke-width="1.5" stroke-dasharray="4 3"/><text class="source41-e3-title" x="95" y="110" text-anchor="middle">${title}</text></svg>`;
       const cornerPair = (kind, pair, title) => {
         const one = (corner, x) => `<g transform="translate(${x} 0)" data-corner="${corner}"><rect x="10" y="10" width="80" height="80" class="source41-e3-tile-frame"/><path d="${cornerSectors[corner]}" class="source41-e3-corner-fill" data-quarter-circle="${corner}"/></g>`;
         return `<svg class="geometry-diagram source41-e3-pair" viewBox="0 0 210 118" style="width:min(250px,100%)" role="img" aria-label="${title}" data-source41-e3-kind="${kind}" data-pair="${pair.join(",")}">${one(pair[0], 5)}${one(pair[1], 110)}<text class="source41-e3-title" x="105" y="110" text-anchor="middle">${title}</text></svg>`;
@@ -12897,14 +12914,23 @@
       }
 
       if (variant === 3) {
+        /* 2026-12-08 원장 결정: ㉠의 모양은 두 조각의 방향까지 같은 것만 센다. 교재 문장·그림을 그대로 쓴다. */
         const targetCount = 125;
-        const answer = targetCount * 2;
-        const positions = Array.from({ length: 9 }, (_, index) => ["bottom", "middle", "top", "middle"][index % 4]);
-        if (answer !== 250) throw new Error("가운데 무늬의 125번째 자리가 다릅니다.");
-        const payload = { variant, level, positions, targetCount, answer, targetPosition: "middle" };
+        const turn = ([left, right]) => [2 - right, 2 - left], mirror = ([left, right]) => [right, left];
+        const pieces = [[2, 1]]; // 조각의 왼쪽·오른쪽 반이 칠해진 줄(0=위, 1=가운데, 2=아래)
+        for (let index = 1; index < 9; index += 1) pieces.push((index % 2 ? turn : mirror)(pieces[index - 1]));
+        const pair = index => JSON.stringify([pieces[index % 4], pieces[(index + 1) % 4]]);
+        let found = 0, answer = 1;
+        while (found < targetCount) { answer += 1; if (pair(answer - 2) === pair(0)) found += 1; }
+        if (answer !== 498) throw new Error("㉠ 모양의 125번째 자리가 다릅니다.");
+        const payload = { variant, level, pieces, targetCount, answer, countRule: "same-orientation-pair" };
         const evidence = source41Evidence("up-middle-down-middle-pattern-target-position", payload, answer);
-        const bar = positions.map(position => `<span class="source41-e3-height-cell is-${position}" data-position="${position}"></span>`).join("");
-        return result(`색칠한 부분이 아래, 가운데, 위, 가운데 순서로 되풀이됩니다. 가운데에 있는 색칠 무늬가 ${targetCount}번째 나올 때까지 이어 붙이면, 모두 몇 개의 조각을 붙인 것입니까?<div class="source41-e3-height-pattern" data-source41-e3-kind="e3-example-3-3-pattern" data-positions="${encode(positions)}">${bar}</div>${evidence}`, answer, `가운데 무늬는 2, 4, 6, …번째에 나옵니다. ${targetCount}번째 가운데 무늬는 2×${targetCount}=${answer}번째 조각입니다.`);
+        const halves = pieces.flat(), blocks = [];
+        halves.forEach((row, index) => { const last = blocks.at(-1); if (last && last.row === row) last.width += 24; else blocks.push({ x: 4 + index * 24, width: 24, row }); });
+        const shapes = blocks.map(block => `<rect x="${block.x}" y="${4 + block.row * 26}" width="${block.width}" height="26" style="fill:#b4b4b4;stroke:none"/>`).join("");
+        const figure = `<svg viewBox="0 0 440 86" style="width:100%;max-width:440px;height:auto;display:block;margin:6px auto" role="img" aria-label="색칠한 직사각형이 아래, 가운데, 위, 가운데로 이어지는 무늬">${shapes}<rect x="28" y="30" width="48" height="26" style="fill:none;stroke:#222;stroke-width:2.4px"/><circle cx="52" cy="43" r="9" style="fill:#fff;stroke:none"/><text x="52" y="43" text-anchor="middle" dominant-baseline="central" style="font-size:16px;font-family:inherit;fill:#222;font-weight:normal">㉠</text><rect x="4" y="4" width="432" height="78" style="fill:none;stroke:#222;stroke-width:1.3px"/></svg>`;
+        const solution = `무늬를 너비가 같은 9칸으로 나누면, 첫 칸의 모양을 180° 돌리기와 좌우 뒤집기를 번갈아 하며 이어 붙인 것입니다.<br>모양의 방향은 4개마다 되풀이됩니다.<br>㉠은 처음 모양과 180° 돌린 모양이 만나 생기므로, ㉠의 모양은 2번째, 6번째, 10번째, … 모양을 붙일 때 생깁니다.<br>${targetCount}번째 ㉠의 모양은 4 × ${targetCount - 1} + 2 = ${answer}(개)를 붙일 때 생깁니다.<br>※ 잘못 생각한 예: 가운데 줄의 직사각형을 모두 세어 2 × ${targetCount} = ${2 * targetCount}(개)라고 하면, 두 모양의 방향이 ㉠과 다른 것까지 세었으므로 틀립니다.`;
+        return result(`다음은 일정한 규칙으로 어떤 모양을 9번 이어 붙여서 무늬를 만든 것이다. ㉠의 모양이 ${targetCount}개가 될 때까지 무늬를 만들려면 몇 개의 모양을 이어 붙여야 하는지 구하여라.<div data-source41-e3-kind="e3-example-3-3-pattern" data-pieces="${encode(pieces)}">${figure}</div>${evidence}`, answer, solution);
       }
 
       if (variant === 4) {
