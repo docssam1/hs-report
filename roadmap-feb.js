@@ -25,6 +25,8 @@
 
   function student() { return typeof currentStudent !== 'undefined' && currentStudent ? currentStudent : ''; }
   function demo() { return typeof isDemo !== 'undefined' && isDemo; }
+  /* 자료실의 모의고사 생성기와 같은 권한(question-bank)을 가진 학생에게만 버튼을 보인다. */
+  function canMakeMock() { return !demo() && !!student() && typeof canSeeProduct === 'function' && canSeeProduct('question-bank'); }
   function isMember() {
     return published && !demo() && Array.isArray(R.meta.members) && R.meta.members.indexOf(student()) >= 0;
   }
@@ -165,6 +167,9 @@
     '.fb-dday{display:inline-flex;align-items:baseline;gap:6px;margin-top:10px;background:#fff;border:2px solid #1b2340;border-radius:12px;' +
     'padding:5px 11px;box-shadow:0 3px 0 #1b2340;font-weight:700;font-size:13px;color:#1b2340;}' +
     '.fb-dday b{font-family:Jua,sans-serif;font-weight:400;font-size:22px;color:#3f6fe0;}' +
+    '.fb-gen{display:flex;width:max-content;max-width:100%;box-sizing:border-box;align-items:center;gap:6px;min-height:44px;margin-top:10px;padding:0 16px;' +
+    'background:#2456c4;color:#fff;border:2px solid #1b2340;border-radius:12px;box-shadow:0 3px 0 #1b2340;font-weight:700;font-size:14px;text-decoration:none;}' +
+    '.fb-gen:hover{background:#1d479f;}.fb-gen:focus-visible{outline:3px solid #f6cf47;outline-offset:2px;}' +
     /* 단계 카드 */
     '.fb-phase{margin-top:18px;background:#fff;border:2.5px solid #1b2340;border-radius:22px;overflow:hidden;}' +
     '.fb-ph-top{display:flex;align-items:stretch;border-bottom:2.5px solid #1b2340;}' +
@@ -241,6 +246,7 @@
       '<div class="fb-copy"><h2 class="disp">' + (name && !demo() ? esc(name) + '의 2월 대비 로드맵' : '2월 대비 로드맵') + '</h2>' +
       '<p>' + weeks.length + '주를 세 단계로 나눠 산 정상까지 올라가요.<br>선생님이 출석을 확인하면 그 주 길이 열려요.</p>' +
       (goal ? '<div class="fb-dday">' + esc(goal.title) + (dd != null ? ' <b>D-' + dd + '</b>' : ' · ' + esc(goal.date)) + '</div>' : '') +
+      (canMakeMock() ? '<a class="fb-gen" href="bank/personal-mock.html?from=archive&amp;name=' + encodeURIComponent(name) + '">모의고사 생성기 열기 ›</a>' : '') +
       '</div></section>';
     var phases = [], ph = null;
     R.nodes.forEach(function (n) {

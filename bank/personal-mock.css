@@ -194,6 +194,9 @@ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pm-more>summary::after{content:'▾';margin-left:auto;color:#566274}
 .pm-more[open]>summary::after{content:'▴'}
 .pm-more>summary span{color:#566274;font-size:13px}
+/* 접힌 두 줄(회차·영역·유형, 인쇄 설정)이 눈에 띄도록 이름에 강조색을 쓴다. */
+.pm-more>summary strong,.pm-more>summary::after{color:#2456c4}
+.pm-more-note{font-style:normal;font-size:12.5px;font-weight:700;color:#2456c4;background:#eaf0ff;border-radius:8px;padding:3px 9px;line-height:1.4}
 .pm-more>.pm-control-row:last-child{border-bottom:0}
 .pm-filter-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:4px 0 16px}
 .pm-filter-group{min-width:0}
@@ -315,7 +318,8 @@ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pm-actions{flex-wrap:wrap}
 .pm-actions p{flex:1 1 200px}
 .pm-dock{display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
-.pm-save{display:flex;gap:4px}
+.pm-save{display:flex;align-items:center;gap:4px}
+.pm-save-label{margin-right:4px;color:#2456c4;font-size:13px;font-weight:700;white-space:nowrap}
 .pm-save input{width:180px;min-width:0;min-height:38px;padding:5px 10px;border:1px solid #566274;border-radius:6px;background:#fff;color:#182230;font:400 14px 'GF Print Sans',sans-serif}
 .pm-save button{min-height:38px;padding:6px 12px;border:1px solid #2456c4;border-radius:6px;background:#fff;color:#2456c4;font:700 13px 'GF Print Sans',sans-serif;white-space:nowrap;cursor:pointer}
 .pm-save button:disabled{border-color:#d8dee8;background:#eef0f4;color:#7b8698;cursor:not-allowed}
@@ -407,3 +411,5 @@ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media print{.pm-side,.pm-stage-head,.pm-hover,.pm-saved-panel,.pm-saved-open{display:none!important}.pm-review{display:block}.pm-stage{margin:0;padding:0;border-radius:0;background:none}}
 .pm-saved-item p em{padding:1px 6px;border-radius:4px;background:#eaf0ff;color:#2456c4;font-style:normal;font-weight:700}
+@media screen and (max-width:760px){.pm-save-label{margin-right:2px;font-size:12px}}
+@media screen and (max-width:420px){.pm-more-note{order:1;flex-basis:100%;box-sizing:border-box}}
