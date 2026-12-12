@@ -162,9 +162,9 @@
   }
 
   function angleRaysFigure() {
-    const cx=220,cy=150,len=175, angles=[180,157,137,115,80], labels=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ"];
-    const rays=angles.map((angle,index)=>{const radians=angle*Math.PI/180,x=cx+len*Math.cos(radians),y=cy-len*Math.sin(radians),lx=cx+(len+18)*Math.cos(radians),ly=cy-(len+18)*Math.sin(radians);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="14" stroke="none">${labels[index]}</text>`}).join("");
-    return `<div data-four-up-balanced><svg viewBox="0 0 450 190" role="img" aria-label="한 점에서 왼쪽으로 퍼지는 다섯 반직선" style="display:block;width:min(100%,330px);margin:8px auto" fill="#222">${rays}<circle cx="${cx}" cy="${cy}" r="2.5"/><text x="${cx+10}" y="${cy+17}" font-size="12" stroke="none">O</text></svg></div>`;
+    const cx=220,cy=175,v=[cx,cy], angles=[180,157,137,115,80], lengths=[175,164,160,152,148], labels=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ"];
+    const rays=angles.map((angle,index)=>{const p=kit.point(v,lengths[index],angle);return `<path d="M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}" stroke="#222" stroke-width="1.5"/>${kit.pointLabel(p,angle,labels[index],{off:12,font:14})}`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="20 8 260 190" role="img" aria-label="한 점에서 왼쪽으로 퍼지는 다섯 반직선" style="display:block;width:min(100%,260px);margin:8px auto" fill="#222">${rays}<circle cx="${cx}" cy="${cy}" r="2.5"/>${kit.pointLabel(v,295,"ㅇ",{off:15,font:14})}</svg></div>`;
   }
   function diagonalPolygonFigure() {
     return `<div data-four-up-balanced><svg viewBox="0 0 420 170" role="img" aria-label="사각형 안에 꼭짓점 두 개를 잇는 대각선이 그어진 도형" style="display:block;width:min(100%,360px);margin:8px auto"><path d="M35 25H385L325 140H35Z M35 25L325 140" fill="none" stroke="#222" stroke-width="1.6"/></svg></div>`;
@@ -175,10 +175,13 @@
     const angles=withAngles?`<path d="M74 130H158 M74 130L133 71 M242 130H326 M242 130L183 71" fill="none" stroke="#222" stroke-width="2"/><path d="M94 130A20 20 0 0 0 88 116 M262 130A20 20 0 0 0 228 116" fill="none" stroke="#222" stroke-width="1.3"/><text x="105" y="166" text-anchor="middle" font-size="11" fill="#222" stroke="none">예각</text><text x="284" y="166" text-anchor="middle" font-size="11" fill="#222" stroke="none">둔각</text>`:"";
     return `<div data-four-up-balanced><svg viewBox="0 0 380 ${withAngles?172:160}" role="img" aria-label="${withAngles?"예각과 둔각을 그린 점판 예시":"각을 그릴 수 있는 점판"}" style="display:block;width:min(100%,420px);margin:8px auto"><rect x="5" y="5" width="370" height="145" fill="white" stroke="#222"/>${dots.join("")}${angles}</svg></div>`;
   }
-  function rightAnglePartitionFigure(labels) {
+  function rightAnglePartitionFigure(labels, { vertex = "", arc = null } = {}) {
     const ox=35,oy=145,len=125;
     const rays=labels.map((label,index)=>{const angle=index*90/(labels.length-1),radians=angle*Math.PI/180,x=ox+len*Math.cos(radians),y=oy-len*Math.sin(radians),tx=ox+(len+15)*Math.cos(radians),ty=oy-(len+15)*Math.sin(radians);return `<path d="M${ox} ${oy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222" stroke="none">${label}</text>`}).join("");
-    return `<div data-four-up-balanced><svg viewBox="0 0 185 165" role="img" aria-label="직각을 같은 크기로 나눈 각" style="display:block;width:min(100%,230px);margin:8px auto">${rays}<path d="M${ox} ${oy-10}H${ox+10}V${oy}" fill="none" stroke="#222"/></svg></div>`;
+    const step=90/(labels.length-1);
+    const mark=arc?kit.angleMark({ v:[ox,oy], from:labels.indexOf(arc[1])*step, to:labels.indexOf(arc[0])*step, r:22 }):"";
+    const name=vertex?kit.pointLabel([ox,oy],225,vertex,{off:13}):"";
+    return `<div data-four-up-balanced><svg viewBox="0 -8 185 175" role="img" aria-label="직각을 같은 크기로 나눈 각" style="display:block;width:min(100%,230px);margin:8px auto">${rays}<path d="M${ox} ${oy-10}H${ox+10}V${oy}" fill="none" stroke="#222"/>${mark}${name}</svg></div>`;
   }
   function ferrisWheelFigure() {
     const cx=110,cy=110,r=72;
@@ -1166,7 +1169,7 @@
       "①, ③, ⑤","① 세 예각이 아주 작으면 둔각과 더해도 180°보다 작을 수 있습니다. ③ 둔각이 135°보다 작으면 두 배가 270°보다 작습니다. ⑤ 두 예각의 합은 예각일 수도 있으므로 항상 둔각이라고 할 수 없습니다. ②는 둔각에서 직각을 빼면 예각이고, ④는 1°보다 큰 예각을 100배 하면 90°보다 큽니다."],
     [2,106,"확인학습 6번",0,"여러 반직선으로 만들 수 있는 예각의 수",
       "다음 그림에서 직각보다 작은 각은 모두 몇 개입니까?"+angleRaysFigure(),
-      "9개","O에서 뻗은 다섯 반직선 중 두 개씩 고르면 각은 10개입니다. ㄱ·ㄴ·ㄷ·ㄹ끼리 만드는 6개와 ㄴ·ㄷ·ㄹ과 ㅁ이 만드는 3개는 예각입니다. ㄱ과 ㅁ이 만드는 각은 직각보다 크므로 예각은 모두 6+3=9개입니다."],
+      "9개","ㅇ에서 뻗은 다섯 반직선 중 두 개씩 고르면 각은 10개입니다. ㄱ·ㄴ·ㄷ·ㄹ끼리 만드는 6개와 ㄴ·ㄷ·ㄹ과 ㅁ이 만드는 3개는 예각입니다. ㄱ과 ㅁ이 만드는 각은 직각보다 크므로 예각은 모두 6+3=9개입니다."],
     [2,106,"확인학습 7번",0,"사각형과 대각선에서 찾는 작은 각의 수",
       "다음 도형에서 찾을 수 있는 180°보다 작은 각은 모두 몇 개입니까?"+diagonalPolygonFigure(),
       "8개","대각선이 그어진 두 꼭짓점에서는 각각 세 개의 반직선이 만나 세 각씩, 나머지 두 꼭짓점에서는 두 반직선이 만나 한 각씩 찾을 수 있습니다. 모두 3+3+1+1=8개이고 각각 180°보다 작습니다."],
@@ -1177,7 +1180,7 @@
       "예각 세 개의 합이 될 수 있는 것을 모두 고르세요."+rows("① 예각", "② 직각", "③ 둔각", "④ 평각", "⑤ 직각의 3배"),
       "①, ②, ③, ④","예각 세 개의 합은 270°보다 작으므로 직각의 3배인 270°는 될 수 없습니다. 30°+30°+30°=90°로 직각, 60°+60°+60°=180°로 평각을 만들 수 있습니다. 예를 들어 20°씩 더하면 예각, 50°씩 더하면 둔각이므로 ①부터 ④까지 가능합니다."],
     [2,107,"확인학습 11번",0,"같은 크기로 나눈 직각의 일부 각도",
-      "다음 그림은 직각을 똑같은 크기로 나눈 것입니다. 각 ㄴㅅㅁ의 크기는 몇 도입니까?"+rightAnglePartitionFigure(["ㅂ","ㅁ","ㄹ","ㄷ","ㄴ","ㄱ"]),
+      "다음 그림은 직각을 똑같은 크기로 나눈 것입니다. 각 ㄴㅅㅁ의 크기는 몇 도입니까?"+rightAnglePartitionFigure(["ㅂ","ㅁ","ㄹ","ㄷ","ㄴ","ㄱ"],{vertex:"ㅅ",arc:["ㄴ","ㅁ"]}),
       "54°","직각 90°를 다섯 부분으로 똑같이 나누었으므로 한 부분은 90°÷5=18°입니다. ㄴ과 ㅁ 사이에는 세 부분이 있으므로 18°×3=54°입니다."],
     [2,107,"확인학습 12번",0,"관람차에서 두 칸이 이루는 작은 각",
       "관람차에서 서로 이웃하는 두 관람차가 이루는 작은 쪽의 각도가 45°입니다. 2번 관람차와 7번 관람차가 이루는 작은 쪽의 각도를 구하세요."+ferrisWheelFigure(),
@@ -1186,7 +1189,7 @@
       "바늘이 중심에 고정된 원판이 한 바퀴 도는 동안 첫 번째에는 110°, 두 번째에는 175°를 돌았습니다. 세 번째에는 몇 도를 돌아야 한 바퀴가 됩니까?"+wheelRotationFigure(),
       "75°","한 바퀴는 360°입니다. 앞의 두 번 동안 돈 각은 110°+175°=285°이므로 남은 회전각은 360°−285°=75°입니다."],
     [2,107,"확인학습 16번",0,"같은 크기로 나눈 직각에서 각도 구하기",
-      "다음 그림은 직각을 똑같은 크기의 각 6개로 나눈 것입니다. 각 ㄴㅇㅂ의 크기는 몇 도입니까?"+rightAnglePartitionFigure(["ㅅ","ㅂ","ㅁ","ㄹ","ㄷ","ㄴ","ㄱ"]),
+      "다음 그림은 직각을 똑같은 크기의 각 6개로 나눈 것입니다. 각 ㄴㅇㅂ의 크기는 몇 도입니까?"+rightAnglePartitionFigure(["ㅅ","ㅂ","ㅁ","ㄹ","ㄷ","ㄴ","ㄱ"],{vertex:"ㅇ"}),
       "60°","직각 90°를 여섯 부분으로 나누었으므로 한 부분은 90°÷6=15°입니다. ㄴ에서 ㅂ까지 네 부분이므로 15°×4=60°입니다."],
     [2,107,"확인학습 9번",0,"각 12개를 예각·직각·둔각으로 분류하기",
       "다음 보기에서 직각, 예각, 둔각을 골라 각각 번호로 답하세요."+angleClassificationFigure(),

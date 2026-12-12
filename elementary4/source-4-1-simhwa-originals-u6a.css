@@ -1,0 +1,29 @@
+@font-face {
+  font-family: "Noto Serif KR";
+  src: url("../../fields-classic/question-bank/assets/fonts/noto-serif-kr-korean-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7AF;
+}
+
+@font-face {
+  font-family: "Noto Serif KR";
+  src: url("../../fields-classic/question-bank/assets/fonts/noto-serif-kr-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+2070-218F;
+}
+
+@media print {
+  .print-page .question-prompt .simhwa-u6a-original {
+    font-family: "Noto Serif KR", "Batang", serif;
+    font-size: 10.5pt;
+    font-weight: 400;
+  }
+
+  .print-page .question-prompt .simhwa-u6a-original svg text {
+    font-family: inherit;
+  }
+}

@@ -7,30 +7,26 @@
   const group=unit?.subunits.find(x=>x.name==="확인학습");
   const id="4-1s-u2-practice-69-original";
   if(!group||!engine||group.types.some(x=>x.id===id))return;
-  const points=[[50,50],[158.8,100.7],[209,71.7],[124.1,156.6]];
-  const direction=(o,p)=>Math.atan2(p[1]-o[1],p[0]-o[0]);
-  const polar=(o,r,a)=>[o[0]+r*Math.cos(a),o[1]+r*Math.sin(a)];
-  const mark=(o,a,b,r,label,labelR=r+15)=>{
-    let sweep=(b-a+Math.PI*2)%(Math.PI*2);
-    if(sweep>Math.PI){[a,b]=[b,a];sweep=Math.PI*2-sweep;}
-    const mid=a+sweep/2,tw=[...String(label)].reduce((n,ch)=>n+(/[0-9]/.test(ch)?0.56:ch==="°"?0.42:1),0)*12,th=10.3;
-    const fit=label?Math.max(...[a,b].map(t=>tw/2*Math.abs(Math.sin(t))+th/2*Math.abs(Math.cos(t))+2))/Math.sin(sweep/2):0;
-    const ext=tw/2*Math.abs(Math.cos(mid))+th/2*Math.abs(Math.sin(mid));
-    const dist=Math.max(labelR,fit),rr=Math.max(r,dist-ext-2.5);
-    const [sx,sy]=polar(o,rr,a),[ex,ey]=polar(o,rr,b),[tx,ty]=polar(o,dist,mid);
-    return `<path d="M${sx} ${sy}A${rr} ${rr} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.1"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
-  };
+  /* 원본 95쪽 69번: 30°·15°는 도형 밖에 쓰고 짧은 선으로 각호에 잇는다. 좌표는 각의 크기대로 계산한다. */
+  const D2R=Math.PI/180;
+  const go=(p,deg,len)=>[p[0]+len*Math.cos(deg*D2R),p[1]+len*Math.sin(deg*D2R)];
+  const meet=(p,a,q,b)=>{const u=[Math.cos(a*D2R),Math.sin(a*D2R)],v=[Math.cos(b*D2R),Math.sin(b*D2R)],t=((q[0]-p[0])*v[1]-(q[1]-p[1])*v[0])/(u[0]*v[1]-u[1]*v[0]);return [p[0]+t*u[0],p[1]+t*u[1]];};
   const make=({left,right,bottom})=>{
-    const answer=left+right+bottom;
-    const [a,b,c,d]=points;
-    const angleA=mark(a,direction(a,b),direction(a,d),12,`${left}°`,25);
-    const angleB=mark(b,direction(b,a),direction(b,c),15,"㉠",35);
-    const angleC=mark(c,direction(c,d),direction(c,b),12,"",25);
-    const rightLabel=`<text x="249" y="74" text-anchor="middle" font-size="12" fill="#222">${right}°</text>`;
-    const angleD=mark(d,direction(d,a),direction(d,c),14,`${bottom}°`,27);
-    const svg=`<svg viewBox="0 0 300 220" role="img" aria-label="오목한 사각형에서 세 볼록각 ${left}도, ${right}도, ${bottom}도와 오목 꼭짓점의 바깥각을 표시한 흑백 그림" style="display:block;width:min(100%,300px);height:auto;margin:8px auto"><polygon points="${points.map(p=>p.join(",")).join(" ")}" fill="#d8d8d8" stroke="#222" stroke-width="1.7" stroke-linejoin="round"/>${angleA}${angleB}${angleC}${angleD}${rightLabel}</svg>`;
+    const answer=left+right+bottom,K=window.HSE_FIGURE_KIT,toA=87.5+bottom/2,toC=87.5-bottom/2;
+    const B0=[0,0],A0=go(B0,toA,517),C0=go(B0,toC,524),N0=meet(A0,toA+180+left,C0,toC+180-right);
+    const list=[A0,B0,C0,N0],minX=Math.min(...list.map(p=>p[0])),maxX=Math.max(...list.map(p=>p[0])),minY=Math.min(...list.map(p=>p[1])),maxY=Math.max(...list.map(p=>p[1])),k=220/(maxX-minX),top=30;
+    const screen=p=>[Math.round((24+(p[0]-minX)*k)*10)/10,Math.round((top+(maxY-p[1])*k)*10)/10];
+    const [a,b,c,n]=list.map(screen),height=Math.ceil(top+(maxY-minY)*k+10);
+    const dir=(p,q)=>(Math.atan2(p[1]-q[1],q[0]-p[0])/D2R+360)%360,at=(p,deg,len)=>K.point(p,len,deg).map(v=>Math.round(v*10)/10);
+    const outside=(v,from,to,label,labelAt,pick,r)=>{const e=at(v,pick,r),dx=e[0]-labelAt[0],dy=e[1]-labelAt[1],len=Math.hypot(dx,dy),cut=Math.min(len*.6,10);return K.angleMark({v,from,to,label,font:13,r,labelAt})+`<path d="M${(labelAt[0]+dx/len*cut).toFixed(1)} ${(labelAt[1]+dy/len*cut).toFixed(1)}L${e[0]} ${e[1]}" fill="none" stroke="#222" stroke-width=".7"/>`;};
+    const alongA=at(a,dir(a,n),46),alongC=at(c,dir(c,b),42);
+    const marks=outside(a,dir(a,b),dir(a,n),`${left}°`,[alongA[0],alongA[1]-24],(dir(a,b)+dir(a,n))/2,34)
+      +K.angleMark({v:b,from:dir(b,c),to:dir(b,a),label:`${bottom}°`,font:13,r:15})
+      +outside(c,dir(c,n),dir(c,b),`${right}°`,[alongC[0]+24,alongC[1]+4],(dir(c,n)+dir(c,b))/2,36)
+      +K.angleMark({v:n,from:dir(n,c),to:dir(n,a),label:"㉠",font:14,r:17});
+    const svg=`<svg viewBox="0 0 280 ${height}" role="img" aria-label="오목한 사각형에서 세 각 ${left}도, ${bottom}도, ${right}도와 들어간 꼭짓점 바깥의 각 ㉠을 표시한 흑백 그림" style="display:block;width:min(100%,280px);height:auto;margin:8px auto"><polygon points="${[a,b,c,n].map(p=>p.join(",")).join(" ")}" fill="#d8d8d8" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/>${marks}</svg>`;
     const reflex=360-answer;
-    return {prompt:`다음 도형에서 각 ㉠의 크기를 구하여라. 그림의 모양은 각도의 크기를 나타내지 않는다.<br>${svg}`,answer:`${answer}°`,solution:`오목한 사각형의 네 안쪽각의 합은 360°입니다. 오목한 꼭짓점의 큰 안쪽각은 360°−(${left}°+${right}°+${bottom}°)=${reflex}°입니다. ㉠과 이 큰 안쪽각의 합은 360°이므로 ㉠=360°−${reflex}°=${answer}°입니다.`};
+    return {prompt:`다음 도형에서 각 ㉠의 크기를 구하여라.<br>${svg}`,answer:`${answer}°`,solution:`오목한 사각형의 네 안쪽각의 합은 360°입니다. 오목한 꼭짓점의 큰 안쪽각은 360°−(${left}°+${bottom}°+${right}°)=${reflex}°입니다. ㉠과 이 큰 안쪽각의 합은 360°이므로 ㉠=360°−${reflex}°=${answer}°입니다.`};
   };
   const variants=[{left:30,right:15,bottom:80},{left:28,right:18,bottom:75},{left:32,right:14,bottom:78},{left:25,right:20,bottom:85}];
   const pools=variants.map(make);

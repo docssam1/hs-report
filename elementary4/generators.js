@@ -216,7 +216,7 @@
     for (const width of overlapWidths) starts.push(starts.at(-1) + length - width);
     return { starts, overlapWidths, totalLength: starts.at(-1) + length };
   };
-  const tapeOverlapSampleMarkup = ({ starts, sampleWidth, overlapWidth, overlapWidths, y, height, token, colors = ["#e3f1f8", "#fbf3dc"], outline = "#183d56", overlapOutline = "#a85f00", shade = `url(#${token}-hatch)` }) => ({
+  const tapeOverlapSampleMarkup = ({ starts, sampleWidth, overlapWidth, overlapWidths, y, height, token, colors = ["#eeeeee", "#f3f3f3"], outline = "#363636", overlapOutline = "#222222", shade = `url(#${token}-hatch)` }) => ({
     rects: starts.map((x, index) => `<rect x="${x.toFixed(2)}" y="${y}" width="${sampleWidth}" height="${height}" fill="${colors[index % colors.length]}" fill-opacity="0.82" stroke="${outline}" stroke-width="2"/>`).join(""),
     overlaps: starts.slice(1).map((x, index) => `<rect x="${x.toFixed(2)}" y="${y}" width="${(overlapWidths?.[index] ?? overlapWidth).toFixed(2)}" height="${height}" fill="${shade}" stroke="${overlapOutline}" stroke-width="1.4"/>`).join("")
   });
@@ -383,7 +383,7 @@
       const shapes = names.map(name => {
         const [rx, ry, width, height] = bars[name];
         const off = empty ? " source41-e4-segment-off" : "";
-        const style = empty ? ' style="fill:#eef4f7;stroke:#7892a5;stroke-width:0.8"' : "";
+        const style = empty ? ' style="fill:#f3f3f3;stroke:#8d8d8d;stroke-width:0.8"' : "";
         return `<rect class="source41-e4-segment${off}" data-segment="${name}" data-lit="${!empty}" x="${rx}" y="${ry}" width="${width}" height="${height}" rx="1.5"${style}/>`;
       }).join("");
       return `<g data-digit-index="${digitIndex}" data-digit="${empty ? "" : digit}">${shapes}</g>`;
@@ -397,7 +397,7 @@
       const rotationCenterX = (width - 1) / 2, rotationCenterY = 50.25;
       const content = physicalTurn ? `<g class="source41-e4-physical-turn" transform="rotate(180 ${rotationCenterX} ${rotationCenterY})">${shapes}</g>` : shapes;
       const segmentFingerprint = emptyDigits ? Array.from({ length: emptyDigits }, () => "") : [...text].filter(character => character !== ":").map(character => segments[character]);
-      return `<svg class="geometry-diagram source41-e4-seven" viewBox="0 0 ${width} 104" style="width:min(${width}px,100%)" role="img" aria-label="${title}" data-source41-e4-kind="${kind}" data-seven-value="${emptyDigits ? "" : text}" data-empty-board="${Boolean(emptyDigits)}" data-physical-turn="${physicalTurn}" data-colon="${text.includes(":")}" data-segments="${fingerprint(segmentFingerprint)}"><rect x="2" y="2" width="${width - 4}" height="84" rx="6" fill="#eef7fb" stroke="#174866"/>${content}<text x="${width / 2}" y="99" text-anchor="middle" class="source41-e4-label">${title}</text></svg>`;
+      return `<svg class="geometry-diagram source41-e4-seven" viewBox="0 0 ${width} 104" style="width:min(${width}px,100%)" role="img" aria-label="${title}" data-source41-e4-kind="${kind}" data-seven-value="${emptyDigits ? "" : text}" data-empty-board="${Boolean(emptyDigits)}" data-physical-turn="${physicalTurn}" data-colon="${text.includes(":")}" data-segments="${fingerprint(segmentFingerprint)}"><rect x="2" y="7" width="${width - 4}" height="85" rx="6" fill="#f5f5f5" stroke="#3f3f3f"/>${content}<text x="${width / 2}" y="99" text-anchor="middle" class="source41-e4-label">${title}</text></svg>`;
     };
     const point = (angle, radius, cx = 90, cy = 90) => [cx + radius * Math.sin(angle * Math.PI / 180), cy - radius * Math.cos(angle * Math.PI / 180)];
     const clock = ({ kind, hourAngle, minuteAngle, title, mirror = false, rotation = 0, width = 180, tickCount = 12 }) => {
@@ -411,15 +411,15 @@
       const transform = `${mirror ? "translate(180 0) scale(-1 1)" : ""} rotate(${rotation} 90 90)`;
       const visibleHour = mirror ? mod(360 - hourAngle) : mod(hourAngle + rotation);
       const visibleMinute = mirror ? mod(360 - minuteAngle) : mod(minuteAngle + rotation);
-      return `<svg class="geometry-diagram source41-e4-clock" viewBox="0 0 180 210" style="width:min(${width}px,100%)" role="img" aria-label="${title}" data-source41-e4-kind="${kind}" data-raw-hour-angle="${hourAngle}" data-raw-minute-angle="${minuteAngle}" data-visible-hour-angle="${visibleHour}" data-visible-minute-angle="${visibleMinute}" data-mirror="${mirror}" data-rotation="${rotation}" data-ticks="${tickCount}">${frame}<g transform="${transform}"><circle cx="90" cy="90" r="75" fill="#fff" stroke="#174866" stroke-width="3"/><g class="source41-e4-ticks" stroke="#174866" stroke-width="2">${ticks}</g>${hand(hourAngle, 42, 5, "hour")}${hand(minuteAngle, 62, 3, "minute")}<circle cx="90" cy="90" r="5" fill="#174866"/></g><text x="90" y="190" text-anchor="middle" class="source41-e4-label">${title}</text></svg>`;
+      return `<svg class="geometry-diagram source41-e4-clock" viewBox="0 0 180 210" style="width:min(${width}px,100%)" role="img" aria-label="${title}" data-source41-e4-kind="${kind}" data-raw-hour-angle="${hourAngle}" data-raw-minute-angle="${minuteAngle}" data-visible-hour-angle="${visibleHour}" data-visible-minute-angle="${visibleMinute}" data-mirror="${mirror}" data-rotation="${rotation}" data-ticks="${tickCount}">${frame}<g transform="${transform}"><circle cx="90" cy="90" r="75" fill="#fff" stroke="#3f3f3f" stroke-width="3"/><g class="source41-e4-ticks" stroke="#3f3f3f" stroke-width="2">${ticks}</g>${hand(hourAngle, 42, 5, "hour")}${hand(minuteAngle, 62, 3, "minute")}<circle cx="90" cy="90" r="5" fill="#3f3f3f"/></g><text x="90" y="190" text-anchor="middle" class="source41-e4-label">${title}</text></svg>`;
     };
     const faceTransform = { r0: "", r90: "rotate(90 45 45)", r180: "rotate(180 45 45)", r270: "rotate(270 45 45)", f0: "translate(90 0) scale(-1 1)", f90: "rotate(90 45 45) translate(90 0) scale(-1 1)", f180: "rotate(180 45 45) translate(90 0) scale(-1 1)", f270: "rotate(270 45 45) translate(90 0) scale(-1 1)" };
-    const face = ({ kind, state, label, matched = false }) => `<svg class="geometry-diagram source41-e4-face${matched ? " source41-e4-face-solution-match" : ""}" viewBox="0 0 90 106" style="width:min(86px,100%)" role="img" aria-label="${matched ? `${label}, 풀이에서 맞는 카드` : label}" data-source41-e4-kind="${kind}" data-card-index="${label}" data-face-state="${state}"><rect x="5" y="5" width="80" height="80" rx="5" fill="${matched ? "#dff5e7" : "#fff9e5"}" stroke="${matched ? "#147a48" : "#174866"}" stroke-width="${matched ? 3 : 1}"/><g transform="${faceTransform[state]}"><circle cx="45" cy="45" r="29" fill="#fff4c9" stroke="#174866" stroke-width="2"/><circle data-feature="dot-eye" cx="31" cy="37" r="3.5" fill="#174866"/><path data-feature="wink-eye" d="M53 37 Q59 31 65 37" fill="none" stroke="#174866" stroke-width="3"/><path data-feature="smile" d="M28 58 Q36 70 48 61" fill="none" stroke="#c64d4d" stroke-width="3"/></g><text x="45" y="100" text-anchor="middle" class="source41-e4-label">${label}</text></svg>`;
+    const face = ({ kind, state, label, matched = false }) => `<svg class="geometry-diagram source41-e4-face${matched ? " source41-e4-face-solution-match" : ""}" viewBox="0 0 90 106" style="width:min(86px,100%)" role="img" aria-label="${matched ? `${label}, 풀이에서 맞는 카드` : label}" data-source41-e4-kind="${kind}" data-card-index="${label}" data-face-state="${state}"><rect x="5" y="5" width="80" height="80" rx="5" fill="${matched ? "#efefef" : "#f8f8f8"}" stroke="${matched ? "#111111" : "#3f3f3f"}" stroke-width="${matched ? 5 : 1}"${matched ? ' style="fill:#dcdcdc;stroke:#111111;stroke-width:5px"' : ""}/><g transform="${faceTransform[state]}"><circle cx="45" cy="45" r="29" fill="#f3f3f3" stroke="#3f3f3f" stroke-width="2"/><circle data-feature="dot-eye" cx="31" cy="37" r="3.5" fill="#3f3f3f"/><path data-feature="wink-eye" d="M53 37 Q59 31 65 37" fill="none" stroke="#3f3f3f" stroke-width="3"/><path data-feature="smile" d="M28 58 Q36 70 48 61" fill="none" stroke="#222222" stroke-width="3"/></g><text x="45" y="100" text-anchor="middle" class="source41-e4-label">${label}</text></svg>`;
     const stones = ({ kind, board, mask, title }) => {
       const cell = 34, margin = 18, maskSet = new Set(mask.map(([r, c]) => `${r},${c}`));
       const lines = Array.from({ length: 5 }, (_, index) => `<line x1="${margin + index * cell}" y1="${margin}" x2="${margin + index * cell}" y2="${margin + 4 * cell}"/><line x1="${margin}" y1="${margin + index * cell}" x2="${margin + 4 * cell}" y2="${margin + index * cell}"/>`).join("");
-      const cells = Array.from({ length: 16 }, (_, index) => { const r = Math.floor(index / 4), c = index % 4, value = board[r][c], x = margin + c * cell, y = margin + r * cell; return `${maskSet.has(`${r},${c}`) ? `<rect data-mask="${r},${c}" x="${x + 2}" y="${y + 2}" width="${cell - 4}" height="${cell - 4}" fill="#dceffd"/>` : ""}${value ? `<circle data-stone="${value}" data-row="${r}" data-col="${c}" cx="${x + 17}" cy="${y + 17}" r="10" fill="${value === "B" ? "#172f45" : "#ffffff"}" stroke="#174866" stroke-width="2"/>` : ""}`; }).join("");
-      return `<svg class="geometry-diagram source41-e4-stones" viewBox="0 0 172 190" style="width:min(220px,100%)" role="img" aria-label="${title}" data-source41-e4-kind="${kind}" data-stones="${fingerprint(board)}" data-mask="${fingerprint(mask)}"><g stroke="#7892a5" stroke-width="1.2">${lines}</g>${cells}<text x="86" y="178" text-anchor="middle" class="source41-e4-label">${title}</text></svg>`;
+      const cells = Array.from({ length: 16 }, (_, index) => { const r = Math.floor(index / 4), c = index % 4, value = board[r][c], x = margin + c * cell, y = margin + r * cell; return `${maskSet.has(`${r},${c}`) ? `<rect data-mask="${r},${c}" x="${x + 2}" y="${y + 2}" width="${cell - 4}" height="${cell - 4}" fill="#ebebeb"/>` : ""}${value ? `<circle data-stone="${value}" data-row="${r}" data-col="${c}" cx="${x + 17}" cy="${y + 17}" r="10" fill="${value === "B" ? "#2b2b2b" : "#ffffff"}" stroke="#3f3f3f" stroke-width="2"/>` : ""}`; }).join("");
+      return `<svg class="geometry-diagram source41-e4-stones" viewBox="0 0 172 190" style="width:min(220px,100%)" role="img" aria-label="${title}" data-source41-e4-kind="${kind}" data-stones="${fingerprint(board)}" data-mask="${fingerprint(mask)}"><g stroke="#8d8d8d" stroke-width="1.2">${lines}</g>${cells}<text x="86" y="178" text-anchor="middle" class="source41-e4-label">${title}</text></svg>`;
     };
     const cache = window.__source41PlaneTransformFourCache || (window.__source41PlaneTransformFourCache = (() => {
       const digits = [0, 1, 2, 5, 6, 8, 9];
@@ -584,7 +584,7 @@
       const raw = { target, board: shuffledBoard, transform: "r270-after-right-flip-after-r180", matchingState, nearState, nearStateCount: shuffledBoard.filter(state => state === nearState).length, allStates: cache.allStates };
       const problemGrid = `<div class="source41-e4-face-grid">${shuffledBoard.map((state, index) => face({ kind: "e4-mission-3-card", state, label: index + 1 })).join("")}</div>`;
       const solutionGrid = `<div class="source41-e4-face-grid source41-e4-face-solution">${shuffledBoard.map((state, index) => face({ kind: "e4-mission-3-solution-card", state, label: index + 1, matched: state === matchingState })).join("")}</div>`;
-      return result(`점 눈, 윙크 눈, 웃는 입의 위치가 서로 다른 얼굴 카드를 180° 돌리고, 오른쪽으로 뒤집고, 다시 시계 방향으로 270° 돌립니다. 목표 얼굴과 같아지는 카드는 몇 장입니까?${problemGrid}${face({ kind: "e4-mission-3-target", state: target, label: "목표" })}${evidence("asymmetric-face-card-transform-count", `${target}|${shuffledBoard.join(",")}`, `${target}|${shuffledBoard.join(",")}`, raw, answer)}`, answer, `점 눈, 윙크 눈, 입의 위치를 모두 비교합니다. 풀이에서 초록 테두리로 표시한 카드는 ${answer}장입니다.${solutionGrid}`);
+      return result(`점 눈, 윙크 눈, 웃는 입의 위치가 서로 다른 얼굴 카드를 180° 돌리고, 오른쪽으로 뒤집고, 다시 시계 방향으로 270° 돌립니다. 목표 얼굴과 같아지는 카드는 몇 장입니까?${problemGrid}${face({ kind: "e4-mission-3-target", state: target, label: "목표" })}${evidence("asymmetric-face-card-transform-count", `${target}|${shuffledBoard.join(",")}`, `${target}|${shuffledBoard.join(",")}`, raw, answer)}`, answer, `점 눈, 윙크 눈, 입의 위치를 모두 비교합니다. 목표 얼굴과 같아지는 카드를 굵은 테두리로 표시하면 ${answer}장입니다.${solutionGrid}`);
     }
     if (variant === 8) {
       const data = choose(cache.ranges[levelIndex]), values = cache.fixedInRange(data.lower, data.upper);
@@ -668,6 +668,91 @@
     while (span > 360) span -= 360;
     return span;
   };
+  // 4-1 심화 2단원 각 표시: 글자는 선·호·다른 글자와 닿지 않는 자리를 찾고, 들어갈 데가 없으면 이음선을 긋는다.
+  const source41LabelSize = (text, font) => ({ w: [...String(text)].reduce((sum, ch) => sum + (/[0-9]/.test(ch) ? 0.6 : ch === "°" ? 0.45 : ch === " " ? 0.3 : /[A-Za-z]/.test(ch) ? 0.72 : 1.02), 0) * font, h: font * 0.92 });
+  const source41SegmentSamples = (first, second) => {
+    const steps = Math.max(1, Math.ceil(Math.hypot(second[0] - first[0], second[1] - first[1]) / 1.4));
+    return Array.from({ length: steps + 1 }, (_, index) => [first[0] + (second[0] - first[0]) * index / steps, first[1] + (second[1] - first[1]) * index / steps]);
+  };
+  const source41ArcSamples = (center, radius, from, span) => {
+    const steps = Math.max(2, Math.ceil(radius * span * Math.PI / 180 / 1.4));
+    return Array.from({ length: steps + 1 }, (_, index) => source41PointAtAngle(center[0], center[1], radius, from + span * index / steps));
+  };
+  const source41ArcPathD = (center, radius, from, span) => {
+    const start = source41PointAtAngle(center[0], center[1], radius, from);
+    const end = source41PointAtAngle(center[0], center[1], radius, from + span);
+    return `M${start[0].toFixed(1)} ${start[1].toFixed(1)}A${radius} ${radius} 0 ${span > 180 ? 1 : 0} 0 ${end[0].toFixed(1)} ${end[1].toFixed(1)}`;
+  };
+  const source41LabelClearance = (at, size, samples, boxes, bounds) => {
+    if (at[0] - size.w / 2 < 2 || at[0] + size.w / 2 > bounds[0] - 2 || at[1] - size.h / 2 < 2 || at[1] + size.h / 2 > bounds[1] - 2) return -1;
+    let clear = 9;
+    const halfW = size.w / 2;
+    const halfH = size.h / 2;
+    for (let index = 0; index < samples.length; index += 1) {
+      const dx = Math.abs(samples[index][0] - at[0]) - halfW;
+      if (dx >= clear) continue;
+      const dy = Math.abs(samples[index][1] - at[1]) - halfH;
+      if (dy >= clear) continue;
+      const distance = Math.hypot(dx > 0 ? dx : 0, dy > 0 ? dy : 0);
+      if (distance < clear) clear = distance;
+      if (clear < 1) return clear;
+    }
+    for (const box of boxes) clear = Math.min(clear, Math.hypot(Math.max(Math.abs(box.at[0] - at[0]) - (box.size.w + size.w) / 2, 0), Math.max(Math.abs(box.at[1] - at[1]) - (box.size.h + size.h) / 2, 0)));
+    return clear;
+  };
+  // 꼭짓점 vertex 에서 from 부터 반시계 방향으로 span 인 각의 글자 자리. 각 안에서 못 찾으면 outside: true.
+  const source41FindLabelSpot = ({ vertex, from, span, size, samples, boxes, bounds, minD, maxD, preferD, accept = () => true, leaderFrom = null }) => {
+    const mid = from + span / 2;
+    // 점수가 좋은 후보부터 확인해 처음으로 비어 있는 자리를 쓴다.
+    const reach = Math.max(maxD + 14, preferD) + size.w;
+    const nearby = samples.filter(point => Math.abs(point[0] - vertex[0]) <= reach && Math.abs(point[1] - vertex[1]) <= reach);
+    const search = (low, high, lowD, highD, score, filter) => {
+      const list = [];
+      for (let angle = low; angle <= high; angle += 1.5) for (let distance = lowD; distance <= highD; distance += 1.5) {
+        if (!filter(angle, distance)) continue;
+        const at = source41PointAtAngle(vertex[0], vertex[1], distance, angle);
+        list.push({ at, value: score(at, angle, distance) });
+      }
+      list.sort((left, right) => left.value - right.value);
+      return list.find(item => source41LabelClearance(item.at, size, nearby, boxes, bounds) >= 1.4) || null;
+    };
+    let best = search(from + 0.5, from + span - 0.5, minD, maxD, (_, angle, distance) => Math.abs(distance - preferD) + Math.abs(angle - mid) * 0.15, accept);
+    if (best) return { at: best.at, outside: false };
+    const anchor = source41PointAtAngle(vertex[0], vertex[1], preferD, mid);
+    // 각 밖에 쓸 때는 이음선이 눈에 보일 만큼 떨어뜨린다(변 바로 건너편에 붙으면 이웃 각의 글자로 읽힌다).
+    const visibleLeader = (angle, distance) => {
+      if (!leaderFrom) return true;
+      const at = source41PointAtAngle(vertex[0], vertex[1], distance, angle);
+      const dx = at[0] - leaderFrom[0];
+      const dy = at[1] - leaderFrom[1];
+      const length = Math.hypot(dx, dy) || 1;
+      return length >= Math.min(size.w / 2 / (Math.abs(dx) / length || 1e-9), size.h / 2 / (Math.abs(dy) / length || 1e-9)) + 10;
+    };
+    best = search(mid - 110, mid + 110, minD, maxD + 14, at => Math.hypot(at[0] - anchor[0], at[1] - anchor[1]), visibleLeader);
+    return best ? { at: best.at, outside: true } : { at: anchor, outside: false };
+  };
+  const source41LeaderPath = (from, at, size) => {
+    const dx = at[0] - from[0];
+    const dy = at[1] - from[1];
+    const length = Math.hypot(dx, dy) || 1;
+    const reach = Math.min(size.w / 2 / (Math.abs(dx) / length || 1e-9), size.h / 2 / (Math.abs(dy) / length || 1e-9)) + 1.5;
+    if (length <= reach + 4) return "";
+    return `<path class="source41-label-leader" style="fill:none;stroke:#666666;stroke-width:.9px" d="M${from[0].toFixed(1)} ${from[1].toFixed(1)}L${(at[0] - dx / length * reach).toFixed(1)} ${(at[1] - dy / length * reach).toFixed(1)}"/>`;
+  };
+  // 두 점 방향 사이의 작은 각을 호와 글자로 표시한다. samples·boxes 에 그린 것을 더해 다음 글자가 피한다.
+  const source41CornerMark = ({ vertex, from, span, label, cssClass, radius = 15, font = 12, samples, boxes, bounds, maxD = 100, attributes = "", grow = false }) => {
+    const size = source41LabelSize(label, font);
+    const ownArc = source41ArcSamples(vertex, radius, from, span);
+    const preferD = radius + size.h / 2 + 5;
+    const spot = source41FindLabelSpot({ vertex, from, span, size, samples: samples.concat(ownArc), boxes, bounds, minD: 9, maxD, preferD });
+    const reachD = Math.hypot(spot.at[0] - vertex[0], spot.at[1] - vertex[1]);
+    // 좁은 각에서 글자가 호에서 멀면 호를 글자 바로 앞까지 넓히거나(grow) 이음선을 긋는다.
+    const drawn = grow && !spot.outside && reachD > radius + 20 ? Math.round(reachD - 14) : radius;
+    const leader = spot.outside || reachD > drawn + 34 ? source41LeaderPath(source41PointAtAngle(vertex[0], vertex[1], drawn, from + span / 2), spot.at, size) : "";
+    samples.push(...(drawn === radius ? ownArc : source41ArcSamples(vertex, drawn, from, span)));
+    boxes.push({ at: spot.at, size });
+    return `<g data-corner="${vertex[0].toFixed(1)},${vertex[1].toFixed(1)}" data-corner-from="${source41NormalizeAngle(from).toFixed(2)}" data-corner-span="${span.toFixed(2)}" data-corner-radius="${drawn}"><path class="source41-corner-arc" style="fill:none;stroke:#444444;stroke-width:1.2px" d="${source41ArcPathD(vertex, drawn, from, span)}"/>${leader}<text class="${cssClass}" ${attributes} x="${spot.at[0].toFixed(1)}" y="${spot.at[1].toFixed(1)}">${label}</text></g>`;
+  };
   const source41AngleWebSvg = ({ angles, arcs = [], rightPairs = [], linePairs = [], endpointLabels = [], ariaLabel = "한 점에서 만나는 직선과 각" }) => {
     const cx = 160;
     const cy = 108;
@@ -677,15 +762,41 @@
       const end = source41PointAtAngle(cx, cy, radius, angle);
       return `<line data-ray-index="${index}" data-ray-angle="${angle}" x1="${cx}" y1="${cy}" x2="${end[0].toFixed(1)}" y2="${end[1].toFixed(1)}"/>`;
     }).join("");
-    const arcPaths = arcs.map((arc, index) => {
+    const items = arcs.map((arc, index) => {
       const span = source41PositiveAngleSpan(arc.from, arc.to);
       const arcRadius = arc.radius || 25 + index * 7;
-      const start = source41PointAtAngle(cx, cy, arcRadius, arc.from);
-      const end = source41PointAtAngle(cx, cy, arcRadius, arc.from + span);
       const labelPoint = source41PointAtAngle(cx, cy, arc.labelRadius || arcRadius + (arc.labelOffset || 10), arc.from + span / 2);
-      const largeArc = span > 180 ? 1 : 0;
-      return `<g class="source41-angle-arc ${arc.target ? "is-target" : "is-given"}" data-arc-index="${index}" data-arc-from="${source41NormalizeAngle(arc.from)}" data-arc-span="${span}"><path d="M${start[0].toFixed(1)} ${start[1].toFixed(1)}A${arcRadius} ${arcRadius} 0 ${largeArc} 0 ${end[0].toFixed(1)} ${end[1].toFixed(1)}"/><text x="${(labelPoint[0] + (arc.labelDx || 0)).toFixed(1)}" y="${(labelPoint[1] + (arc.labelDy || 0)).toFixed(1)}">${arc.label}</text></g>`;
-    }).join("");
+      const at = [labelPoint[0] + (arc.labelDx || 0), labelPoint[1] + (arc.labelDy || 0)];
+      return { arc, index, span, arcRadius, at, size: source41LabelSize(arc.label, arc.target ? 13 : 11), leader: "" };
+    });
+    // 글자가 선·호·다른 글자에 닿는 것만 자리를 옮긴다.
+    const samples = normalizedAngles.flatMap(angle => source41SegmentSamples([cx, cy], source41PointAtAngle(cx, cy, radius, angle)))
+      .concat(items.flatMap(item => source41ArcSamples([cx, cy], item.arcRadius, item.arc.from, item.span)))
+      .concat(rightPairs.flatMap(([first, second]) => {
+        const firstPoint = source41PointAtAngle(cx, cy, 13, first);
+        const secondPoint = source41PointAtAngle(cx, cy, 13, second);
+        const corner = [firstPoint[0] + secondPoint[0] - cx, firstPoint[1] + secondPoint[1] - cy];
+        return source41SegmentSamples(firstPoint, corner).concat(source41SegmentSamples(corner, secondPoint));
+      }));
+    const boxes = endpointLabels.map(item => ({ at: source41PointAtAngle(cx, cy, radius + 16, item.angle), size: source41LabelSize(item.label, 10) }));
+    const moving = [];
+    items.forEach(item => {
+      if (source41LabelClearance(item.at, item.size, samples, boxes, [320, 216]) >= 1) boxes.push({ at: item.at, size: item.size });
+      else moving.push(item);
+    });
+    moving.sort((left, right) => left.span - right.span).forEach(item => {
+      const spot = source41FindLabelSpot({
+        vertex: [cx, cy], from: item.arc.from, span: item.span, size: item.size, samples, boxes, bounds: [320, 216],
+        minD: Math.max(11, item.arcRadius - 19), maxD: Math.min(101, item.arcRadius + 22), preferD: item.arcRadius + 10,
+        leaderFrom: source41PointAtAngle(cx, cy, item.arcRadius, item.arc.from + item.span / 2),
+        // 같은 방향에서 다른 호가 더 가까우면 어느 각의 글자인지 헷갈리므로 쓰지 않는다.
+        accept: (angle, distance) => items.every(other => other === item || source41NormalizeAngle(angle - other.arc.from) > other.span || Math.abs(distance - other.arcRadius) > Math.abs(distance - item.arcRadius))
+      });
+      item.at = spot.at;
+      if (spot.outside) item.leader = source41LeaderPath(source41PointAtAngle(cx, cy, item.arcRadius, item.arc.from + item.span / 2), spot.at, item.size);
+      boxes.push({ at: item.at, size: item.size });
+    });
+    const arcPaths = items.map(({ arc, index, span, arcRadius, at, leader }) => `<g class="source41-angle-arc ${arc.target ? "is-target" : "is-given"}" data-arc-index="${index}" data-arc-from="${source41NormalizeAngle(arc.from)}" data-arc-span="${span}"><path d="${source41ArcPathD([cx, cy], arcRadius, arc.from, span)}"/>${leader}<text x="${at[0].toFixed(1)}" y="${at[1].toFixed(1)}">${arc.label}</text></g>`).join("");
     const rightMarks = rightPairs.map(([first, second]) => {
       const firstPoint = source41PointAtAngle(cx, cy, 13, first);
       const secondPoint = source41PointAtAngle(cx, cy, 13, second);
@@ -699,47 +810,104 @@
     const lineData = linePairs.map(pair => pair.map(source41NormalizeAngle).join(",")).join(";");
     return `<svg class="geometry-diagram source41-angle-web" viewBox="0 0 320 216" data-ray-angles="${normalizedAngles.join(",")}" data-line-pairs="${lineData}" aria-label="${ariaLabel}"><g>${rays}${arcPaths}${rightMarks}${labels}</g><circle class="source41-angle-center" cx="${cx}" cy="${cy}" r="3"/></svg>`;
   };
+  // 심화 20쪽 예제 2-3: 직선 가다 위의 점 나, 수직인 반직선 라와 반직선 마·바(점과 이름은 원본대로).
+  const source41RightAngleChainSvg = ({ firstRay, secondRay }) => {
+    const vertex = [160, 156];
+    const at = (angle, distance) => source41PointAtAngle(vertex[0], vertex[1], distance, angle);
+    const rays = [[180, 112], [secondRay, 108], [firstRay, 118], [90, 114], [0, 112]];
+    const lines = rays.map(([angle, length], index) => { const end = at(angle, length); return `<line data-ray-index="${index}" data-ray-angle="${angle}" x1="${vertex[0]}" y1="${vertex[1]}" x2="${end[0].toFixed(1)}" y2="${end[1].toFixed(1)}"/>`; }).join("");
+    const samples = rays.flatMap(([angle, length]) => source41SegmentSamples(vertex, at(angle, length)))
+      .concat(source41SegmentSamples([vertex[0] - 13, vertex[1]], [vertex[0] - 13, vertex[1] - 13]), source41SegmentSamples([vertex[0] - 13, vertex[1] - 13], [vertex[0], vertex[1] - 13]));
+    const boxes = [];
+    const style = 'style="fill:#222222;font-size:13px;font-weight:600"';
+    // 마는 자기 반직선 끝 너머에 써서 다른 반직선을 사이에 두지 않는다.
+    const dots = [["라", 90, 98, at(90, 98), 180], ["마", firstRay, 90, at(firstRay, 118), firstRay], ["바", secondRay, 76, at(secondRay, 76), secondRay - 55]].map(([name, angle, distance, anchor, side]) => {
+      const dot = at(angle, distance);
+      const size = source41LabelSize(name, 13);
+      const spot = source41FindLabelSpot({ vertex: anchor, from: side - 25, span: 50, size, samples, boxes, bounds: [320, 216], minD: 8, maxD: 18, preferD: 10 });
+      boxes.push({ at: spot.at, size });
+      return `<circle class="source41-angle-center" data-point="${name}" cx="${dot[0].toFixed(1)}" cy="${dot[1].toFixed(1)}" r="2.6"/><text ${style} data-point-name="${name}" x="${spot.at[0].toFixed(1)}" y="${spot.at[1].toFixed(1)}">${name}</text>`;
+    }).join("");
+    const feet = [["가", vertex[0] - 108], ["나", vertex[0]], ["다", vertex[0] + 108]].map(([name, x]) => `<text ${style} data-point-name="${name}" x="${x}" y="${vertex[1] + 14}">${name}</text>`).join("");
+    const square = `<path class="source41-right-angle-mark" data-right-pair="90,180" d="M${vertex[0] - 13} ${vertex[1]}L${vertex[0] - 13} ${vertex[1] - 13}L${vertex[0]} ${vertex[1] - 13}"/>`;
+    return `<svg class="geometry-diagram source41-angle-web" viewBox="0 0 320 216" data-ray-angles="0,${secondRay},${firstRay},90,180" data-line-pairs="0,180" aria-label="직선 위의 한 점에서 나간 수직인 반직선과 두 반직선"><g>${lines}${square}</g><circle class="source41-angle-center" data-vertex="나" cx="${vertex[0]}" cy="${vertex[1]}" r="3"/>${dots}${feet}</svg>`;
+  };
   const source41RightTrianglePairSvg = (firstAcute, secondAcute) => {
+    // 원본(심화 20쪽 개념탐구 2)처럼 위 꼭짓점의 각 하나와 직각만 표시한다.
     const triangle = (offsetX, acute, label) => {
-      const complement = 90 - acute;
       const maximumWidth = 105;
-      const maximumHeight = 84;
+      const maximumHeight = 106;
       const rawWidth = maximumHeight * Math.tan(acute * Math.PI / 180);
       const scale = rawWidth > maximumWidth ? maximumWidth / rawWidth : 1;
       const height = maximumHeight * scale;
       const width = rawWidth * scale;
-      const top = [offsetX + 12, 24 + (maximumHeight - height)];
+      const top = [offsetX + 18, 22 + (maximumHeight - height)];
       const corner = [top[0], top[1] + height];
       const right = [top[0] + width, corner[1]];
-      return `<g data-triangle="${label}" data-angles="${acute},${complement},90"><polygon points="${top[0].toFixed(1)},${top[1].toFixed(1)} ${corner[0].toFixed(1)},${corner[1].toFixed(1)} ${right[0].toFixed(1)},${right[1].toFixed(1)}"/><path class="source41-right-angle-mark" d="M${corner[0]} ${corner[1] - 11}L${corner[0] + 11} ${corner[1] - 11}L${corner[0] + 11} ${corner[1]}"/><text x="${top[0] + 15}" y="${top[1] + 14}">${acute}°</text><text x="${right[0] - 18}" y="${right[1] - 11}">${complement}°</text></g>`;
+      const samples = source41SegmentSamples(top, corner).concat(source41SegmentSamples(corner, right), source41SegmentSamples(right, top));
+      const mark = source41CornerMark({ vertex: top, from: 270, span: acute, label: `${acute}°`, cssClass: "source41-triangle-angle", radius: 14, font: 12, samples, boxes: [], bounds: [320, 150], maxD: height - 8, grow: true });
+      return `<g data-triangle="${label}" data-angles="${acute},${90 - acute},90"><polygon points="${top[0].toFixed(1)},${top[1].toFixed(1)} ${corner[0].toFixed(1)},${corner[1].toFixed(1)} ${right[0].toFixed(1)},${right[1].toFixed(1)}"/><path class="source41-right-angle-mark" d="M${corner[0]} ${corner[1] - 11}L${corner[0] + 11} ${corner[1] - 11}L${corner[0] + 11} ${corner[1]}"/>${mark}</g>`;
     };
     return `<svg class="geometry-diagram source41-triangle-pair" viewBox="0 0 320 150" data-first-acute="${firstAcute}" data-second-acute="${secondAcute}" aria-label="각이 표시된 두 직각삼각형">${triangle(8, firstAcute, "가")}${triangle(168, secondAcute, "나")}</svg>`;
   };
-  const source41EquilateralFanSvg = (triangleCount, shift) => {
-    const cx = 160;
-    const cy = 28;
-    const radius = 92;
-    const total = 60 + (triangleCount - 1) * shift;
-    const firstAngle = 270 - total / 2;
-    const triangles = Array.from({ length: triangleCount }, (_, index) => {
-      const startAngle = firstAngle + index * shift;
-      const left = source41PointAtAngle(cx, cy, radius, startAngle);
-      const right = source41PointAtAngle(cx, cy, radius, startAngle + 60);
-      return `<polygon data-triangle-index="${index}" points="${cx},${cy} ${left[0].toFixed(1)},${left[1].toFixed(1)} ${right[0].toFixed(1)},${right[1].toFixed(1)}"/>`;
+  // 원본 심화 20쪽 예제 2-1: 정삼각형 색종이 3장을 같은 각도씩 겹쳐 이어 붙인다. 뒤에 깔린 변은 점선.
+  const source41OverlapSheetsSvg = overlap => {
+    const apex = [160, 20];
+    const radius = 122;
+    const total = 180 - overlap * 2;
+    const starts = [0, 1, 2].map(index => 270 - total / 2 + index * (60 - overlap));
+    const sheets = starts.map(start => [apex, source41PointAtAngle(apex[0], apex[1], radius, start), source41PointAtAngle(apex[0], apex[1], radius, start + 60)]);
+    // 선분 first→second 가운데 볼록한 삼각형 안에 들어가는 구간(0~1)
+    const covered = (first, second, triangle) => {
+      let low = 0;
+      let high = 1;
+      for (let index = 0; index < 3; index += 1) {
+        const a = triangle[index];
+        const b = triangle[(index + 1) % 3];
+        const c = triangle[(index + 2) % 3];
+        const side = point => (b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0]);
+        const inner = Math.sign(side(c));
+        const from = side(first) * inner;
+        const to = side(second) * inner;
+        if (from <= 1e-7 && to <= 1e-7) return null;
+        if (from < 0) low = Math.max(low, from / (from - to));
+        else if (to < 0) high = Math.min(high, from / (from - to));
+      }
+      return high - low > 0.004 ? [low, high] : null;
+    };
+    const edges = sheets.flatMap((sheet, index) => [0, 1, 2].flatMap(edge => {
+      const first = sheet[edge];
+      const second = sheet[(edge + 1) % 3];
+      const hidden = sheets.slice(index + 1).map(above => covered(first, second, above)).filter(Boolean).sort((a, b) => a[0] - b[0])
+        .reduce((list, span) => { const last = list[list.length - 1]; if (last && span[0] <= last[1] + 1e-6) last[1] = Math.max(last[1], span[1]); else list.push(span.slice()); return list; }, []);
+      const cuts = [0].concat(hidden.flat(), [1]);
+      return cuts.slice(0, -1).map((from, part) => ({ from, to: cuts[part + 1], hidden: part % 2 === 1 })).filter(piece => piece.to - piece.from > 0.004).map(piece => {
+        const at = value => [first[0] + (second[0] - first[0]) * value, first[1] + (second[1] - first[1]) * value];
+        const a = at(piece.from);
+        const b = at(piece.to);
+        return `<line class="source41-sheet-edge"${piece.hidden ? ' data-hidden="1"' : ""} x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:#444444;stroke-width:1.5px${piece.hidden ? ";stroke-dasharray:4 3" : ""}"/>`;
+      });
+    })).join("");
+    const fills = sheets.map((sheet, index) => `<polygon data-triangle-index="${index}" points="${source41PointsText(sheet)}" style="fill:#e4e4e4;fill-opacity:.45;stroke:none"/>`).join("");
+    const arcRadius = 40;
+    const overlaps = [starts[1], starts[2]];
+    const samples = sheets.flatMap(([a, b, c]) => source41SegmentSamples(a, b).concat(source41SegmentSamples(b, c), source41SegmentSamples(c, a)))
+      .concat(overlaps.flatMap(from => source41ArcSamples(apex, arcRadius, from, overlap)));
+    const boxes = [];
+    // 원본처럼 각의 크기는 겹친 부분 바깥쪽에 쓰고 굽은 선으로 가리킨다.
+    const marks = overlaps.map((from, index) => {
+      const size = source41LabelSize(`${overlap}°`, 11);
+      const side = index === 0 ? { from: starts[0], span: 60 - overlap } : { from: starts[1] + 60, span: 60 - overlap };
+      const spot = source41FindLabelSpot({ vertex: apex, from: side.from, span: side.span, size, samples, boxes, bounds: [320, 150], minD: 34, maxD: 96, preferD: 52, accept: (angle, distance) => distance >= 44 && Math.abs(angle - (from + overlap / 2)) >= 17 });
+      boxes.push({ at: spot.at, size });
+      const middle = source41PointAtAngle(apex[0], apex[1], arcRadius, from + overlap / 2);
+      const end = [spot.at[0] + (index === 0 ? 1 : -1) * (size.w / 2 + 1.5), spot.at[1]];
+      const bend = [(middle[0] + end[0]) / 2, Math.max(middle[1], end[1]) + 9];
+      return `<g class="source41-fan-shift" data-overlap-from="${from.toFixed(2)}"><path d="${source41ArcPathD(apex, arcRadius, from, overlap)}"/><path class="source41-label-leader" style="fill:none;stroke:#444444;stroke-width:.9px" d="M${end[0].toFixed(1)} ${end[1].toFixed(1)}Q${bend[0].toFixed(1)} ${bend[1].toFixed(1)} ${middle[0].toFixed(1)} ${middle[1].toFixed(1)}"/><text x="${spot.at[0].toFixed(1)}" y="${spot.at[1].toFixed(1)}">${overlap}°</text></g>`;
     }).join("");
-    const shiftMarks = Array.from({ length: triangleCount - 1 }, (_, index) => {
-      const from = firstAngle + index * shift;
-      const to = from + shift;
-      const arcRadius = 21 + index * 8;
-      const start = source41PointAtAngle(cx, cy, arcRadius, from);
-      const end = source41PointAtAngle(cx, cy, arcRadius, to);
-      const label = source41PointAtAngle(cx, cy, arcRadius + 11, (from + to) / 2);
-      const marker = index === 0
-        ? `<text x="${label[0].toFixed(1)}" y="${label[1].toFixed(1)}">${shift}°</text>`
-        : `<circle class="source41-fan-equal-mark" cx="${label[0].toFixed(1)}" cy="${label[1].toFixed(1)}" r="2.2"/>`;
-      return `<g class="source41-fan-shift"><path d="M${start[0].toFixed(1)} ${start[1].toFixed(1)}A${arcRadius} ${arcRadius} 0 0 0 ${end[0].toFixed(1)} ${end[1].toFixed(1)}"/>${marker}</g>`;
-    }).join("");
-    return `<svg class="geometry-diagram source41-equilateral-fan" viewBox="0 0 320 150" data-triangle-count="${triangleCount}" data-shift="${shift}" data-total-angle="${total}" aria-label="한 꼭짓점에서 겹친 정삼각형 ${triangleCount}개">${triangles}${shiftMarks}<circle class="source41-angle-center" cx="${cx}" cy="${cy}" r="3"/></svg>`;
+    const name = (at, label) => `<text class="source41-point-label" x="${at[0].toFixed(1)}" y="${at[1].toFixed(1)}">${label}</text>`;
+    const names = name([sheets[0][1][0] - 11, sheets[0][1][1]], "ㄱ") + name([apex[0], apex[1] - 10], "ㄴ") + name([sheets[2][2][0] + 11, sheets[2][2][1]], "ㄷ");
+    return `<svg class="geometry-diagram source41-equilateral-fan" viewBox="0 0 320 150" data-triangle-count="3" data-overlap="${overlap}" data-total-angle="${total}" aria-label="한 꼭짓점에서 겹쳐 이어 붙인 정삼각형 색종이 3장">${fills}${edges}${marks}${names}</svg>`;
   };
   const source41LineIntersection = (originA, angleA, originB, angleB) => {
     const radiansA = angleA * Math.PI / 180;
@@ -773,30 +941,71 @@
     return points.map(point => [point[0] * scale + offsetX, point[1] * scale + offsetY]);
   };
   const source41PointsText = points => points.map(point => `${point[0].toFixed(1)},${point[1].toFixed(1)}`).join(" ");
+  const source41SelfCrossings = points => {
+    const count = points.length;
+    const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const list = [];
+    for (let i = 0; i < count; i += 1) for (let j = i + 2; j < count; j += 1) {
+      if (i === 0 && j === count - 1) continue;
+      const [a, b, c, d] = [points[i], points[(i + 1) % count], points[j], points[(j + 1) % count]];
+      if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) list.push(`${i}-${j}`);
+    }
+    return list;
+  };
   const source41RegularPolygonPoints = (cx, cy, radius, sideCount, rotation = -90) => Array.from({ length: sideCount }, (_, index) => source41PointAtAngle(cx, cy, radius, rotation - index * 360 / sideCount));
-  const source41PolygonMarkers = (points, center, polygonIndex) => points.map((point, index) => {
-    const marker = [point[0] * 0.82 + center[0] * 0.18, point[1] * 0.82 + center[1] * 0.18];
-    return `<circle class="source41-polygon-angle-mark" data-polygon-index="${polygonIndex}" data-angle-index="${index}" cx="${marker[0].toFixed(1)}" cy="${marker[1].toFixed(1)}" r="2.7"/>`;
-  }).join("");
-  const source41PolygonCollectionSvg = (sideCounts, compound = false) => {
-    const layouts = compound
-      ? [
-          { center: [180, 120], radius: 99, rotation: 90 },
-          { center: [142, 130], radius: 48, rotation: 88 },
-          { center: [219, 132], radius: 43, rotation: 92 }
-        ]
-      : [
-          { center: [102, 78], radius: 56, rotation: 103 },
-          { center: [245, 74], radius: 52, rotation: 82 },
-          { center: [102, 171], radius: 56, rotation: 96 },
-          { center: [248, 169], radius: 55, rotation: 85 }
-        ];
-    const polygons = sideCounts.map((sideCount, index) => {
-      const layout = layouts[index];
-      const points = source41RegularPolygonPoints(layout.center[0], layout.center[1], layout.radius, sideCount, layout.rotation);
-      return `<g class="source41-polygon-group group-${index + 1}" data-polygon-index="${index}" data-side-count="${sideCount}"><polygon points="${source41PointsText(points)}"/>${source41PolygonMarkers(points, layout.center, index)}</g>`;
+  // 원본 심화 22쪽 개념탐구 3: 네 선분이 가운데 사각형을 이루고, 그 바깥 네 곳에 다각형이 하나씩 생긴다.
+  const source41LinkedPolygonsSvg = sideCounts => {
+    const corners = [[502, 310], [641, 202], [744, 485], [485, 560]];
+    const sizes = [[62, 92], [80, 78], [92, 84], [82, 98]];
+    const unit = (from, to) => { const length = source41Distance(from, to); return [(to[0] - from[0]) / length, (to[1] - from[1]) / length]; };
+    const shapes = corners.map((corner, index) => {
+      const next = corners[(index + 1) % 4];
+      const previous = corners[(index + 3) % 4];
+      const along = unit(next, corner);
+      const across = unit(previous, corner);
+      const [alongLength, acrossLength] = sizes[index];
+      const first = [corner[0] + along[0] * alongLength, corner[1] + along[1] * alongLength];
+      const last = [corner[0] + across[0] * acrossLength, corner[1] + across[1] * acrossLength];
+      const chord = source41Distance(first, last);
+      let normal = [-(last[1] - first[1]) / chord, (last[0] - first[0]) / chord];
+      if (normal[0] * ((first[0] + last[0]) / 2 - corner[0]) + normal[1] * ((first[1] + last[1]) / 2 - corner[1]) < 0) normal = [-normal[0], -normal[1]];
+      const extra = sideCounts[index] - 3;
+      const middle = Array.from({ length: extra }, (_, step) => {
+        const t = (step + 1) / (extra + 1);
+        const rise = chord * 0.34 * 4 * t * (1 - t);
+        return [first[0] + (last[0] - first[0]) * t + normal[0] * rise, first[1] + (last[1] - first[1]) * t + normal[1] * rise];
+      });
+      return [corner, first, ...middle, last];
+    });
+    const fitted = source41FitPoints(shapes.flat(), 360, 320, 14);
+    let offset = 0;
+    const polygons = shapes.map(shape => { const points = fitted.slice(offset, offset + shape.length); offset += shape.length; return points; });
+    // 변: 각 도형의 first→…→last, 그리고 first 에서 다음 도형의 last 까지 곧은 선분(가운데 사각형의 변을 지난다).
+    const strokes = polygons.map((points, index) => {
+      const following = polygons[(index + 1) % 4];
+      return `M${points.slice(1).map(point => `${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join("L")}M${points[1][0].toFixed(1)} ${points[1][1].toFixed(1)}L${following[following.length - 1][0].toFixed(1)} ${following[following.length - 1][1].toFixed(1)}`;
     }).join("");
-    return `<svg class="geometry-diagram source41-polygon-collection ${compound ? "is-compound" : "is-cluster"}" viewBox="0 0 360 240" data-side-counts="${sideCounts.join(",")}" aria-label="${sideCounts.map(count => `${count}각형`).join(", ")}의 표시된 안쪽 각">${polygons}</svg>`;
+    const groups = polygons.map((points, index) => {
+      const marks = points.slice(1).map((point, step) => {
+        const at = step + 1;
+        const corner = source41Corner(point, points[at - 1], points[(at + 1) % points.length]);
+        return `<path class="source41-corner-arc" data-angle-index="${at}" style="fill:none;stroke:#444444;stroke-width:1.1px" d="${source41ArcPathD(point, 9, corner.from, corner.span)}"/>`;
+      }).join("");
+      return `<g class="source41-polygon-group group-${index + 1}" data-polygon-index="${index}" data-side-count="${sideCounts[index]}" data-points="${source41PointsText(points)}">${marks}</g>`;
+    }).join("");
+    return `<svg class="geometry-diagram source41-polygon-collection is-linked" viewBox="0 0 360 320" style="aspect-ratio:360/320;width:min(380px,100%)" data-side-counts="${sideCounts.join(",")}" aria-label="선분으로 이어진 네 도형과 표시한 각"><path class="source41-linked-edges" style="fill:none;stroke:#444444;stroke-width:1.7px;stroke-linejoin:round;stroke-linecap:round" d="${strokes}"/>${groups}</svg>`;
+  };
+  // 원본 심화 22쪽 예제 3-4: 바깥 다각형의 한 변 자리를 비우고, 서로 겹친 안쪽 두 삼각형 모양의 선으로 이어 닫은 도형.
+  const source41InnerPathPolygonSvg = ({ outerCount, shifts }) => {
+    const step = 360 / outerCount;
+    const outer = Array.from({ length: outerCount }, (_, index) => source41PointAtAngle(0, 0, 100, 270 - step - index * step));
+    const inner = [[0, -33], [50, 19], [-79, 19], [-8.5, -15]].map((point, index) => [point[0] + (index === 0 ? 0 : shifts[index * 2]), point[1] + shifts[(index === 2 ? 1 : index) * 2 + 1]]);
+    const points = source41FitPoints(outer.concat(inner), 320, 276, 14);
+    const marks = points.map((point, index) => {
+      const corner = source41Corner(point, points[(index + points.length - 1) % points.length], points[(index + 1) % points.length]);
+      return `<path class="source41-corner-arc" data-angle-index="${index}" style="fill:none;stroke:#444444;stroke-width:1.1px" d="${source41ArcPathD(point, 12, corner.from, corner.span)}"/>`;
+    }).join("");
+    return `<svg class="geometry-diagram source41-polygon-collection is-inner-path" viewBox="0 0 320 276" style="aspect-ratio:320/276;width:min(340px,100%)" data-outer-count="${outerCount}" aria-label="바깥 다각형과 안쪽에서 겹친 선으로 이어 닫은 도형"><polygon points="${source41PointsText(points)}" style="fill:none;stroke:#444444;stroke-width:1.7px;stroke-linejoin:round"/>${marks}</svg>`;
   };
   const source41TriangleGeometry = (angleB, angleC) => {
     const pointB = [0, 0];
@@ -819,26 +1028,69 @@
     const distance = source41Distance(from, to) || 1;
     return [(to[0] - from[0]) / distance, (to[1] - from[1]) / distance];
   };
-  const source41BisectorMarks = (vertex, firstRay, middleRay, secondRay, markIndex) => {
+  const source41BisectorMarks = (vertex, firstRay, middleRay, secondRay, markIndex, shape = "dot", reach = 21) => {
     const first = source41Direction(vertex, firstRay);
     const middle = source41Direction(vertex, middleRay);
     const second = source41Direction(vertex, secondRay);
     const place = (left, right) => {
       const direction = [left[0] + right[0], left[1] + right[1]];
       const length = Math.hypot(direction[0], direction[1]) || 1;
-      return [vertex[0] + direction[0] / length * 21, vertex[1] + direction[1] / length * 21];
+      return [vertex[0] + direction[0] / length * reach, vertex[1] + direction[1] / length * reach];
     };
-    const firstPoint = place(first, middle);
-    const secondPoint = place(middle, second);
-    return `<circle class="source41-equal-angle-mark mark-${markIndex}" data-bisected-vertex="${markIndex}" cx="${firstPoint[0].toFixed(1)}" cy="${firstPoint[1].toFixed(1)}" r="2.3"/><circle class="source41-equal-angle-mark mark-${markIndex}" data-bisected-vertex="${markIndex}" cx="${secondPoint[0].toFixed(1)}" cy="${secondPoint[1].toFixed(1)}" r="2.3"/>`;
+    const common = `class="source41-equal-angle-mark mark-${markIndex}" data-bisected-vertex="${markIndex}"`;
+    const open = 'style="fill:none!important;stroke:#222222!important;stroke-width:1.1px!important"';
+    const draw = ([x, y]) => {
+      const n = value => value.toFixed(1);
+      if (shape === "ring") return `<circle ${common} ${open} cx="${n(x)}" cy="${n(y)}" r="2.7"/>`;
+      if (shape === "triangle") return `<path ${common} ${open} d="M${n(x)} ${n(y - 3.4)}L${n(x + 3.2)} ${n(y + 2.4)}L${n(x - 3.2)} ${n(y + 2.4)}Z"/>`;
+      if (shape === "cross") return `<path ${common} ${open} d="M${n(x - 2.5)} ${n(y - 2.5)}L${n(x + 2.5)} ${n(y + 2.5)}M${n(x + 2.5)} ${n(y - 2.5)}L${n(x - 2.5)} ${n(y + 2.5)}"/>`;
+      return `<circle ${common} cx="${n(x)}" cy="${n(y)}" r="2.3"/>`;
+    };
+    return draw(place(first, middle)) + draw(place(middle, second));
+  };
+  // 두 점을 향한 두 변 사이의 작은 각 {from, span}
+  const source41Corner = (vertex, firstPoint, secondPoint) => {
+    const first = Math.atan2(vertex[1] - firstPoint[1], firstPoint[0] - vertex[0]) * 180 / Math.PI;
+    const second = Math.atan2(vertex[1] - secondPoint[1], secondPoint[0] - vertex[0]) * 180 / Math.PI;
+    const span = source41NormalizeAngle(second - first);
+    return span <= 180 ? { from: first, span } : { from: second, span: 360 - span };
+  };
+  // 반으로 나눈 각 표시 자리(점 표시)를 글자가 피할 대상에 더한다.
+  const source41MarkSamples = (vertex, firstRay, middleRay, secondRay, reach) => [[firstRay, middleRay], [middleRay, secondRay]].flatMap(([a, b]) => {
+    const first = source41Direction(vertex, a);
+    const second = source41Direction(vertex, b);
+    const length = Math.hypot(first[0] + second[0], first[1] + second[1]) || 1;
+    const point = [vertex[0] + (first[0] + second[0]) / length * reach, vertex[1] + (first[1] + second[1]) / length * reach];
+    return [-3, 0, 3].flatMap(dx => [-3, 0, 3].map(dy => [point[0] + dx, point[1] + dy]));
+  });
+  // 꼭짓점 이름: 도형 가운데에서 먼 쪽부터 빈자리를 찾는다.
+  const source41VertexName = (vertex, away, label, samples, boxes, bounds) => {
+    const size = source41LabelSize(label, 12);
+    const base = Math.atan2(away[1] - vertex[1], vertex[0] - away[0]) * 180 / Math.PI;
+    const spot = source41FindLabelSpot({ vertex, from: base - 60, span: 120, size, samples, boxes, bounds, minD: 8, maxD: 22, preferD: 11 });
+    boxes.push({ at: spot.at, size });
+    return `<text class="source41-point-label" x="${spot.at[0].toFixed(1)}" y="${spot.at[1].toFixed(1)}">${label}</text>`;
   };
   const source41TriangleBisectorsSvg = ({ angleA, angleB, angleC, threeBisectors = false }) => {
     const raw = source41TriangleGeometry(angleB, angleC);
     const rawCenter = source41Incenter(raw);
     const [pointA, pointB, pointC, center] = source41FitPoints([raw.pointA, raw.pointB, raw.pointC, rawCenter], 360, 240, 32);
-    const bisectors = `<line data-bisector="B" x1="${pointB[0].toFixed(1)}" y1="${pointB[1].toFixed(1)}" x2="${center[0].toFixed(1)}" y2="${center[1].toFixed(1)}"/><line data-bisector="C" x1="${pointC[0].toFixed(1)}" y1="${pointC[1].toFixed(1)}" x2="${center[0].toFixed(1)}" y2="${center[1].toFixed(1)}"/>${threeBisectors ? `<line data-bisector="A" x1="${pointA[0].toFixed(1)}" y1="${pointA[1].toFixed(1)}" x2="${center[0].toFixed(1)}" y2="${center[1].toFixed(1)}"/>` : ""}`;
-    const marks = `${source41BisectorMarks(pointB, pointA, center, pointC, "B")}${source41BisectorMarks(pointC, pointB, center, pointA, "C")}${threeBisectors ? source41BisectorMarks(pointA, pointC, center, pointB, "A") : ""}`;
-    return `<svg class="geometry-diagram source41-triangle-bisectors" viewBox="0 0 360 240" data-angle-a="${angleA}" data-angle-b="${angleB}" data-angle-c="${angleC}" data-bisector-count="${threeBisectors ? 3 : 2}" aria-label="삼각형의 ${threeBisectors ? "세" : "두"} 각을 반으로 나눈 선"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/>${bisectors}${marks}<circle class="source41-angle-center" cx="${center[0].toFixed(1)}" cy="${center[1].toFixed(1)}" r="3"/><text class="source41-given-label" x="${pointA[0].toFixed(1)}" y="${(pointA[1] + 22).toFixed(1)}">${angleA}°</text><text class="source41-target-label" x="${center[0].toFixed(1)}" y="${(center[1] + 22).toFixed(1)}">㉠</text><text class="source41-point-label" x="${pointB[0].toFixed(1)}" y="${(pointB[1] + 15).toFixed(1)}">B</text><text class="source41-point-label" x="${pointC[0].toFixed(1)}" y="${(pointC[1] + 15).toFixed(1)}">C</text></svg>`;
+    const line = (name, point) => `<line data-bisector="${name}" x1="${point[0].toFixed(1)}" y1="${point[1].toFixed(1)}" x2="${center[0].toFixed(1)}" y2="${center[1].toFixed(1)}"/>`;
+    const bisectors = `${line("B", pointB)}${line("C", pointC)}${threeBisectors ? line("A", pointA) : ""}`;
+    // 원본(심화 22·23쪽)처럼 같은 각끼리만 같은 기호를 쓴다.
+    const marks = `${source41BisectorMarks(pointB, pointA, center, pointC, "B", "ring", 30)}${source41BisectorMarks(pointC, pointB, center, pointA, "C", "triangle", 30)}${threeBisectors ? source41BisectorMarks(pointA, pointC, center, pointB, "A", "cross", 30) : ""}`;
+    const samples = [[pointA, pointB], [pointB, pointC], [pointC, pointA], [pointB, center], [pointC, center]].concat(threeBisectors ? [[pointA, center]] : []).flatMap(([a, b]) => source41SegmentSamples(a, b))
+      .concat(source41MarkSamples(pointB, pointA, center, pointC, 30), source41MarkSamples(pointC, pointB, center, pointA, 30), threeBisectors ? source41MarkSamples(pointA, pointC, center, pointB, 30) : []);
+    const boxes = [];
+    const bounds = [360, 240];
+    // 세 각을 모두 나눈 원본(Mission 1)은 그림에 수를 쓰지 않는다.
+    const given = threeBisectors ? "" : source41CornerMark({ vertex: pointA, ...source41Corner(pointA, pointB, pointC), label: `${angleA}°`, cssClass: "source41-given-label", radius: 15, samples, boxes, bounds });
+    const target = threeBisectors ? "" : source41CornerMark({ vertex: center, ...source41Corner(center, pointB, pointC), label: "㉠", cssClass: "source41-target-label", radius: 13, font: 14, samples, boxes, bounds, maxD: 60 });
+    const middle = [(pointA[0] + pointB[0] + pointC[0]) / 3, (pointA[1] + pointB[1] + pointC[1]) / 3];
+    const pointNames = threeBisectors ? ["ㄱ", "ㄴ", "ㄷ", "ㅇ"] : ["A", "B", "C", "O"];
+    const centerName = source41VertexName(center, [center[0], center[1] + (threeBisectors ? -40 : 40)], pointNames[3], samples.concat([center]), boxes, bounds);
+    const names = [pointA, pointB, pointC].map((point, index) => source41VertexName(point, middle, pointNames[index], samples, boxes, bounds)).join("");
+    return `<svg class="geometry-diagram source41-triangle-bisectors" viewBox="0 0 360 240" data-angle-a="${angleA}" data-angle-b="${angleB}" data-angle-c="${angleC}" data-bisector-count="${threeBisectors ? 3 : 2}" aria-label="삼각형의 ${threeBisectors ? "세" : "두"} 각을 반으로 나눈 선"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/>${bisectors}${marks}<circle class="source41-angle-center" cx="${center[0].toFixed(1)}" cy="${center[1].toFixed(1)}" r="3"/>${given}${target}${names}${centerName}</svg>`;
   };
   const source41AltitudeBisectorSvg = ({ angleA, angleB, angleC }) => {
     const raw = source41TriangleGeometry(angleB, angleC);
@@ -848,21 +1100,109 @@
     if (!rawCenter || !rawSidePoint) throw new Error("이등분선과 높이의 교점을 만들지 못했습니다.");
     const [pointA, pointB, pointC, foot, center, sidePoint] = source41FitPoints([raw.pointA, raw.pointB, raw.pointC, rawFoot, rawCenter, rawSidePoint], 360, 240, 30);
     const square = `<path class="source41-right-angle-mark" d="M${(foot[0] - 11).toFixed(1)} ${foot[1].toFixed(1)}L${(foot[0] - 11).toFixed(1)} ${(foot[1] - 11).toFixed(1)}L${foot[0].toFixed(1)} ${(foot[1] - 11).toFixed(1)}"/>`;
-    const marks = source41BisectorMarks(pointB, pointA, center, pointC, "B");
-    return `<svg class="geometry-diagram source41-altitude-bisector" viewBox="0 0 360 240" data-angle-a="${angleA}" data-angle-b="${angleB}" data-angle-c="${angleC}" aria-label="이등분선과 높이가 만나는 삼각형"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/><line data-altitude="1" x1="${pointA[0].toFixed(1)}" y1="${pointA[1].toFixed(1)}" x2="${foot[0].toFixed(1)}" y2="${foot[1].toFixed(1)}"/><line data-bisector="B" x1="${pointB[0].toFixed(1)}" y1="${pointB[1].toFixed(1)}" x2="${sidePoint[0].toFixed(1)}" y2="${sidePoint[1].toFixed(1)}"/>${square}${marks}<circle class="source41-angle-center" cx="${center[0].toFixed(1)}" cy="${center[1].toFixed(1)}" r="3"/><text class="source41-given-label" x="${(pointA[0] - 13).toFixed(1)}" y="${(pointA[1] + 20).toFixed(1)}">${angleA}°</text><text class="source41-given-label" x="${(pointB[0] + 27).toFixed(1)}" y="${(pointB[1] - 5).toFixed(1)}">${angleB}°</text><text class="source41-target-label" x="${(pointA[0] + 24).toFixed(1)}" y="${(pointA[1] + 35).toFixed(1)}">㉠</text><text class="source41-target-label" x="${(center[0] - 20).toFixed(1)}" y="${(center[1] + 9).toFixed(1)}">㉡</text></svg>`;
+    const marks = source41BisectorMarks(pointB, pointA, center, pointC, "B", "ring", 30);
+    const samples = [[pointA, pointB], [pointB, pointC], [pointC, pointA], [pointA, foot], [pointB, sidePoint], [[foot[0] - 11, foot[1]], [foot[0] - 11, foot[1] - 11]], [[foot[0] - 11, foot[1] - 11], [foot[0], foot[1] - 11]]].flatMap(([a, b]) => source41SegmentSamples(a, b))
+      .concat(source41MarkSamples(pointB, pointA, center, pointC, 30));
+    const boxes = [];
+    const bounds = [360, 240];
+    // 원본(심화 22쪽 예제 3-2)처럼 주어진 각의 크기는 글에만 쓰고, 구하는 두 각은 호와 함께 표시한다.
+    const second = source41CornerMark({ vertex: center, ...source41Corner(center, pointB, foot), label: "㉡", cssClass: "source41-target-label", radius: 12, font: 14, samples, boxes, bounds, maxD: 70 });
+    const first = source41CornerMark({ vertex: pointA, ...source41Corner(pointA, foot, pointC), label: "㉠", cssClass: "source41-target-label", radius: 24, font: 14, samples, boxes, bounds, maxD: Math.max(40, Math.min(source41Distance(pointA, center), source41Distance(pointA, sidePoint)) * 0.84), grow: true });
+    const middle = [(pointA[0] + pointB[0] + pointC[0]) / 3, (pointA[1] + pointB[1] + pointC[1]) / 3];
+    const names = [["A", pointA], ["B", pointB], ["C", pointC]].map(([name, point]) => source41VertexName(point, middle, name, samples, boxes, bounds)).join("");
+    return `<svg class="geometry-diagram source41-altitude-bisector" viewBox="0 0 360 240" data-angle-a="${angleA}" data-angle-b="${angleB}" data-angle-c="${angleC}" aria-label="이등분선과 높이가 만나는 삼각형"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/><line data-altitude="1" x1="${pointA[0].toFixed(1)}" y1="${pointA[1].toFixed(1)}" x2="${foot[0].toFixed(1)}" y2="${foot[1].toFixed(1)}"/><line data-bisector="B" x1="${pointB[0].toFixed(1)}" y1="${pointB[1].toFixed(1)}" x2="${sidePoint[0].toFixed(1)}" y2="${sidePoint[1].toFixed(1)}"/>${square}${marks}<circle class="source41-angle-center" cx="${center[0].toFixed(1)}" cy="${center[1].toFixed(1)}" r="3"/>${first}${second}${names}</svg>`;
   };
-  const source41ConcaveOctagonSvg = (givens, targetLabels = ["㉠", "㉡"], singleTarget = false) => {
-    const points = [[40, 172], [34, 78], [105, 25], [250, 32], [320, 92], [294, 205], [207, 112], [126, 108]];
-    const knownIndices = [0, 1, 2, 3, 4, 5];
-    const knownLabels = knownIndices.map((pointIndex, index) => {
-      const point = points[pointIndex];
-      const center = [178, 115];
-      const direction = source41Direction(center, point);
-      return `<text class="source41-given-label" data-known-index="${index}" x="${(point[0] + direction[0] * 17).toFixed(1)}" y="${(point[1] + direction[1] * 17).toFixed(1)}">${givens[index]}°</text>`;
+  // 원본 심화 22쪽 예제 3-3: 바깥 여섯 꼭짓점 뒤에 점 ㄱ, ㄴ을 지나며 두 선분이 서로 엇갈린다. 실제 각도로 그린다.
+  const source41CrossedOctagonPoints = (givens, alpha, scales = [1, 1, 1]) => {
+    const [first, second, third, fourth, fifth, sixth] = givens;
+    const beta = 720 - givens.reduce((sum, value) => sum + value, 0) - alpha;
+    const vector = (angle, length) => [length * Math.cos(angle * Math.PI / 180), length * Math.sin(angle * Math.PI / 180)];
+    const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+    const left = [0, 0];
+    const right = [111, 0];
+    const v6 = add(left, vector(-alpha, 243));
+    const v1 = add(right, vector(180 + beta, 196));
+    const h6 = 180 - alpha - sixth;
+    const h5 = h6 + 180 - fifth;
+    const h4 = h5 + 180 - fourth;
+    const h3 = h4 + 180 - third;
+    const h2 = h3 + 180 - second;
+    if (Math.abs(((h2 + 180 - first - beta) % 360 + 540) % 360 - 180) > 1e-6) return null;
+    const v5 = add(v6, vector(h6, 156 * scales[0]));
+    const v4 = add(v5, vector(h5, 169 * scales[1]));
+    const v3 = add(v4, vector(h4, 184 * scales[2]));
+    const a = vector(h3, 1);
+    const b = vector(h2, 1);
+    const rest = [v1[0] - v3[0], v1[1] - v3[1]];
+    const determinant = a[0] * b[1] - a[1] * b[0];
+    const length3 = (rest[0] * b[1] - rest[1] * b[0]) / determinant;
+    const length2 = (a[0] * rest[1] - a[1] * rest[0]) / determinant;
+    if (!(length3 > 110 && length3 < 310 && length2 > 110 && length2 < 310)) return null;
+    const v2 = add(v3, vector(h3, length3));
+    const points = [v1, v2, v3, v4, v5, v6, left, right].map(point => [point[0], -point[1]]);
+    const crossings = source41SelfCrossings(points);
+    if (crossings.length !== 1 || crossings[0] !== "5-7") return null;
+    // 점 ㄱ, ㄴ과 교차점이 바깥 꼭짓점과 너무 붙지 않게 한다.
+    const gap = Math.min(...[6, 7].flatMap(i => [0, 1, 2, 3, 4, 5].map(j => source41Distance(points[i], points[j]))));
+    return gap > 70 ? { points, beta } : null;
+  };
+  const source41CrossedOctagonSvg = (givens, rawPoints) => {
+    const points = source41FitPoints(rawPoints, 360, 300, 26);
+    const samples = points.flatMap((point, index) => source41SegmentSamples(point, points[(index + 1) % points.length]));
+    const boxes = [];
+    const bounds = [360, 300];
+    const corner = index => source41Corner(points[index], points[(index + 7) % 8], points[(index + 1) % 8]);
+    const targets = [6, 7].map(index => {
+      const { from, span } = corner(index);
+      samples.push(...source41ArcSamples(points[index], 17, from, span));
+      return `<path class="source41-corner-arc" data-target-index="${index - 6}" style="fill:none;stroke:#444444;stroke-width:1.2px" d="${source41ArcPathD(points[index], 17, from, span)}"/>`;
     }).join("");
-    const firstTarget = `<text class="source41-target-label" x="${(points[6][0] - 16).toFixed(1)}" y="${(points[6][1] + 5).toFixed(1)}">${targetLabels[0]}</text>`;
-    const secondTarget = singleTarget ? `<text class="source41-given-label" x="${(points[7][0] + 18).toFixed(1)}" y="${(points[7][1] + 5).toFixed(1)}">${givens[6]}°</text>` : `<text class="source41-target-label" x="${(points[7][0] + 18).toFixed(1)}" y="${(points[7][1] + 5).toFixed(1)}">${targetLabels[1]}</text>`;
-    return `<svg class="geometry-diagram source41-concave-octagon" viewBox="0 0 360 240" data-known-angles="${givens.join(",")}" data-target-count="${singleTarget ? 1 : 2}" aria-label="안으로 들어간 꼭짓점이 있는 팔각형"><polygon points="${source41PointsText(points)}"/>${knownLabels}${firstTarget}${secondTarget}</svg>`;
+    const known = [0, 1, 2, 3, 4, 5].map(index => source41CornerMark({ vertex: points[index], ...corner(index), label: `${givens[index]}°`, cssClass: "source41-given-label", radius: 14, font: 12, samples, boxes, bounds, maxD: 66, attributes: `data-known-index="${index}"` })).join("");
+    const names = source41VertexName(points[6], [points[7][0], points[6][1] + 28], "ㄱ", samples, boxes, bounds)
+      + source41VertexName(points[7], [points[6][0], points[7][1] + 28], "ㄴ", samples, boxes, bounds);
+    return `<svg class="geometry-diagram source41-concave-octagon" viewBox="0 0 360 300" style="aspect-ratio:360/300;width:min(390px,100%)" data-known-angles="${givens.join(",")}" data-target-count="2" aria-label="두 선분이 엇갈리는 도형"><polygon points="${source41PointsText(points)}" style="fill:none;stroke:#444444;stroke-width:1.7px;stroke-linejoin:round"/>${targets}${known}${names}</svg>`;
+  };
+  // 원본 심화 23쪽 Mission 3: 두 반직선 사이를 꺾인 선으로 이은 도형. 각 ㉠, 직각, 네 각을 실제 각도로 그린다.
+  const source41ZigzagRayPoints = ({ exterior, second, third, fourth }) => {
+    const apexAngle = 90 + exterior + third - second - fourth;
+    const move = (point, angle, length) => [point[0] + length * Math.cos(angle * Math.PI / 180), point[1] + length * Math.sin(angle * Math.PI / 180)];
+    const apex = [0, 0];
+    const p1 = [185, 0];
+    const h12 = exterior;
+    const p2 = move(p1, h12, 69);
+    const h23 = h12 + 180 - second;
+    const p3 = move(p2, h23, 57);
+    const h34 = h23 + 180 + third;
+    const p4 = move(p3, h34, 46);
+    const ray = [Math.cos(apexAngle * Math.PI / 180), Math.sin(apexAngle * Math.PI / 180)];
+    const along = p4[0] * ray[0] + p4[1] * ray[1];
+    const away = ray[1] * p4[0] - ray[0] * p4[1];
+    const p5 = [ray[0] * along, ray[1] * along];
+    if (!(away > 30 && away < 105 && along > 150 && p2[1] > 20 && p3[1] > p2[1] && p4[1] > p3[1] && p5[1] > p4[1])) return null;
+    const points = [apex, p1, p2, p3, p4, p5].map(point => [point[0], -point[1]]);
+    return source41SelfCrossings(points).length ? null : { points, apexAngle, along, ray };
+  };
+  const source41ZigzagRaySvg = (selected, geometry) => {
+    const rayEnd = [geometry.ray[0] * (geometry.along + 70), -geometry.ray[1] * (geometry.along + 70)];
+    const baseEnd = [Math.max(...geometry.points.map(point => point[0])) + 80, 0];
+    const fitted = source41FitPoints(geometry.points.concat([rayEnd, baseEnd]), 360, 240, 16);
+    const [apex, p1, p2, p3, p4, p5, upper, base] = fitted;
+    const segments = [[apex, upper], [apex, base], [p1, p2], [p2, p3], [p3, p4], [p4, p5]];
+    const unit = (from, to) => { const length = source41Distance(from, to); return [(to[0] - from[0]) / length, (to[1] - from[1]) / length]; };
+    const toApex = unit(p5, apex);
+    const toZig = unit(p5, p4);
+    const square = [[p5[0] + toApex[0] * 9, p5[1] + toApex[1] * 9], [p5[0] + (toApex[0] + toZig[0]) * 9, p5[1] + (toApex[1] + toZig[1]) * 9], [p5[0] + toZig[0] * 9, p5[1] + toZig[1] * 9]];
+    const samples = segments.concat([[square[0], square[1]], [square[1], square[2]]]).flatMap(([a, b]) => source41SegmentSamples(a, b));
+    const boxes = [];
+    const bounds = [360, 240];
+    const mark = (vertex, a, b, label, cssClass, radius, attributes) => source41CornerMark({ vertex, ...source41Corner(vertex, a, b), label, cssClass, radius, font: cssClass === "source41-target-label" ? 14 : 12, samples, boxes, bounds, maxD: 62, attributes });
+    const labels = mark(apex, base, upper, "㉠", "source41-target-label", 20, 'data-apex="1"')
+      + mark(p1, base, p2, `${selected.exterior}°`, "source41-given-label", 11, 'data-given="exterior"')
+      + mark(p2, p1, p3, `${selected.second}°`, "source41-given-label", 11, 'data-given="second"')
+      + mark(p3, p2, p4, `${selected.third}°`, "source41-given-label", 11, 'data-given="third"')
+      + mark(p4, p3, p5, `${selected.fourth}°`, "source41-given-label", 11, 'data-given="fourth"');
+    const lines = segments.map(([a, b]) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:#444444;stroke-width:1.7px;stroke-linecap:round"/>`).join("");
+    return `<svg class="geometry-diagram source41-exterior-polygon is-zigzag" viewBox="0 0 360 240" data-zigzag-points="${source41PointsText([apex, p1, p2, p3, p4, p5])}" aria-label="두 반직선 사이를 꺾인 선으로 이은 도형">${lines}<path class="source41-right-angle-mark" style="fill:none;stroke:#444444;stroke-width:1.2px" d="M${square.map(point => `${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join("L")}"/>${labels}</svg>`;
   };
   const source41TrisectedTriangleSvg = ({ leftPart, rightPart, lowerAngle }) => {
     const rawLeft = [0, 0];
@@ -914,7 +1254,39 @@
     }).join("");
     return `<svg class="geometry-diagram source41-exterior-polygon" viewBox="0 0 360 240" data-exterior-angles="${exteriorAngles.join(",")}" aria-label="다섯 바깥각이 표시된 오각형"><polygon points="${source41PointsText(points)}"/>${extensions}${labels}</svg>`;
   };
-  const source41FiveTargetSvg = ({ apex, leftGiven, bottomGiven, rightGiven }) => `<svg class="geometry-diagram source41-five-target" viewBox="0 0 360 240" data-givens="${apex},${leftGiven},${bottomGiven},${rightGiven}" aria-label="세 직선과 삼각형 안팎의 다섯 표시각"><polygon points="180,42 70,188 292,188"/><line class="source41-extension-line" x1="92" y1="42" x2="270" y2="42"/><line class="source41-extension-line" x1="24" y1="148" x2="124" y2="220"/><line class="source41-extension-line" x1="238" y1="220" x2="338" y2="148"/><line x1="70" y1="188" x2="292" y2="188"/><line x1="211" y1="188" x2="292" y2="151"/><text class="source41-given-label" x="180" y="68">${apex}°</text><text class="source41-given-label" x="46" y="154">${leftGiven}°</text><text class="source41-given-label" x="77" y="216">${bottomGiven}°</text><text class="source41-given-label" x="316" y="158">${rightGiven}°</text><text class="source41-target-label" data-target-index="1" x="143" y="35">㉠</text><text class="source41-target-label" data-target-index="2" x="219" y="35">㉡</text><text class="source41-target-label" data-target-index="3" x="91" y="177">㉢</text><text class="source41-target-label" data-target-index="4" x="267" y="179">㉣</text><text class="source41-target-label" data-target-index="5" x="278" y="207">㉤</text></svg>`;
+  // 심화 23쪽 Mission 4: 세 꼭짓점을 지나는 직선과 ㉠~㉤. 모든 각을 실제 크기로 그린다(㉡ = 180-왼쪽-아래, ㉣ = 180-꼭대기-㉡, ㉢ = 180-오른쪽-㉣).
+  const source41FiveTargetSvg = ({ apex, leftGiven, bottomGiven, rightGiven }) => {
+    const atB = 180 - leftGiven - bottomGiven;
+    const atC = 180 - apex - atB;
+    const below = 180 - rightGiven - atC;
+    if (!(atB > 0 && atC > 0 && below > 0)) throw new Error("다섯 각 그림의 각이 0보다 크지 않습니다.");
+    const raw = source41TriangleGeometry(atB, atC);
+    const [pointA, pointB, pointC] = source41FitPoints([raw.pointA, raw.pointB, raw.pointC], 360, 222, 46);
+    const base = pointC[0] - pointB[0];
+    const tilt = 4;
+    const out = (point, angle, length) => source41PointAtAngle(point[0], point[1], length, angle);
+    const lower = Math.min(66, base * 0.44);
+    const lines = [
+      [out(pointA, 180 - tilt, 72), out(pointA, -tilt, 72)],
+      [out(pointB, 180 - bottomGiven, 56), out(pointB, -bottomGiven, lower)],
+      [out(pointC, below, 56), out(pointC, 180 + below, lower)]
+    ];
+    const lineText = lines.map(([a, b], index) => `<line data-five-line="${index}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`).join("");
+    const samples = [[pointA, pointB], [pointB, pointC], [pointC, pointA], ...lines].flatMap(([a, b]) => source41SegmentSamples(a, b));
+    const corners = [
+      [pointA, 180 - tilt, atB + tilt, "㉠", 1, 15], [pointA, 180 + atB, apex, `${apex}°`, 0, 20], [pointA, 360 - atC, atC - tilt, "㉤", 5, 15],
+      [pointB, atB, leftGiven, `${leftGiven}°`, 0, 14], [pointB, 0, atB, "㉡", 2, 19], [pointB, -bottomGiven, bottomGiven, `${bottomGiven}°`, 0, 26],
+      [pointC, below, rightGiven, `${rightGiven}°`, 0, 14], [pointC, 180 - atC, atC, "㉣", 4, 19], [pointC, 180, below, "㉢", 3, 26]
+    ];
+    // 호를 먼저 모두 피할 대상에 넣어 글자가 다른 호를 덮지 않게 한다.
+    corners.forEach(([vertex, from, span, , , radius]) => samples.push(...source41ArcSamples(vertex, radius, from, span)));
+    const boxes = [];
+    const marks = corners.map((corner, order) => ({ corner, order })).sort((left, right) => left.corner[2] - right.corner[2]).map(({ corner: [vertex, from, span, label, target, radius], order }) => ({
+      order,
+      svg: source41CornerMark({ vertex, from, span, label, cssClass: target ? "source41-target-label" : "source41-given-label", attributes: target ? `data-target-index="${target}"` : "", radius, font: target ? 14 : 12, samples, boxes, bounds: [360, 240], maxD: 62 })
+    })).sort((left, right) => left.order - right.order).map(item => item.svg).join("");
+    return `<svg class="geometry-diagram source41-five-target" viewBox="0 0 360 240" data-givens="${apex},${leftGiven},${bottomGiven},${rightGiven}" aria-label="세 꼭짓점을 지나는 직선과 삼각형 안팎의 각"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/>${lineText}${marks}</svg>`;
+  };
   // 4-1 심화 p.23 Mission 5·6 그림을 책 구조대로 실제 각도에 맞춰 그린다(그림만으로 각의 위치를 알 수 있게 호와 함께 표시).
   const source41ScreenAngle = (vertex, point) => source41AngleFiveNormalize(Math.atan2(vertex[1] - point[1], point[0] - vertex[0]) * 180 / Math.PI);
   const source41VertexAngleSpec = (vertex, firstPoint, secondPoint, arcRadius = 15) => {
@@ -1695,7 +2067,7 @@
     6: { firstPages: 416, firstRate: 18, secondPages: 408, targetPages: 576, answerName: "인성이", answerDays: 2 },
     7: { firstTurns: 608, firstSeconds: 76, secondTurns: 637, secondSeconds: 49, targetSeconds: 138, answer: 690 },
     8: { firstWeeks: 98, firstExtraDays: 1, firstDays: 687, secondDays: 88, answerOrbits: 7, answerRemainderDays: 71 },
-    9: { totalGrams: 6100, multiplier: 3, extraGrams: 50, answer: 450, rejectedPencilAnswer: 4250 },
+    9: { totalGrams: 6100, multiplier: 3, extraGrams: 50, firstGrams: 450, answer: 4250 },
     10: { firstLength: 108, firstSpeed: 43, firstTime: 23, tunnelLength: 881, secondLength: 111, secondSpeed: 32, answerSeconds: 31 }
   };
   const source41DivisionFourSourceAnchors = {
@@ -2061,7 +2433,7 @@
     const angle90 = source42AngleLabelPoint(vertex, source42Direction(vertex, square[1]), source42Direction(vertex, square[3]), 29);
     const angle120 = source42AngleLabelPoint(vertex, source42Direction(vertex, hexagon[1]), source42Direction(vertex, hexagon.at(-1)), 33);
     const angle150 = source42AngleLabelPoint(vertex, leftDirection, rightDirection, 35);
-    return `<svg class="geometry-diagram source42-polygon-meeting" viewBox="0 0 240 168" data-source42-polygon-diagram="square-hexagon-meeting" data-shared-vertex="${pointText(vertex)}" data-meet-angles="90,120,150" data-target-interior="150" data-boundary-directions="285,75,195" data-square-edge-directions="195,285" data-hexagon-edge-directions="75,135,195,255,315,15" aria-label="정사각형과 정육각형 사이 위쪽의 150도 각"><path d="M ${pointText(vertex)} L ${pointText(unknownLeft)} A 46 46 0 0 1 ${pointText(unknownRight)} Z" style="fill:#fff4d6;stroke:none"/><polygon points="${square.map(pointText).join(" ")}" style="fill:#e4f1fb"/><polygon points="${hexagon.map(pointText).join(" ")}" style="fill:#e8f4e8"/><line x1="${vertex[0]}" y1="${vertex[1]}" x2="${unknownLeft[0].toFixed(1)}" y2="${unknownLeft[1].toFixed(1)}"/><line x1="${vertex[0]}" y1="${vertex[1]}" x2="${unknownRight[0].toFixed(1)}" y2="${unknownRight[1].toFixed(1)}"/><path d="${targetArc}" fill="none" style="stroke:#b45309;stroke-width:2.5"/><text x="${angle90[0].toFixed(1)}" y="${angle90[1].toFixed(1)}">90°</text><text x="${angle120[0].toFixed(1)}" y="${angle120[1].toFixed(1)}">120°</text><text x="${angle150[0].toFixed(1)}" y="${angle150[1].toFixed(1)}">150°</text><circle cx="${vertex[0]}" cy="${vertex[1]}" r="3"/></svg>`;
+    return `<svg class="geometry-diagram source42-polygon-meeting" viewBox="0 0 240 168" data-source42-polygon-diagram="square-hexagon-meeting" data-shared-vertex="${pointText(vertex)}" data-meet-angles="90,120,150" data-target-interior="150" data-boundary-directions="285,75,195" data-square-edge-directions="195,285" data-hexagon-edge-directions="75,135,195,255,315,15" aria-label="정사각형과 정육각형 사이 위쪽의 150도 각"><path d="M ${pointText(vertex)} L ${pointText(unknownLeft)} A 46 46 0 0 1 ${pointText(unknownRight)} Z" style="fill:#f4f4f4;stroke:none"/><polygon points="${square.map(pointText).join(" ")}" style="fill:#eeeeee"/><polygon points="${hexagon.map(pointText).join(" ")}" style="fill:#f1f1f1"/><line x1="${vertex[0]}" y1="${vertex[1]}" x2="${unknownLeft[0].toFixed(1)}" y2="${unknownLeft[1].toFixed(1)}"/><line x1="${vertex[0]}" y1="${vertex[1]}" x2="${unknownRight[0].toFixed(1)}" y2="${unknownRight[1].toFixed(1)}"/><path d="${targetArc}" fill="none" style="stroke:#222222;stroke-width:2.5"/><text x="${angle90[0].toFixed(1)}" y="${angle90[1].toFixed(1)}">90°</text><text x="${angle120[0].toFixed(1)}" y="${angle120[1].toFixed(1)}">120°</text><text x="${angle150[0].toFixed(1)}" y="${angle150[1].toFixed(1)}">150°</text><circle cx="${vertex[0]}" cy="${vertex[1]}" r="3"/></svg>`;
   };
   const source42TurnSequenceSvg = ({ turn, segmentLength, shownSegments = 4 }) => {
     const directions = Array.from({ length: shownSegments }, (_, index) => 90 - index * turn);
@@ -2075,7 +2447,7 @@
       const after = source42Direction(vertex, points[index + 2]);
       const extension = source42Offset(vertex, before, 26);
       const label = source42AngleLabelPoint(vertex, before, after, 25);
-      return `<line x1="${vertex[0].toFixed(1)}" y1="${vertex[1].toFixed(1)}" x2="${extension[0].toFixed(1)}" y2="${extension[1].toFixed(1)}" stroke-dasharray="4 3"/><path d="${source42Arc(vertex, before, after, 13)}" fill="none" style="stroke:#b45309;stroke-width:2"/><text x="${label[0].toFixed(1)}" y="${label[1].toFixed(1)}">${turn}°</text>`;
+      return `<line x1="${vertex[0].toFixed(1)}" y1="${vertex[1].toFixed(1)}" x2="${extension[0].toFixed(1)}" y2="${extension[1].toFixed(1)}" stroke-dasharray="4 3"/><path d="${source42Arc(vertex, before, after, 13)}" fill="none" style="stroke:#222222;stroke-width:2"/><text x="${label[0].toFixed(1)}" y="${label[1].toFixed(1)}">${turn}°</text>`;
     }).join("");
     return `<svg class="geometry-diagram source42-turn-sequence" viewBox="0 0 240 168" data-source42-polygon-diagram="equal-segment-left-turn" data-turn-angle="${turn}" data-segment-length="${segmentLength}" data-shown-segments="${shownSegments}" data-turn-directions="${directions.join(",")}" aria-label="같은 길이의 선분을 왼쪽으로 ${turn}도씩 돌려 그린 그림"><g>${lines}</g><g>${turns}</g><text x="${(points[0][0] + 26).toFixed(1)}" y="${(points[0][1] + 14).toFixed(1)}">${segmentLength}cm</text></svg>`;
   };
@@ -2085,7 +2457,7 @@
     const shortDiagonal = [points[0], points[2]];
     const sideLabel = [154, 42];
     const diagonalLabel = [154, 118];
-    return `<svg class="geometry-diagram source42-hexagon-diagonal" viewBox="0 0 240 168" data-source42-polygon-diagram="hexagon-side-short-diagonal" data-polygon-sides="6" data-highlighted-segments="0-1;0-2" data-side-segment="0-1" data-short-diagonal-segment="0-2" aria-label="정육각형의 한 변과 짧은 대각선"><polygon points="${points.map(pointText).join(" ")}"/><line x1="${side[0][0].toFixed(1)}" y1="${side[0][1].toFixed(1)}" x2="${side[1][0].toFixed(1)}" y2="${side[1][1].toFixed(1)}" style="stroke:#b45309;stroke-width:3.5"/><line x1="${shortDiagonal[0][0].toFixed(1)}" y1="${shortDiagonal[0][1].toFixed(1)}" x2="${shortDiagonal[1][0].toFixed(1)}" y2="${shortDiagonal[1][1].toFixed(1)}" style="stroke:#2f6f9f;stroke-width:3.5"/><text x="${sideLabel[0]}" y="${sideLabel[1]}">한 변</text><text x="${diagonalLabel[0]}" y="${diagonalLabel[1]}">짧은 대각선</text></svg>`;
+    return `<svg class="geometry-diagram source42-hexagon-diagonal" viewBox="0 0 240 168" data-source42-polygon-diagram="hexagon-side-short-diagonal" data-polygon-sides="6" data-highlighted-segments="0-1;0-2" data-side-segment="0-1" data-short-diagonal-segment="0-2" aria-label="정육각형의 한 변과 짧은 대각선"><polygon points="${points.map(pointText).join(" ")}"/><line x1="${side[0][0].toFixed(1)}" y1="${side[0][1].toFixed(1)}" x2="${side[1][0].toFixed(1)}" y2="${side[1][1].toFixed(1)}" style="stroke:#222222;stroke-width:3.5"/><line x1="${shortDiagonal[0][0].toFixed(1)}" y1="${shortDiagonal[0][1].toFixed(1)}" x2="${shortDiagonal[1][0].toFixed(1)}" y2="${shortDiagonal[1][1].toFixed(1)}" style="stroke:#646464;stroke-width:3.5"/><text x="${sideLabel[0]}" y="${sideLabel[1]}">한 변</text><text x="${diagonalLabel[0]}" y="${diagonalLabel[1]}">짧은 대각선</text></svg>`;
   };
   const source42LockedPolygon = sourceItemId => {
     throw new Error(`검수 대기: ${sourceItemId}의 원본 조건과 정답을 더 확인해야 합니다.`);
@@ -2163,7 +2535,7 @@
     const pentagon = source42RegularPolygonOnEdge([102, 54], [138, 54], 5, 1);
     const leftHexagon = source42AttachedPolygon(pentagon, 1, 6);
     const rightHexagon = source42AttachedPolygon(pentagon, 4, 6);
-    const polygons = [{ points: pentagon, fill: "#fff4d6", name: "정오각형" }, { points: leftHexagon, fill: "#e6f2fb", name: "정육각형" }, { points: rightHexagon, fill: "#e6f2fb", name: "정육각형" }];
+    const polygons = [{ points: pentagon, fill: "#f4f4f4", name: "정오각형" }, { points: leftHexagon, fill: "#f0f0f0", name: "정육각형" }, { points: rightHexagon, fill: "#f0f0f0", name: "정육각형" }];
     return `<svg class="geometry-diagram source42-soccer-patch" viewBox="0 0 240 168" data-source42-polygon-diagram="pentagon-two-hexagons" data-polygon-sides="5,6,6" data-shared-edges="pentagon-1:hexagon-left;pentagon-4:hexagon-right" data-boundary-edges="13" data-side-length="4" aria-label="정오각형 한 개와 정육각형 두 개를 붙인 도형"><g>${polygons.map(polygon => `<polygon points="${polygon.points.map(pointText).join(" ")}" data-polygon-name="${polygon.name}"/>`).join("")}</g></svg>`;
   };
   const source42PolygonChainSvg = () => {
@@ -2180,7 +2552,7 @@
       const actual = measuredAngle(firstDirection, secondDirection);
       const arc = source42Arc(vertex, firstDirection, secondDirection, 15);
       const text = source42AngleLabelPoint(vertex, firstDirection, secondDirection, 28);
-      return { vertex, actual, directions: [directionDegrees(firstDirection), directionDegrees(secondDirection)], segments: `${name}-first;${name}-second`, markup: `<g data-marked-angle="${label}" data-marked-angle-actual="${actual}" data-marked-angle-vertex="${pointText(vertex)}" data-marked-angle-segments="${name}-first;${name}-second"><path d="${arc}" fill="none" style="stroke:#b45309;stroke-width:2"/><text x="${text[0].toFixed(1)}" y="${text[1].toFixed(1)}">${({ 162: "㉠", 150: "㉡", 132: "㉣" })[label] || `${label}°`}</text></g>` };
+      return { vertex, actual, directions: [directionDegrees(firstDirection), directionDegrees(secondDirection)], segments: `${name}-first;${name}-second`, markup: `<g data-marked-angle="${label}" data-marked-angle-actual="${actual}" data-marked-angle-vertex="${pointText(vertex)}" data-marked-angle-segments="${name}-first;${name}-second"><path d="${arc}" fill="none" style="stroke:#222222;stroke-width:2"/><text x="${text[0].toFixed(1)}" y="${text[1].toFixed(1)}">${({ 162: "㉠", 150: "㉡", 132: "㉣" })[label] || `${label}°`}</text></g>` };
     };
     const interiorMarker = (() => {
       const vertex = hexagon[4];
@@ -2189,7 +2561,7 @@
       const actual = measuredAngle(firstDirection, secondDirection);
       const arc = source42Arc(vertex, firstDirection, secondDirection, 14);
       const text = source42AngleLabelPoint(vertex, firstDirection, secondDirection, 25);
-      return { vertex, actual, directions: [directionDegrees(firstDirection), directionDegrees(secondDirection)], segments: "hexagon-3-4;hexagon-4-5", markup: `<g data-marked-angle="120" data-marked-angle-actual="${actual}" data-marked-angle-vertex="${pointText(vertex)}" data-marked-angle-segments="hexagon-3-4;hexagon-4-5"><path d="${arc}" fill="none" style="stroke:#b45309;stroke-width:2"/><text x="${text[0].toFixed(1)}" y="${text[1].toFixed(1)}">㉢</text></g>` };
+      return { vertex, actual, directions: [directionDegrees(firstDirection), directionDegrees(secondDirection)], segments: "hexagon-3-4;hexagon-4-5", markup: `<g data-marked-angle="120" data-marked-angle-actual="${actual}" data-marked-angle-vertex="${pointText(vertex)}" data-marked-angle-segments="hexagon-3-4;hexagon-4-5"><path d="${arc}" fill="none" style="stroke:#222222;stroke-width:2"/><text x="${text[0].toFixed(1)}" y="${text[1].toFixed(1)}">㉢</text></g>` };
     })();
     const marker162 = joinMarker(square, pentagon, 1, 162, "square-pentagon");
     const marker132 = joinMarker(pentagon, hexagon, 2, 132, "pentagon-hexagon");
@@ -2219,7 +2591,7 @@
     return {
       angle,
       rays: `${source42DirectionDegrees(firstDirection).toFixed(3)},${source42DirectionDegrees(secondDirection).toFixed(3)}`,
-      markup: `<g data-angle-mark="${name}" data-angle-value="${angle.toFixed(6)}"><path d="${source42Arc(vertex, firstDirection, secondDirection, radius)}" fill="none" style="stroke:#b45309;stroke-width:2.5"/><text x="${labelPoint[0].toFixed(1)}" y="${labelPoint[1].toFixed(1)}">${label}</text></g>`
+      markup: `<g data-angle-mark="${name}" data-angle-value="${angle.toFixed(6)}"><path d="${source42Arc(vertex, firstDirection, secondDirection, radius)}" fill="none" style="stroke:#222222;stroke-width:2.5"/><text x="${labelPoint[0].toFixed(1)}" y="${labelPoint[1].toFixed(1)}">${label}</text></g>`
     };
   };
   const source42RegularMeetIntersectionSvg = () => {
@@ -2231,15 +2603,18 @@
     const mark = source42AngleMark({ vertex: q, first: pentagon[4], second: hexagon[4], label: "㉠", name: "Q-left-acute" });
     const adjacent = 180 - mark.angle;
     if (Math.abs(mark.angle - 66) > 1e-6 || Math.abs(adjacent - 114) > 1e-6) throw new Error("예제 2-3의 실제 교점 각이 66도와 114도가 아닙니다.");
-    return `<svg class="geometry-diagram source42-regular-meet-intersection" viewBox="0 0 240 168" data-source42-polygon-diagram="pentagon-inside-hexagon-intersection" data-polygon-sides="5,6" data-shared-edge="A-B" data-angle="66" data-adjacent-angle="114" data-angle-rays="144,210" data-marked-vertex="Q" data-marked-vertex-coordinate="${pointText(q)}" data-intersection-segments="pentagon-4-3;hexagon-4-2" aria-label="같은 윗변 아래에 겹쳐진 정육각형과 정오각형의 실제 교점 각"><polygon points="${hexagon.map(pointText).join(" ")}" style="fill:#e6f2fb"/><polygon points="${pentagon.map(pointText).join(" ")}" style="fill:#fff4d6"/>${source42Line(hexagon[4], hexagon[2])}${mark.markup}<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3"/></svg>`;
+    return `<svg class="geometry-diagram source42-regular-meet-intersection" viewBox="0 0 240 168" data-source42-polygon-diagram="pentagon-inside-hexagon-intersection" data-polygon-sides="5,6" data-shared-edge="A-B" data-angle="66" data-adjacent-angle="114" data-angle-rays="144,210" data-marked-vertex="Q" data-marked-vertex-coordinate="${pointText(q)}" data-intersection-segments="pentagon-4-3;hexagon-4-2" aria-label="같은 윗변 아래에 겹쳐진 정육각형과 정오각형의 실제 교점 각"><polygon points="${hexagon.map(pointText).join(" ")}" style="fill:#f0f0f0"/><polygon points="${pentagon.map(pointText).join(" ")}" style="fill:#f4f4f4"/>${source42Line(hexagon[4], hexagon[2])}${mark.markup}<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3"/></svg>`;
   };
-  const source42OctagonIntersectionSvg = ({ mission = false } = {}) => {
+  // 2026-12-02: Mission 1 고정 3문항용으로 두 대각선(chords)·㉠의 두 반직선(rays)·각(angle)을 받는다. 기본값은 원문(V6-V0, V7-V1, 135°).
+  const source42OctagonIntersectionSvg = ({ mission = false, chords = [[6, 0], [7, 1]], rays = [6, 1], angle = 135, angleLabel = "아래쪽 둔각" } = {}) => {
     const points = Array.from({ length: 8 }, (_, index) => polar(120, 84, 62, index * 45 - 22.5));
     if (mission) {
-      const x = source42LineIntersection(points[6], points[0], points[7], points[1]);
-      const mark = source42AngleMark({ vertex: x, first: points[6], second: points[1], label: "㉠", radius: 15, name: "V6-X-V1" });
-      if (Math.abs(mark.angle - 135) > 1e-6) throw new Error("Mission 1의 좌표 각이 135도가 아닙니다.");
-      return `<svg class="geometry-diagram source42-octagon-diagonals" viewBox="0 0 240 168" data-source42-polygon-diagram="regular-octagon-two-diagonals" data-polygon-sides="8" data-angle="135" data-adjacent-angle="45" data-angle-rays="V6-X,V1-X" data-marked-vertex="X:${pointText(x)}" data-intersection-segments="V6-V0;V7-V1" aria-label="정팔각형의 두 대각선이 만나는 곳의 아래쪽 둔각"><polygon points="${points.map(pointText).join(" ")}" style="fill:#f8fbfd"/>${source42Line(points[6], points[0])}${source42Line(points[7], points[1])}${mark.markup}<circle cx="${x[0].toFixed(1)}" cy="${x[1].toFixed(1)}" r="3"/></svg>`;
+      const [[a, b], [c, d]] = chords;
+      const [first, second] = rays;
+      const x = source42LineIntersection(points[a], points[b], points[c], points[d]);
+      const mark = source42AngleMark({ vertex: x, first: points[first], second: points[second], label: "㉠", radius: 15, name: `V${first}-X-V${second}` });
+      if (Math.abs(mark.angle - angle) > 1e-6) throw new Error(`Mission 1의 좌표 각이 ${angle}도가 아닙니다.`);
+      return `<svg class="geometry-diagram source42-octagon-diagonals" viewBox="0 0 240 168" data-source42-polygon-diagram="regular-octagon-two-diagonals" data-polygon-sides="8" data-angle="${angle}" data-adjacent-angle="${180 - angle}" data-angle-rays="V${first}-X,V${second}-X" data-marked-vertex="X:${pointText(x)}" data-intersection-segments="V${a}-V${b};V${c}-V${d}" aria-label="정팔각형의 두 대각선이 만나는 곳의 ${angleLabel}"><polygon points="${points.map(pointText).join(" ")}" style="fill:#fbfbfb"/>${source42Line(points[a], points[b])}${source42Line(points[c], points[d])}${mark.markup}<circle cx="${x[0].toFixed(1)}" cy="${x[1].toFixed(1)}" r="3"/></svg>`;
     }
     const g = points[0], r = points[2], d = points[3], m = points[4], n = points[6];
     const b = source42LineIntersection(g, m, n, d);
@@ -2258,7 +2633,7 @@
     const rightCorner = source42Offset(rightFirst, rightToM, rightSize);
     const rightSecond = source42Offset(r, rightToM, rightSize);
     const rightMark = `<path d="M ${pointText(rightFirst)} L ${pointText(rightCorner)} L ${pointText(rightSecond)}" fill="none" data-right-angle="G-R-M"/>`;
-    return `<svg class="geometry-diagram source42-octagon-intersection" viewBox="0 0 240 168" data-source42-polygon-diagram="regular-octagon-intersection" data-polygon-sides="8" data-polygon-orientation="flat-top" data-angle="112.5" data-adjacent-angle="67.5" data-angle-rays="G-B,D-B" data-marked-vertex="ㅂ" data-marked-vertex-coordinate="${pointText(b)}" data-intersection-segments="G-N;G-R;G-D;G-M;N-D;R-M" data-given-angle="45" data-given-angle-rays="N-D;G-D" data-right-angle="G-R-M" aria-label="평평한 윗변의 정팔각형에서 ㄱㅁ과 ㄴㄷ의 교점 ㅂ에 표시한 각">${`<polygon points="${points.map(pointText).join(" ")}" style="fill:#f8fbfd"/>`}${sourceSegments}${rightMark}${mark.markup}${given.markup}<circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="3"/><text x="${(b[0] + 4).toFixed(1)}" y="${(b[1] + 16).toFixed(1)}">ㅂ</text>${labels}</svg>`;
+    return `<svg class="geometry-diagram source42-octagon-intersection" viewBox="0 0 240 168" data-source42-polygon-diagram="regular-octagon-intersection" data-polygon-sides="8" data-polygon-orientation="flat-top" data-angle="112.5" data-adjacent-angle="67.5" data-angle-rays="G-B,D-B" data-marked-vertex="ㅂ" data-marked-vertex-coordinate="${pointText(b)}" data-intersection-segments="G-N;G-R;G-D;G-M;N-D;R-M" data-given-angle="45" data-given-angle-rays="N-D;G-D" data-right-angle="G-R-M" aria-label="평평한 윗변의 정팔각형에서 ㄱㅁ과 ㄴㄷ의 교점 ㅂ에 표시한 각">${`<polygon points="${points.map(pointText).join(" ")}" style="fill:#fbfbfb"/>`}${sourceSegments}${rightMark}${mark.markup}${given.markup}<circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="3"/><text x="${(b[0] + 4).toFixed(1)}" y="${(b[1] + 16).toFixed(1)}">ㅂ</text>${labels}</svg>`;
   };
   const source42NotToScaleMeetSvg = () => {
     const m = [120, 45], r = [120, 115];
@@ -2292,7 +2667,7 @@
     const mark = source42AngleMark({ vertex: b, first: s, second: points[0], label: "㉠", radius: 15, name: "S-B-G" });
     if (Math.abs(mark.angle - 54) > 1e-6) throw new Error("Mission 6의 좌표 각이 54도가 아닙니다.");
     const labels = [[points[0], "ㄱ"], [points[1], "ㄴ"], [points[2], "ㄷ"], [points[3], "ㄹ"], [points[4], "ㅁ"], [s, "ㅅ"], [b, "ㅂ"]].map(([point, label]) => `<text x="${(point[0] + (point[0] < 120 ? -11 : 5)).toFixed(1)}" y="${(point[1] - 5).toFixed(1)}">${label}</text>`).join("");
-    return `<svg class="geometry-diagram source42-pentagon-double-intersection" viewBox="0 0 240 168" data-source42-polygon-diagram="regular-pentagon-double-intersection" data-polygon-sides="5" data-angle="54" data-adjacent-angle="126" data-angle-rays="S-B,G-B" data-marked-vertex="ㅂ" data-marked-vertex-coordinate="${pointText(b)}" data-intersection-segments="N-M;D-G;S-R;G-N" aria-label="정오각형 대각선과 선분의 교점 ㅂ에서 구하는 각"><polygon points="${points.map(pointText).join(" ")}" style="fill:#f8fbfd"/>${source42Line(points[1], points[4])}${source42Line(points[2], points[0])}${source42Line(s, points[3])}${mark.markup}<circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="3"/>${labels}</svg>`;
+    return `<svg class="geometry-diagram source42-pentagon-double-intersection" viewBox="0 0 240 168" data-source42-polygon-diagram="regular-pentagon-double-intersection" data-polygon-sides="5" data-angle="54" data-adjacent-angle="126" data-angle-rays="S-B,G-B" data-marked-vertex="ㅂ" data-marked-vertex-coordinate="${pointText(b)}" data-intersection-segments="N-M;D-G;S-R;G-N" aria-label="정오각형 대각선과 선분의 교점 ㅂ에서 구하는 각"><polygon points="${points.map(pointText).join(" ")}" style="fill:#fbfbfb"/>${source42Line(points[1], points[4])}${source42Line(points[2], points[0])}${source42Line(s, points[3])}${mark.markup}<circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="3"/>${labels}</svg>`;
   };
   const source42TessellationChoicesSvg = () => {
     const polygon = (x, y, points, label, kind, name) => `<g data-choice-index="${label}" data-choice-name="${name}" data-point-model="${kind}"><polygon points="${points.map(([px, py]) => `${x + px},${y + py}`).join(" ")}"/><text x="${x + 22}" y="${y + 48}" text-anchor="middle">${label}</text></g>`;
@@ -2301,17 +2676,17 @@
     return `<svg class="geometry-diagram source42-tessellation-choices" viewBox="0 0 340 84" data-source42-polygon-diagram="tessellation-choice-set" data-choice-count="11" data-choice-names="${names.join(",")}" data-verified-tile-count="8" data-tiling-choice-indexes="1,2,3,4,5,6,7,10" data-names-only="true" aria-label="평면을 빈틈없이 덮을 수 있는지 알아볼 도형 이름 열한 가지"><rect x="8" y="8" width="324" height="68" rx="12" ry="12" style="fill:none;stroke-width:2"/><text x="170" y="34" style="font-size:14px">${names.slice(0, 5).join(", ")}</text><text x="170" y="60" style="font-size:14px">${names.slice(5).join(", ")}</text></svg>`;
   };
   const source42AreaTilingSvg = ({ kind }) => {
-    if (kind === "trapezoid") return `<svg class="geometry-diagram source42-area-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="trapezoid-rectangle-area" data-trapezoid-bases="2,3" data-trapezoid-height="1" data-piece-area="2.5" data-target-width="10" data-target-height="3" aria-label="사다리꼴과 직사각형의 넓이"><polygon points="24,102 90,102 68,80 24,80" style="fill:#b7c1c8"/><text x="46" y="72">2cm</text><text x="57" y="118">3cm</text><text x="10" y="91">1cm</text><text x="116" y="88" style="font-size:20px">⇨</text><rect x="142" y="48" width="110" height="66" style="fill:none"/><text x="187" y="132">10cm</text><text x="256" y="86">3cm</text></svg>`;
-    if (kind === "triangle") return `<svg class="geometry-diagram source42-area-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="right-triangle-rectangle-area" data-triangle-base="3" data-triangle-height="4" data-triangle-count="180" data-target-width="54" data-target-height="20" aria-label="직각삼각형과 직사각형의 넓이"><polygon points="104,130 170,130 170,30" style="fill:#7f8b93"/><path d="M161 130V121H170" style="fill:none"/><path d="M104 136 Q137 152 170 136" style="fill:none" stroke-dasharray="4 3"/><text x="137" y="158">3cm</text></svg>`;
-    return `<svg class="geometry-diagram source42-area-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="triangle-rectangle-count" data-triangle-base="5" data-triangle-height="4" data-target-width="30" data-target-height="12" aria-label="직각삼각형 조각과 직사각형"><polygon points="24,116 96,116 96,58" style="fill:#b7c1c8"/><text x="50" y="134">5cm</text><text x="110" y="88">4cm</text><text x="128" y="86" style="font-size:20px">➡</text><rect x="144" y="50" width="112" height="58" style="fill:#e3e7ea"/><text x="181" y="127">30cm</text><text x="260" y="81">12cm</text></svg>`;
+    if (kind === "trapezoid") return `<svg class="geometry-diagram source42-area-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="trapezoid-rectangle-area" data-trapezoid-bases="2,3" data-trapezoid-height="1" data-piece-area="2.5" data-target-width="10" data-target-height="3" aria-label="사다리꼴과 직사각형의 넓이"><polygon points="24,102 90,102 68,80 24,80" style="fill:#bfbfbf"/><text x="46" y="72">2cm</text><text x="57" y="118">3cm</text><text x="10" y="91">1cm</text><text x="116" y="88" style="font-size:20px">⇨</text><rect x="142" y="48" width="110" height="66" style="fill:none"/><text x="187" y="132">10cm</text><text x="256" y="86">3cm</text></svg>`;
+    if (kind === "triangle") return `<svg class="geometry-diagram source42-area-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="right-triangle-rectangle-area" data-triangle-base="3" data-triangle-height="4" data-triangle-count="180" data-target-width="54" data-target-height="20" aria-label="직각삼각형과 직사각형의 넓이"><polygon points="104,130 170,130 170,30" style="fill:#898989"/><path d="M161 130V121H170" style="fill:none"/><path d="M104 136 Q137 152 170 136" style="fill:none" stroke-dasharray="4 3"/><text x="137" y="158">3cm</text></svg>`;
+    return `<svg class="geometry-diagram source42-area-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="triangle-rectangle-count" data-triangle-base="5" data-triangle-height="4" data-target-width="30" data-target-height="12" aria-label="직각삼각형 조각과 직사각형"><polygon points="24,116 96,116 96,58" style="fill:#bfbfbf"/><text x="50" y="134">5cm</text><text x="110" y="88">4cm</text><text x="133" y="86" style="font-size:20px">➡</text><rect x="144" y="50" width="112" height="58" style="fill:#e6e6e6"/><text x="181" y="127">30cm</text><text x="260" y="81">12cm</text></svg>`;
   };
   const source42SquarePieceCoverSvg = () => {
     const cell = 18, origin = [18, 52];
     const grid = Array.from({ length: 5 }, (_, row) => Array.from({ length: 7 }, (_, col) => `<rect x="${origin[0] + col * cell}" y="${origin[1] + row * cell}" width="${cell}" height="${cell}"/>`).join("")).join("");
-    const piece = (x, y, size, label) => `<rect x="${x}" y="${y}" width="${size * 12}" height="${size * 12}" style="fill:#e6f2fb"/><text x="${x + size * 6}" y="${y + size * 12 + 14}" text-anchor="middle">${label}</text>`;
-    return `<svg class="geometry-diagram source42-square-piece-cover" viewBox="0 0 300 168" data-source42-polygon-diagram="blank-7x5-grid-with-square-pieces" data-grid-rows="5" data-grid-cols="7" data-internal-grid-visible="false" data-piece-sizes="3,2,1" data-verified-piece-counts="2,4,1" aria-label="보기의 세 크기 정사각형 조각과 가로 7cm, 세로 5cm 직사각형"><rect x="6" y="20" width="132" height="64" rx="10" ry="10" style="fill:none"/><text x="22" y="14">보기</text><rect x="14" y="62" width="9" height="9" style="fill:#d9dee2"/><text x="32" y="78">1cm</text><rect x="44" y="53" width="18" height="18" style="fill:#d9dee2"/><text x="56" y="78">2cm</text><rect x="78" y="44" width="27" height="27" style="fill:#d9dee2"/><text x="118" y="58">3cm</text><rect x="${origin[0] + 140}" y="${origin[1] - 20}" width="${7 * cell - 12}" height="${5 * cell - 8}" style="fill:#e3e7ea"/><text x="${origin[0] + 140 + (7 * cell - 12) / 2}" y="${origin[1] - 28}">7cm</text><text x="${origin[0] + 140 + 7 * cell - 12 + 14}" y="${origin[1] - 20 + (5 * cell - 8) / 2}">5cm</text></svg>`;
+    const piece = (x, y, size, label) => `<rect x="${x}" y="${y}" width="${size * 12}" height="${size * 12}" style="fill:#f0f0f0"/><text x="${x + size * 6}" y="${y + size * 12 + 14}" text-anchor="middle">${label}</text>`;
+    return `<svg class="geometry-diagram source42-square-piece-cover" viewBox="0 0 300 168" data-source42-polygon-diagram="blank-7x5-grid-with-square-pieces" data-grid-rows="5" data-grid-cols="7" data-internal-grid-visible="false" data-piece-sizes="3,2,1" data-verified-piece-counts="2,4,1" aria-label="보기의 세 크기 정사각형 조각과 가로 7cm, 세로 5cm 직사각형"><rect x="6" y="20" width="132" height="64" rx="10" ry="10" style="fill:none"/><text x="22" y="14">보기</text><rect x="14" y="62" width="9" height="9" style="fill:#dddddd"/><text x="32" y="78">1cm</text><rect x="44" y="53" width="18" height="18" style="fill:#dddddd"/><text x="56" y="78">2cm</text><rect x="78" y="44" width="27" height="27" style="fill:#dddddd"/><text x="118" y="58">3cm</text><rect x="${origin[0] + 140}" y="${origin[1] - 20}" width="${7 * cell - 12}" height="${5 * cell - 8}" style="fill:#e6e6e6"/><text x="${origin[0] + 140 + (7 * cell - 12) / 2}" y="${origin[1] - 28}">7cm</text><text x="${origin[0] + 140 + 7 * cell - 12 + 14}" y="${origin[1] - 20 + (5 * cell - 8) / 2}">5cm</text></svg>`;
   };
-  const source42RectanglePieceSvg = () => `<svg class="geometry-diagram source42-rectangle-piece" viewBox="0 0 280 168" data-source42-polygon-diagram="same-rectangle-pieces" data-piece-width="5" data-piece-height="4" data-piece-count="81" data-target-width="45" data-target-height="36" aria-label="같은 직사각형 조각과 큰 직사각형"><rect x="24" y="76" width="55" height="44" style="fill:#e6f2fb"/><text x="42" y="137">5cm</text><text x="90" y="100">□cm</text><text x="114" y="96" style="font-size:20px">➡</text><rect x="136" y="42" width="108" height="86" style="fill:#e3e7ea"/><text x="177" y="145">45cm</text><text x="248" y="88">36cm</text></svg>`;
+  const source42RectanglePieceSvg = () => `<svg class="geometry-diagram source42-rectangle-piece" viewBox="0 0 280 168" data-source42-polygon-diagram="same-rectangle-pieces" data-piece-width="5" data-piece-height="4" data-piece-count="81" data-target-width="45" data-target-height="36" aria-label="같은 직사각형 조각과 큰 직사각형"><rect x="24" y="76" width="55" height="44" style="fill:#f0f0f0"/><text x="42" y="137">5cm</text><text x="90" y="100">□cm</text><text x="114" y="96" style="font-size:20px">➡</text><rect x="136" y="42" width="108" height="86" style="fill:#e6e6e6"/><text x="177" y="145">45cm</text><text x="248" y="88">36cm</text></svg>`;
   const source42TriangleLatticeSvg = () => {
     const unit = 30, height = unit * Math.sqrt(3) / 2, origin = [104, 30];
     const toPoint = ([q, r]) => [origin[0] + unit * (q + r / 2), origin[1] - height * r];
@@ -2328,22 +2703,35 @@
     const reflexArc = `M ${pointText(arcStart)} A ${reflexRadius} ${reflexRadius} 0 1 0 ${pointText(arcEnd)}`;
     const smallBisector = source42AngleLabelPoint(notch, firstDirection, secondDirection, 1);
     const reflexLabel = source42Offset(notch, source42Direction(smallBisector, notch), 20);
-    return `<svg class="geometry-diagram source42-triangle-lattice" viewBox="0 0 240 168" data-source42-polygon-diagram="concave-triangular-lattice" data-unit-edge-cm="2" data-boundary-directions="${steps.map(([direction]) => direction).join(",")}" data-boundary-direction-lengths="${steps.map(([, length]) => length).join(",")}" data-boundary-vertices="${vertices.slice(0, -1).map(pointText).join(";")}" data-unit-triangles="12" data-perimeter-unit-edges="12" data-concave-vertex-index="2" data-concave-interior-angle="240" data-internal-grid-visible="false" data-reflex-arc-side="inside" aria-label="한 변이 2센티미터인 정삼각형 조각으로 만든 원문 오목 도형"><polygon points="${vertices.map(pointText).join(" ")}" style="fill:#f8fbfd;stroke:#174866;stroke-width:2.5"/><path d="${reflexArc}" fill="none" style="stroke:#b45309;stroke-width:2.5" data-reflex-angle="240"/><text x="${reflexLabel[0].toFixed(1)}" y="${reflexLabel[1].toFixed(1)}">㉠</text></svg>`;
+    return `<svg class="geometry-diagram source42-triangle-lattice" viewBox="0 0 240 168" data-source42-polygon-diagram="concave-triangular-lattice" data-unit-edge-cm="2" data-boundary-directions="${steps.map(([direction]) => direction).join(",")}" data-boundary-direction-lengths="${steps.map(([, length]) => length).join(",")}" data-boundary-vertices="${vertices.slice(0, -1).map(pointText).join(";")}" data-unit-triangles="12" data-perimeter-unit-edges="12" data-concave-vertex-index="2" data-concave-interior-angle="240" data-internal-grid-visible="false" data-reflex-arc-side="inside" aria-label="한 변이 2센티미터인 정삼각형 조각으로 만든 원문 오목 도형"><polygon points="${vertices.map(pointText).join(" ")}" style="fill:#fbfbfb;stroke:#3f3f3f;stroke-width:2.5"/><path d="${reflexArc}" fill="none" style="stroke:#222222;stroke-width:2.5" data-reflex-angle="240"/><text x="${reflexLabel[0].toFixed(1)}" y="${reflexLabel[1].toFixed(1)}">㉠</text></svg>`;
   };
-  const source42ParallelogramTilingSvg = () => `<svg class="geometry-diagram source42-parallelogram-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="trapezoid-parallelogram-area" data-small-bases="3,6" data-small-side="3" data-small-angle="60" data-target-base="36" data-target-side="9" aria-label="사다리꼴 조각과 평행사변형"><polygon points="24,116 92,116 76,68 40,68" style="fill:#e6f2fb"/><text x="52" y="62">3cm</text><text x="49" y="134">6cm</text><text x="18" y="92">3cm</text><text x="26" y="106">60°</text><text x="44" y="80">120°</text><text x="100" y="66" style="font-size:20px">➡</text><polygon points="142,116 250,116 230,56 122,56" style="fill:#e3e7ea"/><text x="140" y="68">120°</text><text x="154" y="108">60°</text><text x="180" y="137">36cm</text><text x="112" y="91">9cm</text></svg>`;
-  const source42RingPieceSvg = () => `<svg class="geometry-diagram source42-ring-piece" viewBox="0 0 280 168" data-source42-polygon-diagram="l-piece-ring" data-piece-area="3" data-target-outer-side="8" data-target-inner-side="4" data-target-area="48" aria-label="ㄴ자 조각과 테두리 모양"><path d="M 22 104 L 22 60 L 44 60 L 44 82 L 66 82 L 66 104 Z" style="fill:#e6f2fb"/><text x="39" y="124">넓이 3</text><text x="98" y="90" style="font-size:20px">➡</text><path d="M 132 32 H 244 V 144 H 132 Z M 160 60 V 116 H 216 V 60 Z" fill-rule="evenodd" style="fill:#fff4d6"/><text x="176" y="53">8cm</text><text x="219" y="93">4cm</text></svg>`;
-  const source42DominoCountSvg = () => `<svg class="geometry-diagram source42-domino-count" viewBox="0 0 280 168" data-source42-polygon-diagram="eight-domino-rectangle" data-piece-cells="2x1" data-piece-count="8" data-target-rows="2" data-target-cols="8" data-distinct-tilings="34" aria-label="같은 직사각형 조각 여덟 개와 직사각형 모눈"><rect x="46" y="60" width="18" height="36" style="fill:none"/><line x1="46" y1="78" x2="64" y2="78" stroke-dasharray="3 3"/><g>${Array.from({ length: 16 }, (_, index) => { const row = Math.floor(index / 8), col = index % 8; return `<rect x="108" y="60" width="18" height="18" transform="translate(${col * 18} ${row * 18})"/>`; }).join("")}</g><rect x="108" y="60" width="144" height="36" style="fill:none;stroke-width:3"/></svg>`;
-  const source42FiveDominoBoardSvg = () => {
+  // 2026-12-02: 평면 덮기 Mission 4 고정 3문항용으로 큰 평행사변형의 밑변·옆변(cm)을 받는다. 기본값(36, 9)은 원문과 같은 좌표다.
+  const source42ParallelogramTilingSvg = (targetBase = 36, targetSide = 9) => {
+    const width = targetBase * 3, height = 60 * targetSide / 9, dx = 20 * targetSide / 9, top = 116 - height;
+    const n = value => Number(value.toFixed(1));
+    return `<svg class="geometry-diagram source42-parallelogram-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="trapezoid-parallelogram-area" data-small-bases="3,6" data-small-side="3" data-small-angle="60" data-target-base="${targetBase}" data-target-side="${targetSide}" aria-label="사다리꼴 조각과 평행사변형"><polygon points="24,116 92,116 76,68 40,68" style="fill:#f0f0f0"/><text x="52" y="62">3cm</text><text x="49" y="134">6cm</text><text x="18" y="92">3cm</text><text x="26" y="106">60°</text><text x="44" y="80">120°</text><text x="100" y="66" style="font-size:20px">➡</text><polygon points="142,116 ${n(142 + width)},116 ${n(142 + width - dx)},${n(top)} ${n(142 - dx)},${n(top)}" style="fill:#e6e6e6"/><text x="${n(142 - dx + 18)}" y="${n(top + 12)}">120°</text><text x="154" y="108">60°</text><text x="${n(142 + width / 2 - 16)}" y="137">${targetBase}cm</text><text x="${n(142 - dx - 10)}" y="${n(116 - height / 2 + 5)}">${targetSide}cm</text></svg>`;
+  };
+  // 2026-12-02: 평면 덮기 Mission 5 고정 3문항용으로 테두리의 바깥·안쪽 정사각형 한 변(cm)을 받는다. 기본값(8, 4)은 원문과 같은 좌표다.
+  const source42RingPieceSvg = (outerSide = 8, innerSide = 4) => {
+    const scale = 112 / outerSide, band = (outerSide - innerSide) / 2 * scale, inner = innerSide * scale;
+    const n = value => Number(value.toFixed(1));
+    const innerLabelX = band >= 26 ? 132 + band + inner + 3 : 132 + band + inner - 26;
+    return `<svg class="geometry-diagram source42-ring-piece" viewBox="0 0 280 168" data-source42-polygon-diagram="l-piece-ring" data-piece-area="3" data-target-outer-side="${outerSide}" data-target-inner-side="${innerSide}" data-target-area="${outerSide * outerSide - innerSide * innerSide}" aria-label="ㄴ자 조각과 테두리 모양"><path d="M 22 104 L 22 60 L 44 60 L 44 82 L 66 82 L 66 104 Z" style="fill:#f0f0f0"/><text x="39" y="124">넓이 3</text><text x="98" y="90" style="font-size:20px">➡</text><path d="M 132 32 H 244 V 144 H 132 Z M ${n(132 + band)} ${n(32 + band)} V ${n(32 + band + inner)} H ${n(132 + band + inner)} V ${n(32 + band)} Z" fill-rule="evenodd" style="fill:#f4f4f4"/><text x="176" y="${n(32 + band * 0.75)}">${outerSide}cm</text><text x="${n(innerLabelX)}" y="93">${innerSide}cm</text></svg>`;
+  };
+  // 2026-12-02: 평면 덮기 Mission 6 고정 3문항용으로 조각 길이(칸)를 받는다. 조각 8장, 모눈은 세로 (조각 길이)칸 × 가로 8칸. 기본값 2는 원문과 같다.
+  const source42DominoCountSvg = (pieceLength = 2, distinctTilings = 34) => `<svg class="geometry-diagram source42-domino-count" viewBox="0 0 280 168" data-source42-polygon-diagram="${pieceLength === 2 ? "eight-domino-rectangle" : `eight-bar-${pieceLength}x8-rectangle`}" data-piece-cells="${pieceLength}x1" data-piece-count="8" data-target-rows="${pieceLength}" data-target-cols="8" data-distinct-tilings="${distinctTilings}" aria-label="같은 직사각형 조각 여덟 개와 직사각형 모눈"><rect x="46" y="60" width="18" height="${18 * pieceLength}" style="fill:none"/>${Array.from({ length: pieceLength - 1 }, (_, index) => `<line x1="46" y1="${78 + index * 18}" x2="64" y2="${78 + index * 18}" stroke-dasharray="3 3"/>`).join("")}<g>${Array.from({ length: 8 * pieceLength }, (_, index) => { const row = Math.floor(index / 8), col = index % 8; return `<rect x="108" y="60" width="18" height="18" transform="translate(${col * 18} ${row * 18})"/>`; }).join("")}</g><rect x="108" y="60" width="144" height="${18 * pieceLength}" style="fill:none;stroke-width:3"/></svg>`;
+  // 2026-12-02: 평면 덮기 예제 3-4 고정 3문항용으로 조각 길이(칸)를 받는다. 조각 5개, 모눈은 세로 (조각 길이)칸 × 가로 5칸. 기본값 2는 원문과 같다.
+  const source42FiveDominoBoardSvg = (pieceLength = 2, exhaustiveCount = 8) => {
     const cell = 24;
-    const board = Array.from({ length: 10 }, (_, index) => `<rect x="110" y="54" width="${cell}" height="${cell}" transform="translate(${(index % 5) * cell} ${Math.floor(index / 5) * cell})"/>`).join("");
-    return `<svg class="geometry-diagram source42-five-domino-board" viewBox="0 0 280 168" data-source42-polygon-diagram="five-domino-2x5-board" data-rows="2" data-cols="5" data-tile="1x2" data-tile-count="5" data-exhaustive-count="8" aria-label="가로 5칸 세로 2칸 모눈과 1칸 2칸 직사각형 조각"><rect x="44" y="54" width="24" height="48" style="fill:none"/><line x1="44" y1="78" x2="68" y2="78" stroke-dasharray="3 3"/><g>${board}</g><rect x="110" y="54" width="120" height="48" style="fill:none;stroke-width:3"/></svg>`;
+    const board = Array.from({ length: 5 * pieceLength }, (_, index) => `<rect x="110" y="54" width="${cell}" height="${cell}" transform="translate(${(index % 5) * cell} ${Math.floor(index / 5) * cell})"/>`).join("");
+    return `<svg class="geometry-diagram source42-five-domino-board" viewBox="0 0 280 168" data-source42-polygon-diagram="${pieceLength === 2 ? "five-domino-2x5-board" : `five-bar-${pieceLength}x5-board`}" data-rows="${pieceLength}" data-cols="5" data-tile="1x${pieceLength}" data-tile-count="5" data-exhaustive-count="${exhaustiveCount}" aria-label="가로 5칸 세로 ${pieceLength}칸 모눈과 1칸 ${pieceLength}칸 직사각형 조각"><rect x="44" y="54" width="24" height="${cell * pieceLength}" style="fill:none"/>${Array.from({ length: pieceLength - 1 }, (_, index) => `<line x1="44" y1="${78 + index * cell}" x2="68" y2="${78 + index * cell}" stroke-dasharray="3 3"/>`).join("")}<g>${board}</g><rect x="110" y="54" width="120" height="${cell * pieceLength}" style="fill:none;stroke-width:3"/></svg>`;
   };
   const source42RhombiSvg = () => {
-    const lozenge = (x, y, index) => `<g data-rhombus-index="${index}" data-triangular-cells="${index * 2},0;${index * 2 + 1},0"><polygon points="${x},${y + 34} ${x + 20},${y} ${x + 60},${y} ${x + 40},${y + 34}" style="fill:#e6f2fb"/><line x1="${x + 20}" y1="${y}" x2="${x + 40}" y2="${y + 34}"/></g>`;
+    const lozenge = (x, y, index) => `<g data-rhombus-index="${index}" data-triangular-cells="${index * 2},0;${index * 2 + 1},0"><polygon points="${x},${y + 34} ${x + 20},${y} ${x + 60},${y} ${x + 40},${y + 34}" style="fill:#f0f0f0"/><line x1="${x + 20}" y1="${y}" x2="${x + 40}" y2="${y + 34}"/></g>`;
     return `<svg class="geometry-diagram source42-rhombi" viewBox="0 0 240 168" data-source42-polygon-diagram="three-congruent-rhombi" data-piece-count="3" data-unit-triangles="6" data-equivalence="rotate-reflect" aria-label="같은 마름모 조각 세 개"><g>${lozenge(24, 66, 0)}${lozenge(92, 66, 1)}${lozenge(160, 66, 2)}</g></svg>`;
   };
   const source42TPieceSquareSvg = () => {
-    const tPiece = (x, y, index) => `<g data-source-t-piece-index="${index}" data-cells="0,0;1,0;2,0;1,1">${[[0,0],[1,0],[2,0],[1,1]].map(([col,row]) => `<rect x="${x + col * 12}" y="${y + row * 12}" width="12" height="12" style="fill:#e6f2fb"/>`).join("")}</g>`;
+    const tPiece = (x, y, index) => `<g data-source-t-piece-index="${index}" data-cells="0,0;1,0;2,0;1,1">${[[0,0],[1,0],[2,0],[1,1]].map(([col,row]) => `<rect x="${x + col * 12}" y="${y + row * 12}" width="12" height="12" style="fill:#f0f0f0"/>`).join("")}</g>`;
     const covers = [[0,1,2,5], [3,6,7,11], [4,8,9,12], [10,13,14,15]];
     const colors = ["#ffffff", "#ffffff", "#ffffff", "#ffffff"]; // 원본처럼 조각 색칠 없이 경계선만
     const cell = 18, left = 166, top = 42;
@@ -2354,7 +2742,7 @@
       const piece = String.fromCharCode(65 + index);
       return `<g data-cover-boundary="${piece}" data-t-piece-index="${index}" data-piece-boundary="${piece}">${cover.map(value => { const row = Math.floor(value / 4), col = value % 4, x = left + col * cell, y = top + row * cell; return edge(row, col, 0, -1, x, y, x + cell, y) + edge(row, col, 1, 0, x + cell, y, x + cell, y + cell) + edge(row, col, 0, 1, x + cell, y + cell, x, y + cell) + edge(row, col, -1, 0, x, y + cell, x, y); }).join("")}</g>`;
     }).join("");
-    return `<svg class="geometry-diagram source42-t-piece-square" viewBox="0 0 280 168" data-source42-polygon-diagram="four-t-tetrominoes-square" data-piece-count="4" data-piece-cells="0,0;1,0;2,0;1,1" data-cover-cells="0,1,2,5|3,6,7,11|4,8,9,12|10,13,14,15" data-cover-count="4" data-cell-side-cm="3" data-target-rows="4" data-target-cols="4" data-square-cells="4x4" aria-label="ㅜ자 조각 네 개와 조각 경계가 표시된 4칸 4칸 정사각형"><g data-source-t-piece-index="0" data-cells="0,0;0,1;0,2;1,1">${[[0, 0], [0, 1], [0, 2], [1, 1]].map(([col, row]) => `<rect x="${52 + col * 18}" y="${60 + row * 18}" width="18" height="18" style="fill:#c9d0d5"/>`).join("")}</g><text x="128" y="90" style="font-size:20px">➡</text>${fill}<g style="fill:none;stroke:#174866;stroke-width:2">${boundaries}</g><rect x="${left}" y="${top}" width="${cell * 4}" height="${cell * 4}" data-outer-boundary="4x4-square" style="fill:none;stroke:#174866;stroke-width:3"/></svg>`;
+    return `<svg class="geometry-diagram source42-t-piece-square" viewBox="0 0 280 168" data-source42-polygon-diagram="four-t-tetrominoes-square" data-piece-count="4" data-piece-cells="0,0;1,0;2,0;1,1" data-cover-cells="0,1,2,5|3,6,7,11|4,8,9,12|10,13,14,15" data-cover-count="4" data-cell-side-cm="3" data-target-rows="4" data-target-cols="4" data-square-cells="4x4" aria-label="ㅜ자 조각 네 개와 조각 경계가 표시된 4칸 4칸 정사각형"><g data-source-t-piece-index="0" data-cells="0,0;0,1;0,2;1,1">${[[0, 0], [0, 1], [0, 2], [1, 1]].map(([col, row]) => `<rect x="${52 + col * 18}" y="${60 + row * 18}" width="18" height="18" style="fill:#cfcfcf"/>`).join("")}</g><text x="128" y="90" style="font-size:20px">➡</text>${fill}<g style="fill:none;stroke:#3f3f3f;stroke-width:2">${boundaries}</g><rect x="${left}" y="${top}" width="${cell * 4}" height="${cell * 4}" data-outer-boundary="4x4-square" style="fill:none;stroke:#3f3f3f;stroke-width:3"/></svg>`;
   };
   const polygonDiagonalSvg = (sides, mode = "fan") => {
     const points = regularPolygonPoints(sides);
@@ -2409,7 +2797,7 @@
       const row = Math.floor(index / cols);
       const column = index % cols;
       const selected = highlight === "checker" ? (row + column) % 2 === 0 : highlight === "border" ? row === 0 || column === 0 || row === rows - 1 || column === cols - 1 : false;
-      return '<rect x="' + (left + column * cell) + '" y="' + (top + row * cell) + '" width="' + cell + '" height="' + cell + '" style="fill:' + (selected ? "#dceffd" : "#ffffff") + '"/>';
+      return '<rect x="' + (left + column * cell) + '" y="' + (top + row * cell) + '" width="' + cell + '" height="' + cell + '" style="fill:' + (selected ? "#ebebeb" : "#ffffff") + '"/>';
     }).join("");
     return '<svg class="geometry-diagram tile-board" viewBox="0 0 240 164" data-tile-rows="' + rows + '" data-tile-cols="' + cols + '" data-tile-highlight="' + highlight + '" aria-label="' + rows + '행 ' + cols + '열 타일"><g>' + cells + '</g></svg>';
   };
@@ -2441,7 +2829,7 @@
     const piece = normalizeCells(cells);
     const miniWidth = Math.max(...piece.map(cellValue => cellValue[0])) + 1;
     const miniHeight = Math.max(...piece.map(cellValue => cellValue[1])) + 1;
-    const mini = piece.map(cellValue => '<rect x="' + (leftOrigin[0] + cellValue[0] * cell) + '" y="' + (leftOrigin[1] + (miniHeight - cellValue[1] - 1) * cell) + '" width="' + cell + '" height="' + cell + '" style="fill:#dceffd"/>').join("");
+    const mini = piece.map(cellValue => '<rect x="' + (leftOrigin[0] + cellValue[0] * cell) + '" y="' + (leftOrigin[1] + (miniHeight - cellValue[1] - 1) * cell) + '" width="' + cell + '" height="' + cell + '" style="fill:#ebebeb"/>').join("");
     const board = Array.from({ length: rows * cols }, (_, index) => {
       const row = Math.floor(index / cols);
       const column = index % cols;
@@ -3021,7 +3409,7 @@
       const end = project(model.points[second]);
       return `<line x1="${start[0]}" y1="${start[1]}" x2="${end[0]}" y2="${end[1]}"/>`;
     }).join("");
-    return `<svg class="geometry-diagram triangle-marked-square-grid" viewBox="0 0 240 228" data-points="${model.points.map(point => point.join(",")).join(";")}" data-segments="${model.segments.map(segment => segment.join("-")).join(",")}" data-marked="${model.marked.map(point => point.join(",")).join(";")}" aria-label="네 줄 네 칸 정사각형 격자에서 작은 삼각형 하나를 색칠한 도형"><g><polygon points="${marked}" style="fill:#b9c8d8;stroke:none"/>${lines}</g></svg>`;
+    return `<svg class="geometry-diagram triangle-marked-square-grid" viewBox="0 0 240 228" data-points="${model.points.map(point => point.join(",")).join(";")}" data-segments="${model.segments.map(segment => segment.join("-")).join(",")}" data-marked="${model.marked.map(point => point.join(",")).join(";")}" aria-label="네 줄 네 칸 정사각형 격자에서 작은 삼각형 하나를 색칠한 도형"><g><polygon points="${marked}" style="fill:#c5c5c5;stroke:none"/>${lines}</g></svg>`;
   };
   const triangleLayeredFanSvg = (rayCount, horizontalCount, layoutIndex) => {
     const apex = [114 + layoutIndex * 2.4, 14 + layoutIndex % 2 * 2];
@@ -4305,16 +4693,16 @@
     const height = margin * 2 + rows * cell;
     const px = x => margin + x * cell;
     const py = y => margin + y * cell;
-    const gridStyle = "fill:none;stroke:#c3d0db;stroke-width:1";
+    const gridStyle = "fill:none;stroke:#cecece;stroke-width:1";
     const grid = Array.from({ length: cols + 1 }, (_, index) => `<line style="${gridStyle}" x1="${px(index)}" y1="${py(0)}" x2="${px(index)}" y2="${py(rows)}"/>`).join("") + Array.from({ length: rows + 1 }, (_, index) => `<line style="${gridStyle}" x1="${px(0)}" y1="${py(index)}" x2="${px(cols)}" y2="${py(index)}"/>`).join("");
-    const axisStyle = "fill:none;stroke:#d99b16;stroke-width:2.5;stroke-dasharray:6 4";
+    const axisStyle = "fill:none;stroke:#222222;stroke-width:2.5;stroke-dasharray:6 4";
     const axisMarkup = axis === "vertical"
       ? `<line style="${axisStyle}" x1="${px(axisAt)}" y1="${py(0) - 12}" x2="${px(axisAt)}" y2="${py(rows) + 8}"/><text x="${px(axisAt)}" y="${py(0) - 16}">가</text>`
       : `<line style="${axisStyle}" x1="${px(0) - 12}" y1="${py(axisAt)}" x2="${px(cols) + 8}" y2="${py(axisAt)}"/><text x="${px(0) - 16}" y="${py(axisAt)}">가</text>`;
     const cx = shape.reduce((sum, point) => sum + point.x, 0) / shape.length;
     const cy = shape.reduce((sum, point) => sum + point.y, 0) / shape.length;
-    const polygon = `<polygon style="fill:#e8f2f8;stroke:#294963;stroke-width:2" points="${shape.map(point => `${px(point.x)},${py(point.y)}`).join(" ")}"/>`;
-    const dot = (point, dx, dy) => `<circle style="fill:#163853;stroke:none" cx="${px(point.x)}" cy="${py(point.y)}" r="3.2"/><text x="${(px(point.x) + dx).toFixed(1)}" y="${(py(point.y) + dy).toFixed(1)}">${point.label}</text>`;
+    const polygon = `<polygon style="fill:#f0f0f0;stroke:#444444;stroke-width:2" points="${shape.map(point => `${px(point.x)},${py(point.y)}`).join(" ")}"/>`;
+    const dot = (point, dx, dy) => `<circle style="fill:#323232;stroke:none" cx="${px(point.x)}" cy="${py(point.y)}" r="3.2"/><text x="${(px(point.x) + dx).toFixed(1)}" y="${(py(point.y) + dy).toFixed(1)}">${point.label}</text>`;
     const along = axis === "vertical" ? "y" : "x";
     const across = axis === "vertical" ? "x" : "y";
     const onAxis = shape.filter(point => point[across] === axisAt).map(point => point[along]);
@@ -4408,7 +4796,7 @@
     const squares = Array.from({ length: shown }, (_, index) => `<rect class="shape-fill" x="${(startX + index * step).toFixed(1)}" y="${(startY + index * step).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}"/>`).join("");
     const continuationX = startX + shown * step;
     const continuationY = startY + shown * step;
-    return `<svg class="geometry-diagram decimal-square-stack" viewBox="0 0 260 190" data-square-stack="${side},${count},${offset},${target}" aria-label="한 변이 ${decimal(side, 2)}cm인 정사각형 ${count}장을 가로와 세로로 각각 ${decimal(offset, 2)}cm씩 옮겨 겹쳐 놓은 그림"><g>${squares}</g>${count > shown ? `<line class="crease" x1="${(continuationX - step / 2).toFixed(1)}" y1="${(continuationY - step / 2).toFixed(1)}" x2="${(continuationX + 22).toFixed(1)}" y2="${(continuationY + 22).toFixed(1)}"/><text x="${(continuationX + 30).toFixed(1)}" y="${(continuationY + 30).toFixed(1)}">…</text>` : ""}<path class="dimension-arc" d="M${startX} ${startY - 2} Q${(startX + size / 2).toFixed(1)} ${startY - 16} ${(startX + size).toFixed(1)} ${startY - 2}" fill="none" stroke="#55524d" stroke-width="1" stroke-dasharray="4 3"/><text x="${(startX + size / 2).toFixed(1)}" y="${startY - 12}" text-anchor="middle">${decimal(side, 2)}cm</text></svg>`;
+    return `<svg class="geometry-diagram decimal-square-stack" viewBox="0 0 260 190" data-square-stack="${side},${count},${offset},${target}" aria-label="한 변이 ${decimal(side, 2)}cm인 정사각형 ${count}장을 가로와 세로로 각각 ${decimal(offset, 2)}cm씩 옮겨 겹쳐 놓은 그림"><g>${squares}</g>${count > shown ? `<line class="crease" x1="${(continuationX - step / 2).toFixed(1)}" y1="${(continuationY - step / 2).toFixed(1)}" x2="${(continuationX + 22).toFixed(1)}" y2="${(continuationY + 22).toFixed(1)}"/><text x="${(continuationX + 30).toFixed(1)}" y="${(continuationY + 30).toFixed(1)}">…</text>` : ""}<path class="dimension-arc" d="M${startX} ${startY - 2} Q${(startX + size / 2).toFixed(1)} ${startY - 16} ${(startX + size).toFixed(1)} ${startY - 2}" fill="none" stroke="#525252" stroke-width="1" stroke-dasharray="4 3"/><text x="${(startX + size / 2).toFixed(1)}" y="${startY - 12}" text-anchor="middle">${decimal(side, 2)}cm</text></svg>`;
   };
 
   const decimalEvidence = (kind, values, extra = "") => `<span hidden data-decimal-kind="${kind}" data-values="${values.join(",")}" ${extra}></span>`;
@@ -4759,7 +5147,7 @@
   const cornerCutBoxSvg = ({ width, height, cut }) => `<svg class="geometry-diagram corner-cut-box" style="display:block;width:min(300px,100%);height:auto;margin:10px auto" viewBox="0 0 280 170" data-corner-cut="${width},${height},${cut}" aria-label="모서리에서 같은 크기의 정사각형을 잘라 접는 종이"><rect class="shape-fill" x="42" y="27" width="166" height="112"/><g class="cutout-fill">${[[42, 27], [208 - 24, 27], [42, 139 - 24], [208 - 24, 139 - 24]].map(([x, y]) => `<rect x="${x}" y="${y}" width="24" height="24"/>`).join("")}</g><line class="folded" x1="66" y1="27" x2="66" y2="139"/><line class="folded" x1="184" y1="27" x2="184" y2="139"/><line class="folded" x1="42" y1="51" x2="208" y2="51"/><line class="folded" x1="42" y1="115" x2="208" y2="115"/><text x="102" y="162">${width}cm × ${height}cm, 모서리 ${cut}cm</text></svg>`;
   // 2026-11-30 원본 양식: 꼭짓점 점·정답 경로 강조 없이 이름만 쓴다. 굵게 표시할 모서리 AB는 검고 굵게.
   const cuboidEdgeRouteSvg = ({ a, b, c }) => `<svg class="geometry-diagram cuboid-edge-route" style="display:block;width:min(300px,100%);height:auto;margin:10px auto" viewBox="0 0 260 176" data-edge-route="${a},${b},${c}" aria-label="서로 마주 보는 꼭짓점을 모서리만 따라 잇는 직육면체"><polygon class="shape-fill" points="48,62 164,62 214,30 98,30"/><polygon class="highlight-fill" points="48,62 164,62 164,142 48,142"/><polygon class="shape-fill" points="164,62 214,30 214,110 164,142"/><text x="38" y="154">A</text><text x="222" y="26">B</text><text x="104" y="160">${a}cm</text><text x="192" y="136">${b}cm</text><text x="218" y="72">${c}cm</text></svg>`;
-  const cuboidEdgeRelationSvg = ({ a, b, c }) => `<svg class="geometry-diagram cuboid-edge-relation" style="display:block;width:min(300px,100%);height:auto;margin:10px auto" viewBox="0 0 260 176" data-edge-relation="${a},${b},${c}" aria-label="한 모서리만 굵게 표시한 직육면체"><polygon class="shape-fill" points="48,62 164,62 214,30 98,30"/><polygon class="highlight-fill" points="48,62 164,62 164,142 48,142"/><polygon class="shape-fill" points="164,62 214,30 214,110 164,142"/><polyline class="crease" points="48,142 98,110 214,110"/><line class="crease" x1="98" y1="30" x2="98" y2="110"/><line x1="48" y1="142" x2="164" y2="142" style="stroke:#191511;stroke-width:4"/><text x="38" y="154">A</text><text x="172" y="154">B</text><text x="104" y="170">${a}cm</text><text x="198" y="136">${b}cm</text><text x="218" y="72">${c}cm</text></svg>`;
+  const cuboidEdgeRelationSvg = ({ a, b, c }) => `<svg class="geometry-diagram cuboid-edge-relation" style="display:block;width:min(300px,100%);height:auto;margin:10px auto" viewBox="0 0 260 176" data-edge-relation="${a},${b},${c}" aria-label="한 모서리만 굵게 표시한 직육면체"><polygon class="shape-fill" points="48,62 164,62 214,30 98,30"/><polygon class="highlight-fill" points="48,62 164,62 164,142 48,142"/><polygon class="shape-fill" points="164,62 214,30 214,110 164,142"/><polyline class="crease" points="48,142 98,110 214,110"/><line class="crease" x1="98" y1="30" x2="98" y2="110"/><line x1="48" y1="142" x2="164" y2="142" style="stroke:#161616;stroke-width:4"/><text x="38" y="154">A</text><text x="172" y="154">B</text><text x="104" y="170">${a}cm</text><text x="198" y="136">${b}cm</text><text x="218" y="72">${c}cm</text></svg>`;
   // 2026-11-30 교재(예제 1-4) 그림처럼 세 방향의 끈을 각 면 가운데 선으로 그리고, 설명 글귀("서로 다른 세 방향의 끈", "끈") 없이 길이는 점선 호로 쓴다.
   const loopCuboidSvg = ({ a, b, c, showDimensions = true }) => `<svg class="geometry-diagram cuboid-loops" style="display:block;width:min(300px,100%);height:auto;margin:8px auto" viewBox="20 10 240 170" data-loop-cuboid="${a},${b},${c}" data-loop-count="3" aria-label="서로 다른 세 방향으로 끈을 두른 직육면체"><polygon class="shape-fill" points="48,66 164,66 214,34 98,34"/><polygon class="highlight-fill" points="48,66 164,66 164,146 48,146"/><polygon class="shape-fill" points="164,66 214,34 214,114 164,146"/><path d="M48 106 H164 L214 74 M106 146 V66 L156 34 M73 50 H189 V130" style="fill:none;stroke:#222;stroke-width:1.6"/>${showDimensions ? `${svgDimensionArc({ x1: 164, y1: 146, x2: 48, y2: 146, bulge: 9 })}<text x="106" y="172" text-anchor="middle">${a}cm</text>${svgDimensionArc({ x1: 214, y1: 114, x2: 164, y2: 146, bulge: 7 })}<text x="212" y="148">${b}cm</text>${svgDimensionArc({ x1: 214, y1: 34, x2: 214, y2: 114, bulge: 7 })}<text x="226" y="78">${c}cm</text>` : ""}</svg>`;
   const stackedBoxLoopSvg = ({ width, stack }) => {
@@ -4965,7 +5353,7 @@
     const foot = [(left[0] + middle[0]) / 2, (left[1] + middle[1]) / 2];
     const center = [(apex[0] + left[0] + middle[0]) / 3, (apex[1] + left[1] + middle[1]) / 3];
     const slantText = [foot[0] * 0.62 + apex[0] * 0.38, foot[1] * 0.62 + apex[1] * 0.38];
-    return `<svg class="geometry-diagram pyramid-kite-net" viewBox="0 0 240 172" data-pyramid-kite="${base},${slant},${lateral}" aria-label="사각뿔의 이웃한 두 옆면을 펼친 그림"><polygon class="shape-fill" points="${g6rPoints([apex, left, middle])}"/><polygon class="shape-fill" points="${g6rPoints([apex, middle, right])}"/><line class="crease" x1="${g6rNum(apex[0])}" y1="${g6rNum(apex[1])}" x2="${g6rNum(foot[0])}" y2="${g6rNum(foot[1])}"/>${g6rRightMark(foot, apex, middle, 7)}${g6rArc(left, middle, `${base}cm`, center, 7)}${g6rArc(apex, left, `${lateral}cm`, center, 8)}<text x="${g6rNum(slantText[0])}" y="${g6rNum(slantText[1])}" style="paint-order:stroke;stroke:#e8f2f8;stroke-width:4px">${slant}cm</text><text x="${g6rNum(apex[0])}" y="${g6rNum(apex[1] - 11)}">ㄱ</text><text x="${g6rNum(left[0] - 10)}" y="${g6rNum(left[1] + 2)}">ㄴ</text><text x="${g6rNum(middle[0])}" y="${g6rNum(middle[1] + 12)}">ㄷ</text><text x="${g6rNum(right[0] + 10)}" y="${g6rNum(right[1] + 2)}">ㄹ</text></svg>`;
+    return `<svg class="geometry-diagram pyramid-kite-net" viewBox="0 0 240 172" data-pyramid-kite="${base},${slant},${lateral}" aria-label="사각뿔의 이웃한 두 옆면을 펼친 그림"><polygon class="shape-fill" points="${g6rPoints([apex, left, middle])}"/><polygon class="shape-fill" points="${g6rPoints([apex, middle, right])}"/><line class="crease" x1="${g6rNum(apex[0])}" y1="${g6rNum(apex[1])}" x2="${g6rNum(foot[0])}" y2="${g6rNum(foot[1])}"/>${g6rRightMark(foot, apex, middle, 7)}${g6rArc(left, middle, `${base}cm`, center, 7)}${g6rArc(apex, left, `${lateral}cm`, center, 8)}<text x="${g6rNum(slantText[0])}" y="${g6rNum(slantText[1])}" style="paint-order:stroke;stroke:#f0f0f0;stroke-width:4px">${slant}cm</text><text x="${g6rNum(apex[0])}" y="${g6rNum(apex[1] - 11)}">ㄱ</text><text x="${g6rNum(left[0] - 10)}" y="${g6rNum(left[1] + 2)}">ㄴ</text><text x="${g6rNum(middle[0])}" y="${g6rNum(middle[1] + 12)}">ㄷ</text><text x="${g6rNum(right[0] + 10)}" y="${g6rNum(right[1] + 2)}">ㄹ</text></svg>`;
   };
   const g6rTetraStripSvg = ({ edge, start }) => {
     const side = 58, rowHeight = side * Math.sqrt(3) / 2, left = 47, bottom = 124;
@@ -5009,7 +5397,7 @@
     const waterEdge = draw(world([width - edge, 0]));
     const center = [(bottomLeft[0] + topRight[0]) / 2, (bottomLeft[1] + topRight[1]) / 2];
     const waterCenter = [(waterEdge[0] + bottomRight[0] + topRight[0]) / 3, (waterEdge[1] + bottomRight[1] + topRight[1]) / 3];
-    return `<svg class="geometry-diagram cuboid-diagram tilted-tank" viewBox="0 0 240 172" data-tilted-tank="${width},${height},${edge}" aria-label="기울인 뒤 앞에서 본 수조"><line style="stroke:#8ca4b8" x1="${g6rNum(bottomRight[0] - 28)}" y1="${ground}" x2="${g6rNum(Math.min(230, bottomRight[0] + 60))}" y2="${ground}"/><polygon class="highlight-fill" points="${g6rPoints([waterEdge, bottomRight, topRight])}"/><polygon points="${g6rPoints([bottomLeft, bottomRight, topRight, topLeft])}"/><line class="folded" x1="${g6rNum(waterEdge[0])}" y1="${g6rNum(waterEdge[1])}" x2="${g6rNum(topRight[0])}" y2="${g6rNum(topRight[1])}"/><text x="${g6rNum(waterCenter[0])}" y="${g6rNum(waterCenter[1])}">물</text>${g6rArc(topLeft, topRight, `${width}cm`, center, 8)}${g6rArc(bottomRight, topRight, `${height}cm`, center, 8)}${g6rArc(waterEdge, bottomRight, `${edge}cm`, center, 8)}<text x="120" y="164">기울인 뒤 앞에서 본 모양</text></svg>`;
+    return `<svg class="geometry-diagram cuboid-diagram tilted-tank" viewBox="0 0 240 172" data-tilted-tank="${width},${height},${edge}" aria-label="기울인 뒤 앞에서 본 수조"><line style="stroke:#a0a0a0" x1="${g6rNum(bottomRight[0] - 28)}" y1="${ground}" x2="${g6rNum(Math.min(230, bottomRight[0] + 60))}" y2="${ground}"/><polygon class="highlight-fill" points="${g6rPoints([waterEdge, bottomRight, topRight])}"/><polygon points="${g6rPoints([bottomLeft, bottomRight, topRight, topLeft])}"/><line class="folded" x1="${g6rNum(waterEdge[0])}" y1="${g6rNum(waterEdge[1])}" x2="${g6rNum(topRight[0])}" y2="${g6rNum(topRight[1])}"/><text x="${g6rNum(waterCenter[0])}" y="${g6rNum(waterCenter[1])}">물</text>${g6rArc(topLeft, topRight, `${width}cm`, center, 8)}${g6rArc(bottomRight, topRight, `${height}cm`, center, 8)}${g6rArc(waterEdge, bottomRight, `${edge}cm`, center, 8)}<text x="120" y="164">기울인 뒤 앞에서 본 모양</text></svg>`;
   };
   const decimalDivisionEvidence = (kind, values) => `<span hidden data-decimal-division-kind="${kind}" data-values="${values.join(",")}"></span>`;
   const decimalNumberLineSvg = ({ start, end, intervals, targetIndex }) => {
@@ -5082,9 +5470,9 @@
   const cs6Angle = (cx, cy, from, to, label, radius = 16) => {
     const sweep = ((to - from) % 360 + 360) % 360 || 360;
     const [lx, ly] = cs6Point(cx, cy, radius + 13, from + sweep / 2);
-    return `<path class="angle-arc" style="fill:none;stroke:#294963;stroke-width:1.4" d="${cs6ArcPath(cx, cy, radius, from, to)}"/><text x="${cs6f(lx)}" y="${cs6f(ly)}">${label}</text>`;
+    return `<path class="angle-arc" style="fill:none;stroke:#444444;stroke-width:1.4" d="${cs6ArcPath(cx, cy, radius, from, to)}"/><text x="${cs6f(lx)}" y="${cs6f(ly)}">${label}</text>`;
   };
-  const cs6RightMark = (x, y, dx, dy, size = 8) => `<path style="fill:none;stroke:#294963;stroke-width:1.2" d="M${cs6f(x + dx * size)} ${cs6f(y)} L${cs6f(x + dx * size)} ${cs6f(y + dy * size)} L${cs6f(x)} ${cs6f(y + dy * size)}"/>`;
+  const cs6RightMark = (x, y, dx, dy, size = 8) => `<path style="fill:none;stroke:#444444;stroke-width:1.2" d="M${cs6f(x + dx * size)} ${cs6f(y)} L${cs6f(x + dx * size)} ${cs6f(y + dy * size)} L${cs6f(x)} ${cs6f(y + dy * size)}"/>`;
   const circlePointsSvg = ({ points, gaps = 1, polygon = false }) => {
     const cx = 140, cy = 88, radius = 62;
     const positions = Array.from({ length: points }, (_, index) => {
@@ -5093,7 +5481,7 @@
     });
     const dots = positions.map(([x, y], index) => `<circle class="${index === 0 || index === gaps ? "highlight-fill" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4"/>`).join("");
     const [startX, startY] = positions[0], [endX, endY] = positions[gaps];
-    const sides = polygon ? `<polygon style="fill:none;stroke:#294963;stroke-width:1.6" points="${positions.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}"/>` : "";
+    const sides = polygon ? `<polygon style="fill:none;stroke:#444444;stroke-width:1.6" points="${positions.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}"/>` : "";
     const arc = cs6Angle(cx, cy, 90 - 360 * gaps / points, 90, "?", 15);
     return `<svg class="geometry-diagram" viewBox="0 0 280 180" data-circle-points="${points},${gaps}" aria-label="원주를 같은 간격의 점 ${points}개로 나눈 그림"><circle class="shape-fill" cx="${cx}" cy="${cy}" r="${radius}"/>${sides}<line class="folded" x1="${cx}" y1="${cy}" x2="${startX.toFixed(1)}" y2="${startY.toFixed(1)}"/><line class="folded" x1="${cx}" y1="${cy}" x2="${endX.toFixed(1)}" y2="${endY.toFixed(1)}"/>${arc}${dots}<circle class="highlight-fill" cx="${cx}" cy="${cy}" r="3"/><text x="140" y="169">원주를 ${points}등분</text></svg>`;
   };
@@ -5102,7 +5490,7 @@
     const measure = isDiameter
       ? `<line class="folded" x1="${cx - radius}" y1="${cy}" x2="${cx + radius}" y2="${cy}"/>${cs6Dim(cx - radius, cy, cx + radius, cy, `${value}cm`, 10)}`
       : `<line class="folded" x1="${cx}" y1="${cy}" x2="${cx + radius}" y2="${cy}"/>${cs6Dim(cx, cy, cx + radius, cy, `${value}cm`, 8)}`;
-    return `<svg class="geometry-diagram" viewBox="0 0 280 180" data-wheel="${value},${isDiameter ? "diameter" : "radius"}" aria-label="곧게 굴러간 바퀴"><line x1="14" y1="${groundY}" x2="266" y2="${groundY}"/><circle class="shape-fill" cx="${cx}" cy="${cy}" r="${radius}"/><circle cx="${endX}" cy="${cy}" r="${radius}" style="fill:none;stroke:#8ca4b8;stroke-width:1.4;stroke-dasharray:4 4"/><circle class="highlight-fill" cx="${cx}" cy="${cy}" r="3"/>${measure}<line x1="${cx}" y1="${groundY - 5}" x2="${cx}" y2="${groundY + 5}"/><line x1="${endX}" y1="${groundY - 5}" x2="${endX}" y2="${groundY + 5}"/>${cs6Dim(endX, groundY, cx, groundY, distanceLabel, 12)}</svg>`;
+    return `<svg class="geometry-diagram" viewBox="0 0 280 180" data-wheel="${value},${isDiameter ? "diameter" : "radius"}" aria-label="곧게 굴러간 바퀴"><line x1="14" y1="${groundY}" x2="266" y2="${groundY}"/><circle class="shape-fill" cx="${cx}" cy="${cy}" r="${radius}"/><circle cx="${endX}" cy="${cy}" r="${radius}" style="fill:none;stroke:#a0a0a0;stroke-width:1.4;stroke-dasharray:4 4"/><circle class="highlight-fill" cx="${cx}" cy="${cy}" r="3"/>${measure}<line x1="${cx}" y1="${groundY - 5}" x2="${cx}" y2="${groundY + 5}"/><line x1="${endX}" y1="${groundY - 5}" x2="${endX}" y2="${groundY + 5}"/>${cs6Dim(endX, groundY, cx, groundY, distanceLabel, 12)}</svg>`;
   };
   const locusDiagramSvg = ({ kind, a, b, r }) => {
     if (kind === "rectangle") {
@@ -5111,39 +5499,39 @@
       const left = 140 - width / 2, top = 100 - height / 2, right = left + width, bottom = top + height;
       const path = `M${cs6f(left)} ${cs6f(top - gap)} H${cs6f(right)} A${cs6f(gap)} ${cs6f(gap)} 0 0 1 ${cs6f(right + gap)} ${cs6f(top)} V${cs6f(bottom)} A${cs6f(gap)} ${cs6f(gap)} 0 0 1 ${cs6f(right)} ${cs6f(bottom + gap)} H${cs6f(left)} A${cs6f(gap)} ${cs6f(gap)} 0 0 1 ${cs6f(left - gap)} ${cs6f(bottom)} V${cs6f(top)} A${cs6f(gap)} ${cs6f(gap)} 0 0 1 ${cs6f(left)} ${cs6f(top - gap)} Z`;
       const wheelX = left + width * 0.3, wheelY = top - gap;
-      return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-locus="rectangle,${a},${b},${r}" aria-label="직사각형 바깥을 따라 구르는 원과 원의 중심이 지나간 길"><rect class="shape-fill" x="${cs6f(left)}" y="${cs6f(top)}" width="${cs6f(width)}" height="${cs6f(height)}"/><circle class="highlight-fill" cx="${cs6f(wheelX)}" cy="${cs6f(wheelY)}" r="${cs6f(gap)}" style="stroke:#294963;stroke-width:1.6"/><path class="folded" style="fill:none" d="${path}"/><line x1="${cs6f(wheelX)}" y1="${cs6f(wheelY)}" x2="${cs6f(wheelX + gap)}" y2="${cs6f(wheelY)}" style="stroke-width:1.4"/><circle cx="${cs6f(wheelX)}" cy="${cs6f(wheelY)}" r="2.2" style="fill:#294963"/><text class="svg-measure-text" x="${cs6f(wheelX + gap + 6)}" y="${cs6f(wheelY - gap - 4)}">반지름 ${r}cm</text>${cs6Dim(left, bottom, right, bottom, `${a}cm`, 9)}${cs6Dim(right, bottom, right, top, `${b}cm`, 9)}</svg>`;
+      return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-locus="rectangle,${a},${b},${r}" aria-label="직사각형 바깥을 따라 구르는 원과 원의 중심이 지나간 길"><rect class="shape-fill" x="${cs6f(left)}" y="${cs6f(top)}" width="${cs6f(width)}" height="${cs6f(height)}"/><circle class="highlight-fill" cx="${cs6f(wheelX)}" cy="${cs6f(wheelY)}" r="${cs6f(gap)}" style="stroke:#444444;stroke-width:1.6"/><path class="folded" style="fill:none" d="${path}"/><line x1="${cs6f(wheelX)}" y1="${cs6f(wheelY)}" x2="${cs6f(wheelX + gap)}" y2="${cs6f(wheelY)}" style="stroke-width:1.4"/><circle cx="${cs6f(wheelX)}" cy="${cs6f(wheelY)}" r="2.2" style="fill:#444444"/><text class="svg-measure-text" x="${cs6f(wheelX + gap + 6)}" y="${cs6f(wheelY - gap - 4)}">반지름 ${r}cm</text>${cs6Dim(left, bottom, right, bottom, `${a}cm`, 9)}${cs6Dim(right, bottom, right, top, `${b}cm`, 9)}</svg>`;
     }
     if (kind === "pivot") {
       const cx = 140, cy = 98, radius = 64;
       const [ax, ay] = cs6Point(cx, cy, radius, 0), [bx, by] = cs6Point(cx, cy, radius, b);
-      return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-locus="pivot,${a},${b}" aria-label="한 끝점을 중심으로 ${b}° 회전한 선분과 다른 끝점이 움직인 길"><path class="folded" style="fill:none" d="${cs6ArcPath(cx, cy, radius, 0, b)}"/><line x1="${cx}" y1="${cy}" x2="${cs6f(ax)}" y2="${cs6f(ay)}"/><line x1="${cx}" y1="${cy}" x2="${cs6f(bx)}" y2="${cs6f(by)}" style="stroke-dasharray:6 4"/>${cs6Angle(cx, cy, 0, b, `${b}°`, 16)}<circle cx="${cx}" cy="${cy}" r="3" style="fill:#294963"/><circle cx="${cs6f(ax)}" cy="${cs6f(ay)}" r="3" style="fill:#294963"/><circle cx="${cs6f(bx)}" cy="${cs6f(by)}" r="3" style="fill:#294963"/>${cs6Dim(cx, cy, ax, ay, `${a}cm`, -9)}</svg>`;
+      return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-locus="pivot,${a},${b}" aria-label="한 끝점을 중심으로 ${b}° 회전한 선분과 다른 끝점이 움직인 길"><path class="folded" style="fill:none" d="${cs6ArcPath(cx, cy, radius, 0, b)}"/><line x1="${cx}" y1="${cy}" x2="${cs6f(ax)}" y2="${cs6f(ay)}"/><line x1="${cx}" y1="${cy}" x2="${cs6f(bx)}" y2="${cs6f(by)}" style="stroke-dasharray:6 4"/>${cs6Angle(cx, cy, 0, b, `${b}°`, 16)}<circle cx="${cx}" cy="${cy}" r="3" style="fill:#444444"/><circle cx="${cs6f(ax)}" cy="${cs6f(ay)}" r="3" style="fill:#444444"/><circle cx="${cs6f(bx)}" cy="${cs6f(by)}" r="3" style="fill:#444444"/>${cs6Dim(cx, cy, ax, ay, `${a}cm`, -9)}</svg>`;
     }
     const scale = Math.min(218 / (r + a), 148 / (r + b));
     const rope = r * scale, width = a * scale, height = b * scale;
     const cx = 136 - (width - rope) / 2, cy = 96 - (height - rope) / 2;
     const [tx, ty] = cs6Point(cx, cy, rope, 135);
-    return `<svg class="geometry-diagram" viewBox="0 0 280 200" data-locus="tether,${a},${b},${r}" aria-label="직사각형 우리의 꼭짓점에 묶인 동물이 움직일 수 있는 범위"><path class="highlight-fill" style="stroke:#294963;stroke-width:1.6" d="M${cs6f(cx)} ${cs6f(cy)} L${cs6f(cx + rope)} ${cs6f(cy)} A${cs6f(rope)} ${cs6f(rope)} 0 1 0 ${cs6f(cx)} ${cs6f(cy + rope)} Z"/><rect class="shape-fill" x="${cs6f(cx)}" y="${cs6f(cy)}" width="${cs6f(width)}" height="${cs6f(height)}"/><text x="${cs6f(cx + width / 2)}" y="${cs6f(cy + height / 2)}">우리</text><line class="folded" x1="${cs6f(cx)}" y1="${cs6f(cy)}" x2="${cs6f(tx)}" y2="${cs6f(ty)}"/><circle cx="${cs6f(cx)}" cy="${cs6f(cy)}" r="3" style="fill:#294963"/>${cs6Dim(cx, cy, tx, ty, `${r}m`, 9)}${cs6Dim(cx, cy + height, cx + width, cy + height, `${a}m`, -9)}${cs6Dim(cx + width, cy + height, cx + width, cy, `${b}m`, -9)}</svg>`;
+    return `<svg class="geometry-diagram" viewBox="0 0 280 200" data-locus="tether,${a},${b},${r}" aria-label="직사각형 우리의 꼭짓점에 묶인 동물이 움직일 수 있는 범위"><path class="highlight-fill" style="stroke:#444444;stroke-width:1.6" d="M${cs6f(cx)} ${cs6f(cy)} L${cs6f(cx + rope)} ${cs6f(cy)} A${cs6f(rope)} ${cs6f(rope)} 0 1 0 ${cs6f(cx)} ${cs6f(cy + rope)} Z"/><rect class="shape-fill" x="${cs6f(cx)}" y="${cs6f(cy)}" width="${cs6f(width)}" height="${cs6f(height)}"/><text x="${cs6f(cx + width / 2)}" y="${cs6f(cy + height / 2)}">우리</text><line class="folded" x1="${cs6f(cx)}" y1="${cs6f(cy)}" x2="${cs6f(tx)}" y2="${cs6f(ty)}"/><circle cx="${cs6f(cx)}" cy="${cs6f(cy)}" r="3" style="fill:#444444"/>${cs6Dim(cx, cy, tx, ty, `${r}m`, 9)}${cs6Dim(cx, cy + height, cx + width, cy + height, `${a}m`, -9)}${cs6Dim(cx + width, cy + height, cx + width, cy, `${b}m`, -9)}</svg>`;
   };
   // 세운 원기둥: 아랫면의 뒤쪽 반은 점선
   const cylinderUprightSvg = ({ radius, height, radiusLabel, heightLabel, title = "원기둥" }) => {
     const scale = Math.min(70 / radius, 120 / height);
     const rx = radius * scale, ry = Math.max(8, rx * 0.3), h = height * scale;
     const cx = 130, top = 100 - h / 2, bottom = top + h;
-    return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-cylinder="${radius},${height}" aria-label="${title}"><path class="shape-fill" d="M${cs6f(cx - rx)} ${cs6f(top)} V${cs6f(bottom)} A${cs6f(rx)} ${cs6f(ry)} 0 0 0 ${cs6f(cx + rx)} ${cs6f(bottom)} V${cs6f(top)} Z"/><ellipse class="shape-fill" cx="${cx}" cy="${cs6f(top)}" rx="${cs6f(rx)}" ry="${cs6f(ry)}" style="stroke:#294963;stroke-width:2"/><path style="fill:none;stroke:#8ca4b8;stroke-width:1.4;stroke-dasharray:4 4" d="M${cs6f(cx - rx)} ${cs6f(bottom)} A${cs6f(rx)} ${cs6f(ry)} 0 0 1 ${cs6f(cx + rx)} ${cs6f(bottom)}"/><line x1="${cx}" y1="${cs6f(top)}" x2="${cs6f(cx + rx)}" y2="${cs6f(top)}" style="stroke-width:1.4"/><circle cx="${cx}" cy="${cs6f(top)}" r="2.2" style="fill:#294963"/>${cs6Dim(cx, top, cx + rx, top, radiusLabel, ry + 4)}${cs6Dim(cx + rx, bottom, cx + rx, top, heightLabel, -10)}</svg>`;
+    return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-cylinder="${radius},${height}" aria-label="${title}"><path class="shape-fill" d="M${cs6f(cx - rx)} ${cs6f(top)} V${cs6f(bottom)} A${cs6f(rx)} ${cs6f(ry)} 0 0 0 ${cs6f(cx + rx)} ${cs6f(bottom)} V${cs6f(top)} Z"/><ellipse class="shape-fill" cx="${cx}" cy="${cs6f(top)}" rx="${cs6f(rx)}" ry="${cs6f(ry)}" style="stroke:#444444;stroke-width:2"/><path style="fill:none;stroke:#a0a0a0;stroke-width:1.4;stroke-dasharray:4 4" d="M${cs6f(cx - rx)} ${cs6f(bottom)} A${cs6f(rx)} ${cs6f(ry)} 0 0 1 ${cs6f(cx + rx)} ${cs6f(bottom)}"/><line x1="${cx}" y1="${cs6f(top)}" x2="${cs6f(cx + rx)}" y2="${cs6f(top)}" style="stroke-width:1.4"/><circle cx="${cx}" cy="${cs6f(top)}" r="2.2" style="fill:#444444"/>${cs6Dim(cx, top, cx + rx, top, radiusLabel, ry + 4)}${cs6Dim(cx + rx, bottom, cx + rx, top, heightLabel, -10)}</svg>`;
   };
   // 옆으로 누운 원기둥(롤러): 폭은 원기둥의 길이
   const rollerSvg = ({ radius, width }) => {
     const scale = Math.min(150 / width, 52 / radius);
     const ry = radius * scale, rx = Math.max(8, ry * 0.32), w = width * scale;
     const left = 140 - w / 2, right = left + w, cy = 92;
-    return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-roller="${radius},${width}" aria-label="원기둥 모양 롤러"><path class="shape-fill" d="M${cs6f(left)} ${cs6f(cy - ry)} H${cs6f(right)} V${cs6f(cy + ry)} H${cs6f(left)} A${cs6f(rx)} ${cs6f(ry)} 0 0 1 ${cs6f(left)} ${cs6f(cy - ry)} Z" style="stroke:none"/><line x1="${cs6f(left)}" y1="${cs6f(cy - ry)}" x2="${cs6f(right)}" y2="${cs6f(cy - ry)}"/><line x1="${cs6f(left)}" y1="${cs6f(cy + ry)}" x2="${cs6f(right)}" y2="${cs6f(cy + ry)}"/><path style="fill:none;stroke:#294963;stroke-width:2" d="M${cs6f(left)} ${cs6f(cy - ry)} A${cs6f(rx)} ${cs6f(ry)} 0 0 0 ${cs6f(left)} ${cs6f(cy + ry)}"/><path style="fill:none;stroke:#8ca4b8;stroke-width:1.4;stroke-dasharray:4 4" d="M${cs6f(left)} ${cs6f(cy - ry)} A${cs6f(rx)} ${cs6f(ry)} 0 0 1 ${cs6f(left)} ${cs6f(cy + ry)}"/><ellipse class="shape-fill" cx="${cs6f(right)}" cy="${cy}" rx="${cs6f(rx)}" ry="${cs6f(ry)}" style="stroke:#294963;stroke-width:2"/><line x1="${cs6f(right)}" y1="${cy}" x2="${cs6f(right)}" y2="${cs6f(cy - ry)}" style="stroke-width:1.4"/><circle cx="${cs6f(right)}" cy="${cy}" r="2.2" style="fill:#294963"/>${cs6Dim(right, cy, right, cy - ry, `${radius}cm`, -(rx + 10))}${cs6Dim(right, cy + ry, left, cy + ry, `폭 ${width}cm`, 10)}</svg>`;
+    return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-roller="${radius},${width}" aria-label="원기둥 모양 롤러"><path class="shape-fill" d="M${cs6f(left)} ${cs6f(cy - ry)} H${cs6f(right)} V${cs6f(cy + ry)} H${cs6f(left)} A${cs6f(rx)} ${cs6f(ry)} 0 0 1 ${cs6f(left)} ${cs6f(cy - ry)} Z" style="stroke:none"/><line x1="${cs6f(left)}" y1="${cs6f(cy - ry)}" x2="${cs6f(right)}" y2="${cs6f(cy - ry)}"/><line x1="${cs6f(left)}" y1="${cs6f(cy + ry)}" x2="${cs6f(right)}" y2="${cs6f(cy + ry)}"/><path style="fill:none;stroke:#444444;stroke-width:2" d="M${cs6f(left)} ${cs6f(cy - ry)} A${cs6f(rx)} ${cs6f(ry)} 0 0 0 ${cs6f(left)} ${cs6f(cy + ry)}"/><path style="fill:none;stroke:#a0a0a0;stroke-width:1.4;stroke-dasharray:4 4" d="M${cs6f(left)} ${cs6f(cy - ry)} A${cs6f(rx)} ${cs6f(ry)} 0 0 1 ${cs6f(left)} ${cs6f(cy + ry)}"/><ellipse class="shape-fill" cx="${cs6f(right)}" cy="${cy}" rx="${cs6f(rx)}" ry="${cs6f(ry)}" style="stroke:#444444;stroke-width:2"/><line x1="${cs6f(right)}" y1="${cy}" x2="${cs6f(right)}" y2="${cs6f(cy - ry)}" style="stroke-width:1.4"/><circle cx="${cs6f(right)}" cy="${cy}" r="2.2" style="fill:#444444"/>${cs6Dim(right, cy, right, cy - ry, `${radius}cm`, -(rx + 10))}${cs6Dim(right, cy + ry, left, cy + ry, `폭 ${width}cm`, 10)}</svg>`;
   };
   // 원기둥 전개도: 옆면 직사각형 위아래에 밑면 원이 한 점에서 맞닿음
   const cylinderNetSvg = ({ radius, height, areaLabel }) => {
     const scale = Math.min(200 / (2 * 3.14 * radius), 160 / (height + 4 * radius));
     const w = 2 * 3.14 * radius * scale, h = height * scale, rr = radius * scale;
     const left = 130 - w / 2, top = 95 - h / 2, bottom = top + h, cx = left + w / 2;
-    return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-cylinder-net="${height}" aria-label="원기둥의 전개도"><rect class="shape-fill" x="${cs6f(left)}" y="${cs6f(top)}" width="${cs6f(w)}" height="${cs6f(h)}"/><circle class="shape-fill" cx="${cs6f(cx)}" cy="${cs6f(top - rr)}" r="${cs6f(rr)}"/><circle class="shape-fill" cx="${cs6f(cx)}" cy="${cs6f(bottom + rr)}" r="${cs6f(rr)}"/><line x1="${cs6f(cx)}" y1="${cs6f(top - rr)}" x2="${cs6f(cx + rr)}" y2="${cs6f(top - rr)}" style="stroke-width:1.4"/><circle cx="${cs6f(cx)}" cy="${cs6f(top - rr)}" r="2" style="fill:#294963"/><text class="svg-measure-text" x="${cs6f(cx + rr + 6)}" y="${cs6f(top - rr)}">반지름 □cm</text><text x="${cs6f(cx)}" y="${cs6f(top + h / 2)}">${areaLabel}</text>${cs6Dim(left + w, bottom, left + w, top, `${height}cm`, -10)}</svg>`;
+    return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-cylinder-net="${height}" aria-label="원기둥의 전개도"><rect class="shape-fill" x="${cs6f(left)}" y="${cs6f(top)}" width="${cs6f(w)}" height="${cs6f(h)}"/><circle class="shape-fill" cx="${cs6f(cx)}" cy="${cs6f(top - rr)}" r="${cs6f(rr)}"/><circle class="shape-fill" cx="${cs6f(cx)}" cy="${cs6f(bottom + rr)}" r="${cs6f(rr)}"/><line x1="${cs6f(cx)}" y1="${cs6f(top - rr)}" x2="${cs6f(cx + rr)}" y2="${cs6f(top - rr)}" style="stroke-width:1.4"/><circle cx="${cs6f(cx)}" cy="${cs6f(top - rr)}" r="2" style="fill:#444444"/><text class="svg-measure-text" x="${cs6f(cx + rr + 6)}" y="${cs6f(top - rr)}">반지름 □cm</text><text x="${cs6f(cx)}" y="${cs6f(top + h / 2)}">${areaLabel}</text>${cs6Dim(left + w, bottom, left + w, top, `${height}cm`, -10)}</svg>`;
   };
   // 세운 원뿔: 모선과 밑면의 반지름 표시
   const coneSvg = ({ radius, slant }) => {
@@ -5151,7 +5539,7 @@
     const scale = Math.min(80 / radius, 128 / tall);
     const rx = radius * scale, ry = Math.max(7, rx * 0.3), h = tall * scale;
     const cx = 132, apex = 92 - h / 2 - 4, base = apex + h;
-    return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-cone="${radius},${slant}" aria-label="원뿔"><path class="shape-fill" d="M${cx} ${cs6f(apex)} L${cs6f(cx - rx)} ${cs6f(base)} A${cs6f(rx)} ${cs6f(ry)} 0 0 0 ${cs6f(cx + rx)} ${cs6f(base)} Z"/><path style="fill:none;stroke:#8ca4b8;stroke-width:1.4;stroke-dasharray:4 4" d="M${cs6f(cx - rx)} ${cs6f(base)} A${cs6f(rx)} ${cs6f(ry)} 0 0 1 ${cs6f(cx + rx)} ${cs6f(base)}"/><line x1="${cx}" y1="${cs6f(base)}" x2="${cs6f(cx + rx)}" y2="${cs6f(base)}" style="stroke-width:1.4"/><circle cx="${cx}" cy="${cs6f(base)}" r="2.2" style="fill:#294963"/>${cs6Dim(cx - rx, base, cx, apex, `${slant}cm`, 10)}${cs6Dim(cx, base, cx + rx, base, `${radius}cm`, 7)}</svg>`;
+    return `<svg class="geometry-diagram" viewBox="0 0 280 190" data-cone="${radius},${slant}" aria-label="원뿔"><path class="shape-fill" d="M${cx} ${cs6f(apex)} L${cs6f(cx - rx)} ${cs6f(base)} A${cs6f(rx)} ${cs6f(ry)} 0 0 0 ${cs6f(cx + rx)} ${cs6f(base)} Z"/><path style="fill:none;stroke:#a0a0a0;stroke-width:1.4;stroke-dasharray:4 4" d="M${cs6f(cx - rx)} ${cs6f(base)} A${cs6f(rx)} ${cs6f(ry)} 0 0 1 ${cs6f(cx + rx)} ${cs6f(base)}"/><line x1="${cx}" y1="${cs6f(base)}" x2="${cs6f(cx + rx)}" y2="${cs6f(base)}" style="stroke-width:1.4"/><circle cx="${cx}" cy="${cs6f(base)}" r="2.2" style="fill:#444444"/>${cs6Dim(cx - rx, base, cx, apex, `${slant}cm`, 10)}${cs6Dim(cx, base, cx + rx, base, `${radius}cm`, 7)}</svg>`;
   };
   // 원뿔 옆면 전개도: 실제 중심각의 부채꼴과 호에 맞닿은 밑면 원
   const coneNetSvg = ({ radius, slant, angleLabel }) => {
@@ -5159,7 +5547,7 @@
     const cx = 140, cy = 36;
     const [lx, ly] = cs6Point(cx, cy, big, -90 - angle / 2), [rx, ry] = cs6Point(cx, cy, big, -90 + angle / 2);
     const circleY = cy + big + small;
-    return `<svg class="geometry-diagram" viewBox="0 0 280 ${cs6f(Math.max(150, circleY + small + 14))}" data-solid="cone-net,${radius},${slant}" aria-label="중심각이 ${cs6f(angle)}°인 원뿔의 옆면 전개도"><path class="shape-fill" d="M${cx} ${cy} L${cs6f(lx)} ${cs6f(ly)} A${big} ${big} 0 0 0 ${cs6f(rx)} ${cs6f(ry)} Z"/>${cs6Angle(cx, cy, -90 - angle / 2, -90 + angle / 2, angleLabel, 14)}<circle class="shape-fill" cx="${cx}" cy="${cs6f(circleY)}" r="${cs6f(small)}"/><line x1="${cx}" y1="${cs6f(circleY)}" x2="${cs6f(cx + small)}" y2="${cs6f(circleY)}" style="stroke-width:1.4"/><circle cx="${cx}" cy="${cs6f(circleY)}" r="2" style="fill:#294963"/><text class="svg-measure-text" x="${cs6f(cx + small + 6)}" y="${cs6f(circleY)}">반지름 ${radius}cm</text>${cs6Dim(lx, ly, cx, cy, `${slant}cm`, 10)}</svg>`;
+    return `<svg class="geometry-diagram" viewBox="0 0 280 ${cs6f(Math.max(150, circleY + small + 14))}" data-solid="cone-net,${radius},${slant}" aria-label="중심각이 ${cs6f(angle)}°인 원뿔의 옆면 전개도"><path class="shape-fill" d="M${cx} ${cy} L${cs6f(lx)} ${cs6f(ly)} A${big} ${big} 0 0 0 ${cs6f(rx)} ${cs6f(ry)} Z"/>${cs6Angle(cx, cy, -90 - angle / 2, -90 + angle / 2, angleLabel, 14)}<circle class="shape-fill" cx="${cx}" cy="${cs6f(circleY)}" r="${cs6f(small)}"/><line x1="${cx}" y1="${cs6f(circleY)}" x2="${cs6f(cx + small)}" y2="${cs6f(circleY)}" style="stroke-width:1.4"/><circle cx="${cx}" cy="${cs6f(circleY)}" r="2" style="fill:#444444"/><text class="svg-measure-text" x="${cs6f(cx + small + 6)}" y="${cs6f(circleY)}">반지름 ${radius}cm</text>${cs6Dim(lx, ly, cx, cy, `${slant}cm`, 10)}</svg>`;
   };
   // 회전축(오른쪽 세로선) 왼쪽에 놓인 평면도형
   const revolutionProfileSvg = ({ kind, a, b, c = 0, d = 0 }) => {
@@ -5200,7 +5588,7 @@
     }).join("");
     return `<div class="graph-panel" data-pictograph-values="${values.join(",")}"><div class="graph-title">${title}</div><table class="problem-table pictograph-table"><tbody>${rows}</tbody></table><div class="graph-legend">■ ${largeUnit.toLocaleString()}${unitLabel}　● ${smallUnit.toLocaleString()}${unitLabel}</div></div>`;
   };
-  const graphColors = ["#dcecf5", "#ffe3a3", "#cce8dc", "#e5dcf5", "#f5d4dc", "#d8e0e7"];
+  const graphColors = ["#e9e9e9", "#e4e4e4", "#e1e1e1", "#dfdfdf", "#dbdbdb", "#dfdfdf"];
   const stripGraphSvg = ({ title, segments }) => {
     const left = 24, width = 252, y = 54, height = 42;
     let cumulative = 0;
@@ -5407,7 +5795,7 @@
     const height = panelHeight * Math.ceil(panels.length / columns);
     const intrinsicWidth = Math.min(width, 640);
     const markup = panels.map((panel, index) => (vertex ? source41PlaneVertexPanel : source41PlaneCellPanel)({ ...panel, rows, cols, panelWidth, x: index % columns * panelWidth, y: Math.floor(index / columns) * panelHeight })).join("");
-    return `<svg class="geometry-diagram source41-plane-transform" viewBox="0 0 ${width} ${height}" style="width:min(${intrinsicWidth}px,100%)" role="img" aria-label="${ariaLabel}" data-source41-plane-kind="${kind}" data-panel-count="${panels.length}" data-rows="${rows}" data-cols="${cols}">${markup}</svg>`;
+    return `<svg class="geometry-diagram source41-plane-transform" viewBox="0 0 ${width} ${height}" style="width:min(${intrinsicWidth}px,100%)" role="img" aria-label="${ariaLabel}" data-source41-plane-kind="${kind}" data-panel-count="${panels.length}" data-rows="${rows}" data-cols="${cols}">${kind === "symmetry-closure" ? markup.replaceAll("is-dark", "is-mid") : markup}</svg>`; /* 색칠한 칸을 짙은 남색 대신 연한 파랑으로(잉크·F 규칙) */
   };
   const source41PlaneChoiceSvg = ({ choices, size, kind, vertex = false, ariaLabel }) => source41PlaneSvg({ panels: choices.map((choice, index) => ({ ...(vertex ? { vertices: choice } : { cells: choice }), title: source41TransformLabels[index] })), size, kind, columns: 4, vertex, ariaLabel });
   const source41PlaneEightSectorSvg = ({ starLabel, title, kind }) => {
@@ -5523,7 +5911,7 @@
     }).join("");
     const labelsMarkup = labels.map((label, index) => `<text class="source41-bar-label" x="${centerFor(index).toFixed(2)}" y="${top + plotHeight + 29}">${label}</text>`).join("");
     const firstMarks = firstShown.join(","), secondMarks = secondShown.join(",");
-    return `<div class="source41-bar-graph-scroll"><figure class="source41-bar-graph source41-grouped-bar-graph" data-source41-graph-kind="grouped" data-source41-complete="${complete}" data-source41-step="${step}" data-source41-scale-max="${scaleMax}" data-source41-grid-count="${gridCount}" data-source41-major-ticks="${majorTicks.join(",")}" data-source41-visible-first="${firstMarks}" data-source41-visible-second="${secondMarks}" data-source41-top="${top}" data-source41-baseline="${top + plotHeight}" data-source41-plot-height="${plotHeight}" data-source41-plot-width="${plotWidth}" data-source41-left="${left}"><figcaption>${title}</figcaption><svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}. 세로 눈금 한 칸은 ${step}${unit}입니다. ${firstLabel}과 ${secondLabel} 막대를 비교하는 그래프입니다."><defs><pattern id="source41-grouped-stripe-${kind}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3e5b0"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8b6411" stroke-width="2"/></pattern></defs><text class="source41-bar-unit" x="10" y="${top - 18}">(${unit})</text>${grid}${vertical}<line class="source41-bar-axis" x1="${left}" y1="${top}" x2="${left}" y2="${top + plotHeight}"/><line class="source41-bar-axis" x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}"/>${makeBars("first", firstValues, firstShown, -barWidth / 2 - 2)}${makeBars("second", secondValues, secondShown, barWidth / 2 + 2)}${labelsMarkup}<g class="source41-grouped-legend"><rect class="source41-grouped-legend-first" x="${left}" y="16" width="12" height="12"/><text x="${left + 18}" y="27">${firstLabel}</text><rect class="source41-grouped-legend-second" x="${left + 70}" y="16" width="12" height="12" fill="url(#source41-grouped-stripe-${kind})"/><text x="${left + 88}" y="27">${secondLabel}</text></g><text class="source41-bar-axis-name" x="${left - 31}" y="${top + plotHeight / 2}" transform="rotate(-90 ${left - 31} ${top + plotHeight / 2})">${unit}</text><text class="source41-bar-axis-name source41-bar-x-axis-name" x="${width - right}" y="${height - 14}">반</text></svg></figure></div>`;
+    return `<div class="source41-bar-graph-scroll"><figure class="source41-bar-graph source41-grouped-bar-graph" data-source41-graph-kind="grouped" data-source41-complete="${complete}" data-source41-step="${step}" data-source41-scale-max="${scaleMax}" data-source41-grid-count="${gridCount}" data-source41-major-ticks="${majorTicks.join(",")}" data-source41-visible-first="${firstMarks}" data-source41-visible-second="${secondMarks}" data-source41-top="${top}" data-source41-baseline="${top + plotHeight}" data-source41-plot-height="${plotHeight}" data-source41-plot-width="${plotWidth}" data-source41-left="${left}"><figcaption>${title}</figcaption><svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}. 세로 눈금 한 칸은 ${step}${unit}입니다. ${firstLabel}과 ${secondLabel} 막대를 비교하는 그래프입니다."><defs><pattern id="source41-grouped-stripe-${kind}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e4e4e4"/><line x1="0" y1="0" x2="0" y2="6" stroke="#222222" stroke-width="2"/></pattern></defs><text class="source41-bar-unit" x="10" y="${top - 18}">(${unit})</text>${grid}${vertical}<line class="source41-bar-axis" x1="${left}" y1="${top}" x2="${left}" y2="${top + plotHeight}"/><line class="source41-bar-axis" x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}"/>${makeBars("first", firstValues, firstShown, -barWidth / 2 - 2)}${makeBars("second", secondValues, secondShown, barWidth / 2 + 2)}${labelsMarkup}<g class="source41-grouped-legend"><rect class="source41-grouped-legend-first" x="${left}" y="16" width="12" height="12"/><text x="${left + 18}" y="27">${firstLabel}</text><rect class="source41-grouped-legend-second" x="${left + 70}" y="16" width="12" height="12" fill="url(#source41-grouped-stripe-${kind})"/><text x="${left + 88}" y="27">${secondLabel}</text></g><text class="source41-bar-axis-name" x="${left - 31}" y="${top + plotHeight / 2}" transform="rotate(-90 ${left - 31} ${top + plotHeight / 2})">${unit}</text><text class="source41-bar-axis-name source41-bar-x-axis-name" x="${width - right}" y="${height - 14}">반</text></svg></figure></div>`;
   };
   const source41BarGraphTwoData = ({ rng, level, variant }) => {
     const canonical = level === 1 && rng() < .025;
@@ -5588,8 +5976,8 @@
     const charWidth = ch => /[ᄀ-ᇿ㄰-㆏가-힣㈀-㋿]/.test(ch) ? 1 : /[%°□]/.test(ch) ? 0.88 : /[().,:·\s]/.test(ch) ? 0.4 : /[0-9]/.test(ch) ? 0.6 : 0.64;
     const textWidth = (value, size) => [...String(value)].reduce((sum, ch) => sum + charWidth(ch), 0) * size;
     const LINE = 1.28; // 줄 사이(작은 화면에서 글자 상자 반올림으로 줄이 붙지 않게 여유)
-    const lineStyle = (width = 1) => `fill:none;stroke:#183b56;stroke-width:${width}px`;
-    const text = (x, y, value, size, { anchor = "middle", cls = "", weight = 500 } = {}) => `<text${cls ? ` class="${cls}"` : ""} x="${fx(x)}" y="${fx(y)}" fill="#183b56" style="font-size:${size}px;font-weight:${weight};text-anchor:${anchor};dominant-baseline:central;stroke:none">${esc(value)}</text>`;
+    const lineStyle = (width = 1) => `fill:none;stroke:#353535;stroke-width:${width}px`;
+    const text = (x, y, value, size, { anchor = "middle", cls = "", weight = 500 } = {}) => `<text${cls ? ` class="${cls}"` : ""} x="${fx(x)}" y="${fx(y)}" fill="#353535" style="font-size:${size}px;font-weight:${weight};text-anchor:${anchor};dominant-baseline:central;stroke:none">${esc(value)}</text>`;
     const lineText = line => typeof line === "string" ? line : line.t;
     const lineClass = (base, line) => [base, typeof line === "string" ? "" : line.cls || ""].filter(Boolean).join(" ");
     const block = (x, y, lines, size, anchor = "middle", cls = "", weight = 500) => lines.map((line, index) => text(x, y + (index - (lines.length - 1) / 2) * size * LINE, lineText(line), size, { anchor, cls: lineClass(cls, line), weight })).join("");
@@ -5635,7 +6023,7 @@
     const arrowhead = (x, y, fromX, fromY, size = 3.4) => {
       const a = Math.atan2(y - fromY, x - fromX);
       const p1 = [x - size * Math.cos(a - 0.42), y - size * Math.sin(a - 0.42)], p2 = [x - size * Math.cos(a + 0.42), y - size * Math.sin(a + 0.42)];
-      return `<path d="M ${fx(x)} ${fx(y)} L ${fx(p1[0])} ${fx(p1[1])} L ${fx(p2[0])} ${fx(p2[1])} Z" style="fill:#183b56;stroke:none"/>`;
+      return `<path d="M ${fx(x)} ${fx(y)} L ${fx(p1[0])} ${fx(p1[1])} L ${fx(p2[0])} ${fx(p2[1])} Z" style="fill:#353535;stroke:none"/>`;
     };
     const wrapTitle = (title, size, maxWidth) => {
       if (!title) return [];
@@ -5660,7 +6048,7 @@
       let markup = "";
       if (box) {
         const frame = { left: b.left - 6, right: b.right + 6, top: b.top - 2.5, bottom: b.bottom + 2.5 };
-        markup += `<rect x="${fx(frame.left)}" y="${fx(frame.top)}" width="${fx(frame.right - frame.left)}" height="${fx(frame.bottom - frame.top)}" rx="3" style="fill:#e4e8eb;stroke:#183b56;stroke-width:.8px"/>`;
+        markup += `<rect x="${fx(frame.left)}" y="${fx(frame.top)}" width="${fx(frame.right - frame.left)}" height="${fx(frame.bottom - frame.top)}" rx="3" style="fill:#e7e7e7;stroke:#353535;stroke-width:.8px"/>`;
         extents.push(frame);
       } else extents.push(b);
       return markup + block(centerX, y, lines, size, "middle", cls, 600);
@@ -5797,7 +6185,7 @@
           right -= 3;
           box = { left: right - width, right, top: r - height + 3, bottom: r + 3 };
         }
-        markup += `<rect x="${fx(box.left)}" y="${fx(box.top)}" width="${fx(width)}" height="${fx(height)}" rx="2" style="fill:#d5dbe0;stroke:none"/>${text((box.left + box.right) / 2, (box.top + box.bottom) / 2, tag, size * 0.92, { cls, weight: 700 })}`;
+        markup += `<rect x="${fx(box.left)}" y="${fx(box.top)}" width="${fx(width)}" height="${fx(height)}" rx="2" style="fill:#dadada;stroke:none"/>${text((box.left + box.right) / 2, (box.top + box.bottom) / 2, tag, size * 0.92, { cls, weight: 700 })}`;
         extents.push(box);
       }
       markup += labels;
@@ -8025,21 +8413,21 @@
         const answer = selected.possibleAngles.map(value => `${value}°`).join(", ");
         const payload = { variant, level, ...selected, answerCount: selected.possibleAngles.length, complexity: selected.possibleAngles.length * 100 + selected.firstAcute + selected.secondAcute };
         const evidence = source41Evidence("paired-right-triangle-angle-list", payload, answer);
-        const prompt = `두 직각삼각형 모형을 한 꼭짓점에서 포개거나 변끼리 맞댑니다. 두 모형의 변으로 만들 수 있는 180° 이하의 서로 다른 각도를 모두 구하세요.${source41RightTrianglePairSvg(selected.firstAcute, selected.secondAcute)}${evidence}`;
-        const solution = `각 삼각형의 세 각은 각각 ${selected.firstAngles.join("°, ")}°와 ${selected.secondAngles.join("°, ")}°입니다. 한 각만 사용한 경우, 두 각을 더하거나 뺀 경우, 그 각을 180°에서 뺀 경우를 겹치지 않게 모으면 ${answer}입니다.`;
+        const prompt = `직각삼각형 모양의 자 2개가 있습니다. 두 자를 변이 일치하도록 포개거나 변끼리 맞대어 만들 수 있는 180° 이하의 서로 다른 각도를 모두 구하세요.${source41RightTrianglePairSvg(selected.firstAcute, selected.secondAcute)}${evidence}`;
+        const solution = `각 삼각형의 세 각은 각각 ${selected.firstAngles.join("°, ")}°와 ${selected.secondAngles.join("°, ")}°입니다. 한 각만 사용한 경우, 두 각을 맞대어 더하거나 포개어 뺀 경우, 맞댄 변이 곧은 선이 되는 곳에 남는 각(180°에서 뺀 각)을 겹치지 않게 모으면 ${answer}입니다.`;
         return result(prompt, answer, solution);
       }
 
       if (variant === 1) {
-        const triangleCount = [3, 4, 5][level];
-        const maximumShift = Math.floor(120 / (triangleCount - 1));
-        const shift = int(rng, 8, Math.min(28, maximumShift));
-        const totalAngle = 60 + (triangleCount - 1) * shift;
+        // 원본(심화 20쪽 예제 2-1): 세 장을 같은 각도씩 겹치게 이어 붙이고 각 ㄱㄴㄷ을 묻는다.
+        const [low, high] = [[10, 20], [12, 24], [16, 28]][level];
+        const overlap = int(rng, low, high);
+        const totalAngle = 180 - overlap * 2;
         const answer = String(totalAngle);
-        const payload = { variant, level, triangleCount, shift, triangleAngle: 60, totalAngle, complexity: triangleCount * 100 + shift };
-        const evidence = source41Evidence("shifted-equilateral-union-angle", payload, answer);
-        const prompt = `세 각이 모두 60°인 정삼각형 모양의 색종이 ${triangleCount}장을 한 꼭짓점이 일치하도록 겹쳤습니다. 이웃한 색종이의 같은 쪽 변은 차례로 ${shift}°씩 벌어져 있습니다. 가장 왼쪽 변과 가장 오른쪽 변이 이루는 각은 몇 도인가요?${source41EquilateralFanSvg(triangleCount, shift)}${evidence}`;
-        const solution = `첫 색종이의 꼭짓각은 60°입니다. 색종이가 한 장 늘 때마다 바깥 변이 ${shift}°씩 더 벌어지므로 60+${shift}×${triangleCount - 1}=${answer}°입니다.`;
+        const payload = { variant, level, triangleCount: 3, overlap, triangleAngle: 60, totalAngle, complexity: (level + 1) * 100 + overlap };
+        const evidence = source41Evidence("overlapped-equilateral-sheets-angle", payload, answer);
+        const prompt = `세 각이 모두 60°인 삼각형 모양의 색종이 3장을 다음 그림과 같이 ${overlap}°씩 겹치게 이어 붙였습니다. 각 ㄱㄴㄷ의 각도를 구하세요.${source41OverlapSheetsSvg(overlap)}${evidence}`;
+        const solution = `색종이 3장의 각 ㄴ을 모두 더하면 60×3=180°입니다. 겹친 곳은 2군데이고 한 곳이 ${overlap}°이므로 두 번 센 각은 ${overlap}×2=${overlap * 2}°입니다. 따라서 각 ㄱㄴㄷ은 180-${overlap * 2}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8092,21 +8480,11 @@
         const secondRay = firstRay - selected.secondPart;
         const answerAngle = selected.firstPart + selected.secondPart;
         const answer = String(answerAngle);
-        const svg = source41AngleWebSvg({
-          angles: [0, secondRay, firstRay, 90, 180],
-          linePairs: [[0, 180]],
-          rightPairs: [[0, 90]],
-          arcs: [
-            { from: firstRay, to: 90, label: "㉠", radius: 19, labelRadius: 42, labelDx: -16, labelDy: -5, target: true },
-            { from: secondRay, to: firstRay, label: "㉡", radius: 29, labelRadius: 56, labelDx: 17, labelDy: 7, target: true }
-            // 2026-11-30: 원본(20쪽 예제 2-3)은 구하는 각에 표시·글귀가 없어 "구할 각" 호를 뺀다.
-          ],
-          ariaLabel: "직각 안에 두 빗선이 있고 작은 두 각이 표시된 그림"
-        });
+        const svg = source41RightAngleChainSvg({ firstRay, secondRay });
         const payload = { variant, level, ...selected, firstRay, secondRay, answerAngle, complexity: (level + 1) * 1000 + selected.product };
         const evidence = source41Evidence("right-angle-multiple-chain", payload, answer);
-        const prompt = `가로선과 세로선은 서로 수직입니다. 왼쪽 가로선부터 첫째 빗선까지의 각은 ㉠의 ${selected.firstMultiple}배이고, 첫째 빗선부터 오른쪽 가로선까지의 각은 ㉡의 ${selected.secondMultiple}배입니다. 세로선부터 둘째 빗선까지의 각은 몇 도인가요?${svg}${evidence}`;
-        const solution = `㉠을 한 묶음으로 보면 90°와 ㉠을 합한 각이 ${selected.firstMultiple}묶음이므로 ㉠=90÷${selected.firstMultiple - 1}=${selected.firstPart}°입니다. 첫째 빗선부터 오른쪽 가로선까지는 90-${selected.firstPart}=${90 - selected.firstPart}°이므로 ㉡=${90 - selected.firstPart}÷${selected.secondMultiple}=${selected.secondPart}°입니다. 구할 각은 ${selected.firstPart}+${selected.secondPart}=${answer}°입니다.`;
+        const prompt = `각 가나라는 직각입니다. 각 가나마의 크기는 각 라나마의 크기의 ${selected.firstMultiple}배이고, 각 마나다의 크기는 각 마나바의 크기의 ${selected.secondMultiple}배입니다. 각 라나바의 크기는 몇 도인가요?${svg}${evidence}`;
+        const solution = `각 가나마는 직각 90°와 각 라나마를 합한 각이므로 90°는 각 라나마의 ${selected.firstMultiple - 1}배입니다. 각 라나마=90÷${selected.firstMultiple - 1}=${selected.firstPart}°입니다. 각 마나다=90-${selected.firstPart}=${90 - selected.firstPart}°이므로 각 마나바=${90 - selected.firstPart}÷${selected.secondMultiple}=${selected.secondPart}°입니다. 따라서 각 라나바=${selected.firstPart}+${selected.secondPart}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8344,15 +8722,17 @@
       const gridPick = (minimum, maximum, step) => pick(rng, Array.from({ length: Math.floor((maximum - minimum) / step) + 1 }, (_, index) => minimum + index * step));
 
       if (variant === 0) {
-        const ranges = [[3, 6], [3, 7], [4, 9]][level];
+        // 원본(심화 22쪽 개념탐구 3): 선분으로 이어진 네 도형. 두 선분이 만나는 곳의 각은 표시하지 않는다.
+        const ranges = [[3, 5], [3, 6], [4, 7]][level];
         const sideCounts = Array.from({ length: 4 }, () => int(rng, ranges[0], ranges[1]));
         const interiorSums = sideCounts.map(sideCount => (sideCount - 2) * 180);
-        const answerNumber = interiorSums.reduce((sum, value) => sum + value, 0);
+        const total = interiorSums.reduce((sum, value) => sum + value, 0);
+        const answerNumber = total - 360;
         const answer = String(answerNumber);
         const payload = { variant, level, sideCounts, interiorSums, answerNumber, complexity: (level + 1) * 1000 + sideCounts.reduce((sum, value) => sum + value, 0) };
-        const evidence = source41Evidence("four-polygons-all-interior-angle-sum", payload, answer);
-        const prompt = `그림에는 ${sideCounts.map(sideCount => `${sideCount}각형`).join(", ")}이 하나씩 있습니다. 네 다각형에서 표시된 모든 안쪽 각의 크기를 더하면 몇 도인가요?${source41PolygonCollectionSvg(sideCounts)}${evidence}`;
-        const solution = `${sideCounts.map((sideCount, index) => `${sideCount}각형은 (${sideCount}-2)×180=${interiorSums[index]}°`).join(", ")}입니다. 따라서 ${interiorSums.join("+")}=${answer}°입니다.`;
+        const evidence = source41Evidence("linked-four-polygons-marked-angle-sum", payload, answer);
+        const prompt = `다음 그림에서 표시한 각들의 크기의 합을 구하세요.${source41LinkedPolygonsSvg(sideCounts)}${evidence}`;
+        const solution = `바깥의 네 도형은 ${sideCounts.map(sideCount => `${sideCount}각형`).join(", ")}이고 안쪽 각의 합을 모두 더하면 ${interiorSums.join("+")}=${total}°입니다. 표시하지 않은 네 각은 가운데 사각형의 네 각과 각각 마주 보므로 합이 360°입니다. 따라서 표시한 각의 합은 ${total}-360=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8398,40 +8778,45 @@
       }
 
       if (variant === 3) {
-        const step = [10, 5, 1][level];
+        // 원본(심화 22쪽 예제 3-3): 두 선분이 엇갈리는 도형에서 각 ㄱ과 각 ㄴ의 합.
+        const step = [5, 2, 1][level];
+        const ranges = [[55, 80], [90, 115], [115, 145], [104, 134], [116, 146], [60, 90]];
         let selected = null;
-        for (let attempt = 0; attempt < 800 && !selected; attempt += 1) {
-          const givens = Array.from({ length: 6 }, () => gridPick([80, 72, 65][level], [130, 138, 145][level], step));
+        let geometry = null;
+        for (let attempt = 0; attempt < 3000 && !geometry; attempt += 1) {
+          const givens = ranges.map(([low, high]) => gridPick(low, high, step));
           const knownSum = givens.reduce((sum, value) => sum + value, 0);
-          const answerNumber = knownSum - 360;
-          if (answerNumber < 170 || answerNumber > 320) continue;
-          selected = { givens, knownSum, answerNumber };
+          const answerNumber = 720 - knownSum;
+          if (answerNumber < 76 || answerNumber > 116) continue;
+          const alpha = Math.round(answerNumber * 0.46) + int(rng, -2, 2);
+          const scales = [0, 1, 2].map(() => 1 + int(rng, -8, 8) / 100);
+          geometry = source41CrossedOctagonPoints(givens, alpha, scales);
+          if (geometry) selected = { givens, knownSum, answerNumber, alpha, beta: geometry.beta };
         }
-        if (!selected) throw new Error("안으로 들어간 두 각의 합 문제를 만들지 못했습니다.");
+        if (!selected) throw new Error("두 선분이 엇갈리는 도형을 만들지 못했습니다.");
         const answer = String(selected.answerNumber);
-        const payload = { variant, level, ...selected, polygonSides: 8, complexity: (level + 1) * 1000 + selected.knownSum };
-        const evidence = source41Evidence("concave-octagon-two-small-angle-sum", payload, answer);
-        const prompt = `팔각형의 안으로 들어간 두 꼭짓점에 작은 각 ㉠, ㉡이 표시되어 있습니다. ㉠과 ㉡의 크기의 합을 구하세요. 그림은 각의 위치를 나타냅니다.${source41ConcaveOctagonSvg(selected.givens)}${evidence}`;
-        const solution = `팔각형의 안쪽 각의 합은 (8-2)×180=1080°입니다. 안으로 들어간 두 꼭짓점의 안쪽 각은 각각 360-㉠, 360-㉡입니다. 따라서 ㉠+㉡=${selected.knownSum}-360=${answer}°입니다.`;
+        const payload = { variant, level, ...selected, complexity: (level + 1) * 1000 + selected.knownSum };
+        const evidence = source41Evidence("crossed-lines-two-angle-sum", payload, answer);
+        const prompt = `다음 그림에서 각 ㄱ과 각 ㄴ의 크기의 합을 구하세요.${source41CrossedOctagonSvg(selected.givens, geometry.points)}${evidence}`;
+        const solution = `두 선분이 만나는 점까지 꼭짓점으로 보면 바깥 도형은 칠각형이고 안쪽 각의 합은 180×5=900°입니다. 만나는 점에서 마주 보는 각이 같으므로, 이 점의 칠각형 안쪽 각은 평각에 각 ㄱ과 각 ㄴ을 더한 것과 같습니다. 주어진 여섯 각의 합은 ${selected.givens.join("+")}=${selected.knownSum}°입니다. 따라서 각 ㄱ+각 ㄴ=900-180-${selected.knownSum}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
       if (variant === 4) {
-        const outerSides = int(rng, 7 + level, 9 + level);
-        const firstInnerSides = int(rng, 3, 4 + Math.min(1, level));
-        const secondInnerSides = int(rng, 3, 4 + Math.min(1, level));
-        const sideCounts = [outerSides, firstInnerSides, secondInnerSides];
-        const interiorSums = sideCounts.map(sideCount => (sideCount - 2) * 180);
-        const answerNumber = interiorSums.reduce((sum, value) => sum + value, 0);
+        // 원본(심화 22쪽 예제 3-4): 바깥 팔각형과 겹친 안쪽 선으로 닫은 도형에서 표시한 각의 합.
+        const outerCount = pick(rng, [[7], [7, 8, 9], [9, 10]][level]);
+        const shifts = Array.from({ length: 8 }, () => int(rng, -3, 3));
+        const answerNumber = (outerCount - 2) * 180;
         const answer = String(answerNumber);
-        const payload = { variant, level, sideCounts, interiorSums, answerNumber, complexity: (level + 1) * 1000 + sideCounts.reduce((sum, value) => sum + value, 0) };
-        const evidence = source41Evidence("compound-three-polygons-marked-angle-sum", payload, answer);
-        const prompt = `바깥 ${outerSides}각형과 안쪽 ${firstInnerSides}각형, ${secondInnerSides}각형에서 표시된 모든 안쪽 각의 크기를 더하면 몇 도인가요? 선이 겹쳐 보여도 각 다각형의 표시각을 따로 셉니다.${source41PolygonCollectionSvg(sideCounts, true)}${evidence}`;
-        const solution = `${sideCounts.map((sideCount, index) => `${sideCount}각형의 안쪽 각의 합은 ${interiorSums[index]}°`).join(", ")}입니다. 모두 더하면 ${interiorSums.join("+")}=${answer}°입니다.`;
+        const payload = { variant, level, outerCount, shifts, markedCount: outerCount + 4, answerNumber, complexity: (level + 1) * 1000 + outerCount };
+        const evidence = source41Evidence("inner-path-polygon-marked-angle-sum", payload, answer);
+        const prompt = `다음 그림에서 표시한 각들의 크기를 모두 더하면 몇 도인가요?${source41InnerPathPolygonSvg({ outerCount, shifts })}${evidence}`;
+        const solution = `바깥의 끊어진 두 꼭짓점을 선분으로 이으면 바깥이 하나의 다각형이 됩니다. 마주 보는 각이 같다는 것을 쓰면, 안쪽 두 삼각형 모양에 표시한 네 각의 합은 이은 선분의 양 끝에 새로 생긴 두 각의 합과 같습니다. 따라서 표시한 각의 합은 이 다각형의 안쪽 각의 합과 같습니다. 꼭짓점의 수를 세어 계산하면 (${outerCount}-2)×180=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
       if (variant === 5) {
+        // 원본(심화 23쪽 Mission 1): 각 ㄱ과 (각 ㄴ, 각 ㄷ의 차)를 주고 각 ㄱㅇㄷ을 묻는다.
         const step = [10, 4, 2][level];
         let selected = null;
         for (let attempt = 0; attempt < 400 && !selected; attempt += 1) {
@@ -8439,16 +8824,17 @@
           const difference = gridPick(10, Math.min(34, 170 - angleA), 2);
           const angleB = (180 - angleA - difference) / 2;
           const angleC = angleB + difference;
-          if (!Number.isInteger(angleB) || angleB < 28 || angleC > 92) continue;
+          if (!Number.isInteger(angleB / 2) || angleB < 28 || angleC > 92) continue;
           selected = { angleA, angleB, angleC, difference };
         }
         if (!selected) throw new Error("세 각을 반으로 나눈 선 사이의 각 문제를 만들지 못했습니다.");
-        const answerNumber = 90 + selected.angleA / 2;
+        const answerNumber = 180 - selected.angleA / 2 - selected.angleC / 2;
         const answer = String(answerNumber);
         const payload = { variant, level, ...selected, answerNumber, complexity: (level + 1) * 1000 + selected.angleA + selected.difference };
         const evidence = source41Evidence("three-corner-halves-center-angle", payload, answer);
-        const prompt = `삼각형의 세 각을 각각 반으로 나눈 선이 O에서 만납니다. A의 각은 ${selected.angleA}°이고 B의 각은 C의 각보다 ${selected.difference}° 작을 때 ㉠의 크기를 구하세요.${source41TriangleBisectorsSvg({ ...selected, threeBisectors: true })}${evidence}`;
-        const solution = `B와 C의 각의 합은 180-${selected.angleA}=${180 - selected.angleA}°이므로, 반으로 나눈 두 각의 합은 ${(180 - selected.angleA) / 2}°입니다. 가운데 삼각형에서 ㉠=180-${(180 - selected.angleA) / 2}=${answer}°입니다.`;
+        const prompt = `다음 그림에서 같은 기호는 같은 각도를 나타냅니다. 각 ㄱ의 크기는 ${selected.angleA}°이고, 각 ㄴ의 크기는 각 ㄷ의 크기보다 ${selected.difference}° 작을 때, 각 ㄱㅇㄷ의 크기를 구하세요.${source41TriangleBisectorsSvg({ ...selected, threeBisectors: true })}${evidence}`;
+        const rest = 180 - selected.angleA;
+        const solution = `각 ㄴ과 각 ㄷ의 크기의 합은 180-${selected.angleA}=${rest}°입니다. 각 ㄴ은 (${rest}-${selected.difference})÷2=${selected.angleB}°이고, 각 ㄷ은 ${selected.angleB}+${selected.difference}=${selected.angleC}°입니다. 반으로 나눈 각은 ${selected.angleA}÷2=${selected.angleA / 2}°이고 ${selected.angleC}÷2=${selected.angleC / 2}°입니다. 삼각형 ㄱㅇㄷ에서 각 ㄱㅇㄷ=180-${selected.angleA / 2}-${selected.angleC / 2}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8473,20 +8859,26 @@
       }
 
       if (variant === 7) {
+        // 원본(심화 23쪽 Mission 3): 두 반직선 사이의 꺾인 선(직각 한 곳 포함)에서 각 ㉠.
         const step = [10, 5, 1][level];
         let selected = null;
-        for (let attempt = 0; attempt < 1000 && !selected; attempt += 1) {
-          const givens = Array.from({ length: 4 }, () => gridPick([50, 42, 35][level], [90, 100, 110][level], step));
-          const answerNumber = 360 - givens.reduce((sum, value) => sum + value, 0);
-          if (answerNumber < 35 || answerNumber > 110) continue;
-          selected = { givens, answerNumber, exteriorAngles: [answerNumber, ...givens] };
+        let geometry = null;
+        for (let attempt = 0; attempt < 2000 && !geometry; attempt += 1) {
+          const candidate = { exterior: gridPick(50, 70, step), second: gridPick(90, 110, step), third: gridPick(60, 80, step), fourth: gridPick(70, 90, step) };
+          const answerNumber = 90 + candidate.exterior + candidate.third - candidate.second - candidate.fourth;
+          if (answerNumber < 30 || answerNumber > 50) continue;
+          geometry = source41ZigzagRayPoints(candidate);
+          if (geometry) selected = { ...candidate, answerNumber };
         }
-        if (!selected) throw new Error("오각형의 바깥각 문제를 만들지 못했습니다.");
+        if (!selected) throw new Error("두 반직선 사이의 꺾인 도형을 만들지 못했습니다.");
         const answer = String(selected.answerNumber);
-        const payload = { variant, level, ...selected, complexity: (level + 1) * 1000 + Math.max(...selected.exteriorAngles) - Math.min(...selected.exteriorAngles) };
-        const evidence = source41Evidence("pentagon-exterior-angle-missing", payload, answer);
-        const prompt = `오각형의 다섯 바깥각 가운데 네 각의 크기가 그림과 같습니다. ㉠의 크기를 구하세요.${source41ExteriorPolygonSvg(selected.exteriorAngles)}${evidence}`;
-        const solution = `다각형의 바깥각을 한 방향으로 한 번씩 더하면 360°입니다. 따라서 ㉠=360-${selected.givens.join("-")}=${answer}°입니다.`;
+        const payload = { variant, level, ...selected, complexity: (level + 1) * 1000 + selected.exterior + selected.third };
+        const evidence = source41Evidence("zigzag-between-rays-apex-angle", payload, answer);
+        const prompt = `다음 그림에서 각 ㉠의 크기를 구하세요.${source41ZigzagRaySvg(selected, geometry)}${evidence}`;
+        const inner = 180 - selected.exterior;
+        const reflex = 360 - selected.third;
+        const known = inner + selected.second + reflex + selected.fourth + 90;
+        const solution = `도형은 육각형이므로 안쪽 각의 합은 180×4=720°입니다. ${selected.exterior}° 옆의 안쪽 각은 180-${selected.exterior}=${inner}°이고, ${selected.third}° 쪽의 안쪽 각은 360-${selected.third}=${reflex}°입니다. ㉠을 뺀 다섯 각의 합은 ${inner}+${selected.second}+${reflex}+${selected.fourth}+90=${known}°입니다. 따라서 ㉠=720-${known}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8501,15 +8893,18 @@
           const topTargets = 180 - apex;
           const leftTarget = 180 - leftGiven - bottomGiven;
           const rightTargets = 180 - rightGiven;
-          if (leftTarget < 25 || topTargets < 95 || rightTargets < 60) continue;
+          // 삼각형의 나머지 각 ㉣과 ㉢도 양수이고 그림으로 알아볼 수 있는 크기여야 한다.
+          const rightInner = 180 - apex - leftTarget;
+          const rightBelow = rightTargets - rightInner;
+          if (apex < 40 || leftTarget < 40 || leftTarget > 85 || rightInner < 40 || rightInner > 85 || rightBelow < 16 || rightBelow > 50) continue;
           selected = { apex, leftGiven, bottomGiven, rightGiven, topTargets, leftTarget, rightTargets, answerNumber: topTargets + leftTarget + rightTargets };
         }
         if (!selected) throw new Error("직선에 놓인 다섯 각의 합 문제를 만들지 못했습니다.");
         const answer = String(selected.answerNumber);
         const payload = { variant, level, ...selected, complexity: (level + 1) * 1000 + selected.apex + selected.leftGiven + selected.bottomGiven + selected.rightGiven };
         const evidence = source41Evidence("straight-lines-five-target-angle-sum", payload, answer);
-        const prompt = `삼각형의 세 꼭짓점에 직선과 선분이 더 그어져 있습니다. ㉠, ㉡, ㉢, ㉣, ㉤의 크기를 모두 더한 값을 구하세요. 그림은 각의 위치를 나타냅니다.${source41FiveTargetSvg(selected)}${evidence}`;
-        const solution = `위의 두 표시각 합은 180-${selected.apex}=${selected.topTargets}°, 왼쪽 표시각은 180-${selected.leftGiven}-${selected.bottomGiven}=${selected.leftTarget}°, 오른쪽 두 표시각 합은 180-${selected.rightGiven}=${selected.rightTargets}°입니다. 따라서 합은 ${selected.topTargets}+${selected.leftTarget}+${selected.rightTargets}=${answer}°입니다.`;
+        const prompt = `삼각형의 세 꼭짓점을 지나는 직선을 하나씩 그었습니다. ㉠, ㉡, ㉢, ㉣, ㉤의 크기의 합은 몇 도인가요?${source41FiveTargetSvg(selected)}${evidence}`;
+        const solution = `직선 위의 세 각의 합은 180°입니다. ㉠+㉤=180-${selected.apex}=${selected.topTargets}°, ㉡=180-${selected.leftGiven}-${selected.bottomGiven}=${selected.leftTarget}°, ㉢+㉣=180-${selected.rightGiven}=${selected.rightTargets}°입니다. 따라서 합은 ${selected.topTargets}+${selected.leftTarget}+${selected.rightTargets}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -9814,12 +10209,12 @@
         }
         if (candidates.length !== 1 || candidates[0] !== firstGrams) throw new Error("첫째 설탕 봉지의 무게가 하나로 정해지지 않습니다.");
         const payload = { variant, level, firstGrams, multiplier, extraGrams, secondGrams, thirdGrams, totalGrams, candidates, sourceAnchor, complexity: complexityBase + totalGrams * 100 + multiplier * 100 + extraGrams };
-        const evidence = source41Evidence("three-sugar-bags-from-total", payload, firstGrams);
-        const prompt = `설탕이 가, 나, 다 세 봉지에 모두 ${format(totalGrams)}g 들어 있습니다. 나 봉지는 가 봉지의 ${multiplier}배보다 ${format(extraGrams)}g 더 많고, 다 봉지는 나 봉지의 ${multiplier}배보다 ${format(extraGrams)}g 더 많습니다. 가 봉지에는 설탕이 몇 g 들어 있는지 구하세요.${evidence}`;
+        const evidence = source41Evidence("three-sugar-bags-from-total", payload, thirdGrams);
+        const prompt = `설탕이 가, 나, 다 세 봉지에 모두 ${format(totalGrams)}g 들어 있습니다. 나 봉지는 가 봉지의 ${multiplier}배보다 ${format(extraGrams)}g 더 많고, 다 봉지는 나 봉지의 ${multiplier}배보다 ${format(extraGrams)}g 더 많습니다. 다 봉지에는 설탕이 몇 g 들어 있는지 구하세요.${evidence}`;
         const added = extraGrams + multiplier * extraGrams + extraGrams;
         const groupCount = 1 + multiplier + multiplier * multiplier;
-        const solution = `가 봉지를 한 묶음으로 보면 나 봉지는 ${multiplier}묶음과 ${format(extraGrams)}g, 다 봉지는 ${multiplier * multiplier}묶음과 ${format(multiplier * extraGrams + extraGrams)}g입니다. 더해진 양 ${format(added)}g을 빼면 ${format(totalGrams - added)}g이고 같은 묶음은 ${groupCount}개입니다. 따라서 가 봉지는 ${format(totalGrams - added)}÷${groupCount}=${format(firstGrams)}g입니다. 나 봉지는 ${format(secondGrams)}g, 다 봉지는 ${format(thirdGrams)}g입니다.`;
-        return result(prompt, firstGrams, solution);
+        const solution = `가 봉지를 한 묶음으로 보면 나 봉지는 ${multiplier}묶음과 ${format(extraGrams)}g, 다 봉지는 ${multiplier * multiplier}묶음과 ${format(multiplier * extraGrams + extraGrams)}g입니다. 더해진 양 ${format(added)}g을 빼면 ${format(totalGrams - added)}g이고 같은 묶음은 ${groupCount}개입니다. 따라서 가 봉지는 ${format(totalGrams - added)}÷${groupCount}=${format(firstGrams)}g입니다. 나 봉지는 ${format(secondGrams)}g, 다 봉지는 ${format(thirdGrams)}g입니다. 따라서 답은 ${format(thirdGrams)}g입니다.`;
+        return result(prompt, thirdGrams, solution);
       }
 
       let firstLength = 0; let secondLength = 0; let firstSpeed = 0; let firstTime = 0; let tunnelLength = 0; let secondSpeed = 0; let secondTime = 0;
@@ -11938,7 +12333,7 @@
         const evidence = source41Evidence("horizontal-and-vertical-symmetry-closure", payload, answer);
         const initialKeys = new Set(initial.map(point => point.join(",")));
         const added = closure.filter(point => !initialKeys.has(point.join(",")));
-        const prompt = `색칠한 칸에만 색을 더 칠하여, 위아래로 뒤집어도 같고 좌우로 뒤집어도 같은 무늬를 만들려고 합니다. 가장 적게 더 칠해야 하는 칸 수를 구하세요.${source41PlaneSvg({ panels: [{ cells: initial, dark: initial, title: "처음 색칠" }], rows, cols, kind: "symmetry-closure", columns: 1, ariaLabel: "처음 색칠한 격자" })}${evidence}`;
+        const prompt = `색칠한 모양에 칸을 더 색칠하여, 위아래로 뒤집어도 같고 좌우로 뒤집어도 같은 무늬를 만들려고 합니다. 적어도 몇 칸을 더 색칠해야 하나요?${source41PlaneSvg({ panels: [{ cells: initial, dark: initial, title: "처음 색칠" }], rows, cols, kind: "symmetry-closure", columns: 1, ariaLabel: "처음 색칠한 격자" })}${evidence}`;
         const solution = `각 색칠한 칸은 좌우와 위아래로 뒤집은 자리에도 같은 색이 있어야 합니다. 필요한 모든 자리는 ${closure.length}칸이고 이미 ${initial.length}칸이 색칠되어 있으므로 ${closure.length}-${initial.length}=${answer}칸을 더 칠하면 됩니다.${source41PlaneSvg({ panels: [{ cells: closure, dark: initial, light: added, title: "완성한 무늬" }], rows, cols, kind: "symmetry-closure-result", columns: 1, ariaLabel: "상하좌우 대칭을 완성한 격자" })}`;
         return result(prompt, answer, solution);
       }
@@ -12551,7 +12946,7 @@
       const priceText = labels.map((label, index) => `${label}빵 ${prices[index].toLocaleString()}원`).join(", ");
       return result(`오늘 판매한 빵의 수를 나타낸 막대그래프입니다. 한 개의 가격이 ${priceText}일 때 전체 판매 금액을 구하세요.${barChartSvg({ labels, values: counts, step: 5, unit: "개" })}`, answer, `${counts.map((count, index) => `${count} × ${prices[index].toLocaleString()}`).join(" + ")} = ${answer.toLocaleString()}원이므로 전체 판매 금액은 ${answer.toLocaleString()}원입니다.`);
     },
-    lineGraphUnderstanding({ rng, level, variant = 0 }) {
+    lineGraphUnderstanding({ rng, level, variant = 0, pool = 0 }) {
       const sourceEvidence = (sourceItemId, values, extra = "") => `<span hidden data-source42-line-item="${sourceItemId}" data-source42-values="${values.join(",")}" ${extra}></span>`;
       if (variant === 0) {
         const commandSets = [
@@ -12601,8 +12996,12 @@
       }
       if (variant === 3) {
         // 책 예제 1-3처럼 꺾은선그래프의 7~9월은 가리고, 7월은 막대그래프의 나에서 읽습니다(두 그래프의 7월 값은 같음).
-        const july = [20000, 17500, 12500];
-        const values = [14500, 13000, 17500, 16500, 15500];
+        // pool 0 원문, pool 1·2는 같은 구조(나의 7월 값은 막대그래프에서 읽고 8·9월 합과 차로 9월을 구함)에서 수만 바꿈. 세로축 끝은 가린 7월 값보다 크게 둡니다.
+        const { july, values, minValue, maxValue } = [
+          { july: [20000, 17500, 12500], values: [14500, 13000, 17500, 16500, 15500], minValue: 12000, maxValue: 18000 },
+          { july: [15000, 22500, 17500], values: [20000, 21500, 22500, 22000, 20500], minValue: 19000, maxValue: 23000 },
+          { july: [12500, 15000, 20000], values: [13500, 14000, 15000, 16500, 16000], minValue: 13000, maxValue: 17000 }
+        ][pool];
         if (july[1] !== values[2]) throw new Error("막대그래프와 꺾은선그래프의 나 7월 입장객 수가 다릅니다.");
         const hidden = [2, 3, 4];
         const total = values.reduce((sum, value) => sum + value, 0);
@@ -12611,34 +13010,44 @@
         const answer = (total - knownSum - decrease) / 2;
         if (answer !== values[4]) throw new Error("9월 입장객 수 계산이 그래프 값과 다릅니다.");
         const bar = barChartSvg({ title: "물놀이장별 7월 입장객 수", labels: ["가", "나", "다"], values: july, step: 2500, unit: "명" });
-        const line = lineChartSvg({ title: "나 물놀이장의 월별 입장객 수", labels: ["5월", "6월", "7월", "8월", "9월"], series: [{ name: "나 입장객", values, hidden }], step: 500, unit: "명", xAxis: "월", minValue: 12000, maxValue: 18000 }); // 세로축 끝이 가린 7월 값(17500)과 같아 보이지 않게 18000까지
+        const line = lineChartSvg({ title: "나 물놀이장의 월별 입장객 수", labels: ["5월", "6월", "7월", "8월", "9월"], series: [{ name: "나 입장객", values, hidden }], step: 500, unit: "명", xAxis: "월", minValue, maxValue }); // 세로축 끝이 가린 7월 값(17500)과 같아 보이지 않게 18000까지
         return result(`왼쪽은 세 물놀이장의 7월 입장객 수를 나타낸 막대그래프이고, 오른쪽은 나 물놀이장의 5월부터 9월까지 입장객 수를 나타낸 꺾은선그래프입니다. 오른쪽 그래프의 7월, 8월, 9월은 가려져 있습니다. 나 물놀이장의 5월부터 9월까지 입장객 수의 합은 ${total.toLocaleString()}명이고, 9월은 8월보다 ${decrease.toLocaleString()}명 줄었습니다. 나 물놀이장의 9월 입장객 수를 구하세요.${bar}${line}${sourceEvidence("4-2-u5-e1-example-1-3", values, `data-source42-total="${total}" data-source42-decrease="${decrease}" data-source42-hidden="${hidden.join(",")}" data-source42-bar="${july.join(",")}"`)}`, answer, `오른쪽 그래프에서 5월은 ${values[0].toLocaleString()}명, 6월은 ${values[1].toLocaleString()}명이고, 7월은 왼쪽 막대그래프의 나에서 ${july[1].toLocaleString()}명입니다. 8월과 9월의 합은 ${total.toLocaleString()} - (${values[0].toLocaleString()} + ${values[1].toLocaleString()} + ${july[1].toLocaleString()}) = ${(total - knownSum).toLocaleString()}명입니다. 9월은 8월보다 ${decrease.toLocaleString()}명 적으므로 9월은 (${(total - knownSum).toLocaleString()} - ${decrease.toLocaleString()}) ÷ 2 = ${answer.toLocaleString()}명입니다.`);
       }
       if (variant === 4) {
         const labels = ["1년", "2년", "3년", "4년", "5년", "6년"];
+        // pool 0 원문, pool 1·2는 해마다 가장 많이 늘어난 지역이 하나로 정해지도록 생산량만 바꿈(verify.py에서 해마다 확인).
         const series = [
-          { name: "가", values: [8000, 10000, 10000, 14000, 12000, 14000] },
-          { name: "나", values: [10000, 10000, 14000, 14000, 16000, 14000] },
-          { name: "다", values: [6000, 10000, 8000, 10000, 10000, 14000] }
-        ];
+          [[8000, 10000, 10000, 14000, 12000, 14000], [10000, 10000, 14000, 14000, 16000, 14000], [6000, 10000, 8000, 10000, 10000, 14000]],
+          [[6000, 8000, 12000, 12000, 14000, 16000], [8000, 12000, 12000, 14000, 14000, 18000], [10000, 10000, 12000, 16000, 14000, 16000]],
+          [[8000, 10000, 10000, 14000, 14000, 16000], [12000, 12000, 14000, 16000, 18000, 22000], [4000, 8000, 12000, 12000, 16000, 18000]]
+        ][pool].map((values, index) => ({ name: ["가", "나", "다"][index], values }));
         const counts = [0, 0, 0];
+        const winners = [];
         for (let year = 1; year < labels.length; year += 1) {
           const increases = series.map(item => item.values[year] - item.values[year - 1]);
           const maximum = Math.max(...increases);
           if (increases.filter(value => value === maximum).length !== 1) throw new Error("해마다 가장 많이 늘어난 지역은 하나여야 합니다.");
           counts[increases.indexOf(maximum)] += 1;
+          winners.push(series[increases.indexOf(maximum)].name);
         }
         const answer = series.map((item, index) => `${item.name} ${counts[index] * 1000}만원`).join(", ");
         const chart = lineChartSvg({ title: "사과 생산량", labels, series, step: 2000, unit: "상자", xAxis: "해", minValue: 4000 });
-        return result(`세 지역의 사과 생산량을 6년 동안 조사했습니다. 전해보다 생산량이 가장 많이 늘어난 지역에 해마다 1000만원을 지원합니다. 5년 동안 가, 나, 다 지역이 받은 지원금을 각각 구하세요.${chart}${sourceEvidence("4-2-u5-e1-example-1-4", series.flatMap(item => item.values), `data-source42-wins="${counts.join(",")}"`)}`, answer, `해마다 증가량을 비교하면 가장 많이 늘어난 지역은 차례로 다, 나, 가, 나, 다입니다. 따라서 가는 ${counts[0] * 1000}만원, 나는 ${counts[1] * 1000}만원, 다는 ${counts[2] * 1000}만원을 받습니다.`);
+        return result(`세 지역의 사과 생산량을 6년 동안 조사했습니다. 전해보다 생산량이 가장 많이 늘어난 지역에 해마다 1000만원을 지원합니다. 5년 동안 가, 나, 다 지역이 받은 지원금을 각각 구하세요.${chart}${sourceEvidence("4-2-u5-e1-example-1-4", series.flatMap(item => item.values), `data-source42-wins="${counts.join(",")}"`)}`, answer, `해마다 증가량을 비교하면 가장 많이 늘어난 지역은 차례로 ${winners.join(", ")}입니다. 따라서 가는 ${counts[0] * 1000}만원, 나는 ${counts[1] * 1000}만원, 다는 ${counts[2] * 1000}만원을 받습니다.`);
       }
       if (variant === 5) {
-        const values = [52, 54, 56, 60, 56, 60, 66];
+        // pool 0 원문, pool 1·2는 금·토·일 관계(토=금+□, 일=토+□)와 배출량만 바꿈.
+        const { values, minValue } = [
+          { values: [52, 54, 56, 60, 56, 60, 66], minValue: 50 },
+          { values: [44, 48, 46, 50, 48, 54, 58], minValue: 40 },
+          { values: [62, 60, 64, 66, 62, 70, 72], minValue: 60 }
+        ][pool];
+        const satMore = values[5] - values[4];
+        const sunMore = values[6] - values[5];
         const total = values.reduce((sum, value) => sum + value, 0);
         const hidden = [4, 5, 6];
-        const chart = lineChartSvg({ title: "음식물 쓰레기 배출량", labels: ["월", "화", "수", "목", "금", "토", "일"], series: [{ name: "배출량", values, hidden }], step: 2, unit: "kg", xAxis: "요일", minValue: 50 });
+        const chart = lineChartSvg({ title: "음식물 쓰레기 배출량", labels: ["월", "화", "수", "목", "금", "토", "일"], series: [{ name: "배출량", values, hidden }], step: 2, unit: "kg", xAxis: "요일", minValue });
         const answer = hidden.map(index => values[index]).join(", ");
-        return result(`한 주의 음식물 쓰레기 배출량은 모두 ${total}kg입니다. 토요일은 금요일보다 4kg 많고, 일요일은 토요일보다 6kg 많습니다. 그래프에서 가려진 금요일, 토요일, 일요일의 배출량을 차례로 구하세요.${chart}${sourceEvidence("4-2-u5-e1-mission-1", values, `data-source42-hidden="${hidden.join(",")}" data-source42-total="${total}"`)}`, answer, `월요일부터 목요일까지의 합은 ${values.slice(0, 4).reduce((sum, value) => sum + value, 0)}kg입니다. 금요일을 □kg이라 하면 □ + (□+4) + (□+10) = ${values.slice(4).reduce((sum, value) => sum + value, 0)}입니다. 따라서 금요일 ${values[4]}kg, 토요일 ${values[5]}kg, 일요일 ${values[6]}kg입니다.`);
+        return result(`한 주의 음식물 쓰레기 배출량은 모두 ${total}kg입니다. 토요일은 금요일보다 ${satMore}kg 많고, 일요일은 토요일보다 ${sunMore}kg 많습니다. 그래프에서 가려진 금요일, 토요일, 일요일의 배출량을 차례로 구하세요.${chart}${sourceEvidence("4-2-u5-e1-mission-1", values, `data-source42-hidden="${hidden.join(",")}" data-source42-total="${total}"`)}`, answer, `월요일부터 목요일까지의 합은 ${values.slice(0, 4).reduce((sum, value) => sum + value, 0)}kg입니다. 금요일을 □kg이라 하면 □ + (□+${satMore}) + (□+${satMore + sunMore}) = ${values.slice(4).reduce((sum, value) => sum + value, 0)}입니다. 따라서 금요일 ${values[4]}kg, 토요일 ${values[5]}kg, 일요일 ${values[6]}kg입니다.`);
       }
       if (variant === 6) {
         const monthly = [800, 1000, 1400, 900];
@@ -12651,8 +13060,12 @@
       }
       if (variant === 7) {
         const labels = ["2013", "2014", "2015", "2016", "2017"];
-        const tourists = [400, 380, 500, 520, 420];
-        const revenue = [520, 600, 720, 680, 520];
+        // pool 0 원문(2016년), pool 1·2는 관광객은 늘고 수입은 준 해가 하나(2015년·2017년)가 되도록 자료만 바꿈.
+        const [tourists, revenue] = [
+          [[400, 380, 500, 520, 420], [520, 600, 720, 680, 520]],
+          [[420, 400, 460, 440, 500], [580, 620, 560, 600, 640]],
+          [[360, 340, 400, 380, 440], [600, 580, 620, 680, 600]]
+        ][pool];
         const candidates = labels.map((_, index) => index).filter(index => index > 0 && tourists[index] > tourists[index - 1] && revenue[index] < revenue[index - 1]);
         if (candidates.length !== 1) throw new Error("관광객은 늘고 관광 수입은 줄어든 해가 하나여야 합니다.");
         const [target] = candidates;
@@ -12679,11 +13092,14 @@
       if (variant === 9) {
         const labels = ["6", "8", "10", "12"];
         const xValues = [6, 8, 10, 12];
-        const iceCream = [310, 330, 310, 230];
-        const chocolate = [230, 250, 210, 310];
-        const septemberIceCream = 320;
-        const septemberChocolate = 230;
-        const prices = [700, 600];
+        // pool 0 원문, pool 1·2는 판매량과 가격만 바꿈(9월은 그대로 8월과 10월의 정확한 중간, 중간값도 눈금 위).
+        const { iceCream, chocolate, prices } = [
+          { iceCream: [310, 330, 310, 230], chocolate: [230, 250, 210, 310], prices: [700, 600] },
+          { iceCream: [280, 300, 340, 260], chocolate: [240, 280, 220, 300], prices: [800, 500] },
+          { iceCream: [250, 290, 330, 270], chocolate: [210, 270, 250, 310], prices: [600, 500] }
+        ][pool];
+        const septemberIceCream = (iceCream[1] + iceCream[2]) / 2;
+        const septemberChocolate = (chocolate[1] + chocolate[2]) / 2;
         const answer = septemberIceCream * prices[0] - septemberChocolate * prices[1];
         const chart = lineChartSvg({ title: "아이스크림과 초콜릿 판매량",
           labels,
@@ -12704,103 +13120,133 @@
       }
       throw new Error("검수 대기인 꺾은선그래프의 이해 유형입니다.");
     },
-    lineGraphApplication({ rng, level, variant = 0 }) {
+    lineGraphApplication({ rng, level, variant = 0, pool = 0 }) {
       void rng;
       void level;
       const sourceEvidence = (sourceItemId, values, extra = "") => `<span hidden data-source42-line-item="${sourceItemId}" data-source42-values="${values.join(",")}" ${extra}></span>`;
       if (variant === 1) {
-        const xValues = [0, 20, 40, 60, 80, 100, 120, 140, 160];
-        const values = [0, 20, 0, 20, 0, 20, 0, 20, 0];
-        const targetSeconds = 150;
-        const period = 40;
-        const distance = 20;
+        // pool 0 원문, pool 1·2는 두 지점 사이 거리·왕복 시간·물은 시각만 바꿈(그래프는 같은 꼴: 반 왕복마다 꼭짓점).
+        const { distance, period, targetSeconds, step } = [
+          { distance: 20, period: 40, targetSeconds: 150, step: 10 },
+          { distance: 30, period: 60, targetSeconds: 200, step: 10 },
+          { distance: 25, period: 50, targetSeconds: 190, step: 5 }
+        ][pool];
+        const xValues = Array.from({ length: 9 }, (_, index) => index * period / 2);
+        const values = xValues.map((_, index) => index % 2 ? distance : 0);
         const withinPeriod = targetSeconds % period;
         const fromGa = withinPeriod <= distance ? withinPeriod : period - withinPeriod;
         const fromNa = distance - fromGa;
-        const answer = `나, ${fromNa}m`;
-        const chart = lineChartSvg({ title: "가 지점과 공 사이의 거리", labels: xValues.map(String), xValues, series: [{ name: "가 지점에서 공까지의 거리", values }], step: 10, unit: "m", xAxis: "시간(초)" });
-        if (targetSeconds - withinPeriod !== 120 || fromGa !== 10 || fromNa !== 10) throw new Error("왕복 공의 위치 계산이 다릅니다.");
-        return result(`가와 나 지점 사이의 거리는 ${distance}m입니다. 공은 가에서 출발해 ${period}초마다 같은 길을 왕복합니다. 그래프를 보고 ${targetSeconds}초일 때 공이 어느 지점에서 출발했으며 그 지점에서 몇 m 떨어져 있는지 쓰세요.${chart}${sourceEvidence("4-2-u5-e2-example-2-1", values, `data-source42-x-values="${xValues.join(",")}" data-source42-period="${period}" data-source42-target="${targetSeconds}" data-source42-from-ga="${fromGa}" data-source42-from-na="${fromNa}"`)}`, answer, `${targetSeconds}초는 120초 뒤 30초가 지난 때입니다. 140초에 공은 나 지점에 도착한 뒤 되돌아옵니다. 따라서 ${targetSeconds}초에는 나 지점에서 ${fromNa}m 떨어져 있으므로 답은 ${answer}입니다.`);
+        const lastTurn = Math.floor(targetSeconds / (period / 2)) * (period / 2);
+        const departed = (lastTurn / (period / 2)) % 2 ? "나" : "가";
+        const answer = `${departed}, ${departed === "나" ? fromNa : fromGa}m`;
+        const chart = lineChartSvg({ title: "가 지점과 공 사이의 거리", labels: xValues.map(String), xValues, series: [{ name: "가 지점에서 공까지의 거리", values }], step, unit: "m", xAxis: "시간(초)" });
+        if (pool === 0 && (targetSeconds - withinPeriod !== 120 || fromGa !== 10 || fromNa !== 10)) throw new Error("왕복 공의 위치 계산이 다릅니다.");
+        return result(`가와 나 지점 사이의 거리는 ${distance}m입니다. 공은 가에서 출발해 ${period}초마다 같은 길을 왕복합니다. 그래프를 보고 ${targetSeconds}초일 때 공이 어느 지점에서 출발했으며 그 지점에서 몇 m 떨어져 있는지 쓰세요.${chart}${sourceEvidence("4-2-u5-e2-example-2-1", values, `data-source42-x-values="${xValues.join(",")}" data-source42-period="${period}" data-source42-target="${targetSeconds}" data-source42-from-ga="${fromGa}" data-source42-from-na="${fromNa}"`)}`, answer, `${targetSeconds}초는 ${targetSeconds - withinPeriod}초 뒤 ${withinPeriod}초가 지난 때입니다. ${lastTurn}초에 공은 ${departed} 지점에 도착한 뒤 되돌아옵니다. 따라서 ${targetSeconds}초에는 ${departed} 지점에서 ${departed === "나" ? fromNa : fromGa}m 떨어져 있으므로 답은 ${answer}입니다.`);
       }
       if (variant === 2) {
-        const xValues = [2006, 2007, 2008, 2009];
-        const sales = [350, 500, 400, 200];
-        const firstPrice = 100;
+        // pool 0 원문, pool 1·2는 연도·판매량·첫 해 가격만 바꿈(변화량은 모두 10의 배수).
+        const { xValues, sales, firstPrice, expected } = [
+          { xValues: [2006, 2007, 2008, 2009], sales: [350, 500, 400, 200], firstPrice: 100, expected: 85 },
+          { xValues: [2010, 2011, 2012, 2013], sales: [250, 400, 450, 200], firstPrice: 120, expected: 115 },
+          { xValues: [2016, 2017, 2018, 2019], sales: [450, 300, 400, 500], firstPrice: 130, expected: 135 }
+        ][pool];
         const changes = sales.slice(1).map((value, index) => value - sales[index]);
         const prices = [firstPrice];
         changes.forEach(change => prices.push(prices.at(-1) + change / 10));
         const answer = prices.at(-1);
         const chart = lineChartSvg({ title: "TV 판매량", labels: xValues.map(String), xValues, series: [{ name: "TV 판매량", values: sales }], step: 50, unit: "대", xAxis: "연도", minValue: 0 });
-        if (!changes.every(change => change % 10 === 0) || answer !== 85) throw new Error("TV 가격 변화량이 원문 계산과 다릅니다.");
+        if (!changes.every(change => change % 10 === 0) || answer !== expected) throw new Error("TV 가격 변화량이 원문 계산과 다릅니다.");
         return result(`어느 전자 대리점은 한 해 TV 판매량이 늘어나면 다음 해 가격을 늘어난 양의 1/10만 원만큼 올리고, 줄어들면 줄어든 양의 1/10만 원만큼 내립니다. ${xValues[0]}년 TV 가격이 ${firstPrice}만 원일 때 ${xValues.at(-1)}년 TV 가격을 구하세요.${chart}${sourceEvidence("4-2-u5-e2-example-2-2", sales, `data-source42-x-values="${xValues.join(",")}" data-source42-first-price="${firstPrice}" data-source42-changes="${changes.join(",")}" data-source42-prices="${prices.join(",")}"`)}`, answer, `판매량 변화는 ${changes.join("대, ")}대입니다. 가격은 ${prices.join("만 원, ")}만 원이 되므로 ${xValues.at(-1)}년 가격은 ${answer}만 원입니다.`);
       }
       if (variant === 3) {
-        const xValues = [0, 10, 30, 50];
-        const smallTank = [0, 200, 600, 600];
-        const largeTank = [200, 200, 200, 600];
+        // pool 0 원문, pool 1·2는 같은 꼴(작은 수조가 먼저 차고 멈춘 뒤 큰 수조가 따라 참)에서 시각·물의 양만 바꿈.
+        const { xValues, smallTank, largeTank, expected } = [
+          { xValues: [0, 10, 30, 50], smallTank: [0, 200, 600, 600], largeTank: [200, 200, 200, 600], expected: "10,50" },
+          { xValues: [0, 20, 30, 60], smallTank: [0, 300, 500, 500], largeTank: [300, 300, 300, 500], expected: "20,60" },
+          { xValues: [0, 5, 20, 40], smallTank: [0, 100, 400, 400], largeTank: [100, 100, 100, 400], expected: "5,40" }
+        ][pool];
         const sameTimes = xValues.filter((time, index) => smallTank[index] === largeTank[index]);
         const chart = lineChartSvg({ title: "시간에 따른 물의 양", labels: xValues.map(String), xValues, series: [{ name: "작은 수조", values: smallTank, lineWeight: "thick" }, { name: "큰 수조(작은 수조 제외)", values: largeTank, lineWeight: "thin" }], step: 100, unit: "L", xAxis: "시간(분)" });
-        if (sameTimes.join(",") !== "10,50") throw new Error("두 수조가 같은 시각이 하나로 정해지지 않습니다.");
+        if (sameTimes.join(",") !== expected) throw new Error("두 수조가 같은 시각이 하나로 정해지지 않습니다.");
         return result(`큰 수조에는 처음에 ${largeTank[0]}L의 물이 있고, 작은 수조에는 물이 없습니다. 작은 수조에 물을 넣을 때 작은 수조의 물의 양은 큰 수조의 물의 양에 포함하지 않습니다. 두 수조의 물의 양이 같은 때를 모두 구하세요.${chart}${sourceEvidence("4-2-u5-e2-example-2-3", [...smallTank, ...largeTank], `data-source42-x-values="${xValues.join(",")}" data-source42-same-times="${sameTimes.join(",")}" data-source42-line-weights="thick,thin"`)}`, `${sameTimes[0]}분, ${sameTimes[1]}분`, `그래프에서 두 선이 만나는 시각은 ${sameTimes[0]}분과 ${sameTimes[1]}분입니다. 따라서 두 수조의 물의 양이 같은 때는 ${sameTimes[0]}분, ${sameTimes[1]}분입니다.`);
       }
       if (variant === 5) {
+        // pool 0 원문, pool 1·2는 달린 거리·물은 시각(두 눈금의 정확한 중간)·연비만 바꿈.
+        const { carA, carB, targetTime, efficiency, expected } = [
+          { carA: [0, 120, 160, 240, 300], carB: [0, 60, 100, 200, 220], targetTime: 3.5, efficiency: [15, 14], expected: [270, 210, 18, 15, 3] },
+          { carA: [0, 80, 140, 220, 300], carB: [0, 100, 160, 240, 260], targetTime: 2.5, efficiency: [12, 8], expected: [180, 200, 15, 25, 10] },
+          { carA: [0, 100, 160, 240, 280], carB: [0, 60, 140, 180, 260], targetTime: 1.5, efficiency: [13, 20], expected: [130, 100, 10, 5, 5] }
+        ][pool];
         const xValues = [0, 1, 2, 3, 4];
-        const carA = [0, 120, 160, 240, 300];
-        const carB = [0, 60, 100, 200, 220];
-        const targetTime = 3.5;
-        const aDistance = 240 + (300 - 240) / 2;
-        const bDistance = 200 + (220 - 200) / 2;
-        const fuel = [aDistance / 15, bDistance / 14];
+        const before = Math.floor(targetTime);
+        const aDistance = carA[before] + (carA[before + 1] - carA[before]) / 2;
+        const bDistance = carB[before] + (carB[before + 1] - carB[before]) / 2;
+        const fuel = [aDistance / efficiency[0], bDistance / efficiency[1]];
         const answer = Math.abs(fuel[0] - fuel[1]);
         const chart = lineChartSvg({ title: "달린 거리", labels: xValues.map(String), xValues, series: [{ name: "가 자동차", values: carA, lineWeight: "thick" }, { name: "나 자동차", values: carB, lineWeight: "thin" }], step: 20, unit: "km", xAxis: "시간(시간)", tickLabelEvery: 5 });
-        if (aDistance !== 270 || bDistance !== 210 || fuel[0] !== 18 || fuel[1] !== 15 || answer !== 3) throw new Error("자동차 연료 차 계산이 다릅니다.");
-        return result(`가와 나 자동차가 달린 거리를 나타낸 그래프입니다. 가 자동차는 휘발유 1L로 15km, 나 자동차는 휘발유 1L로 14km를 달립니다. ${targetTime}시간 뒤 두 자동차가 사용한 휘발유 양의 차를 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-2", [...carA, ...carB], `data-source42-x-values="${xValues.join(",")}" data-source42-target-time="${targetTime}" data-source42-distances="${aDistance},${bDistance}" data-source42-fuel="${fuel.join(",")}" data-source42-line-weights="thick,thin"`)}`, answer, `${targetTime}시간은 3시간과 4시간의 정확한 중간입니다. 가 자동차는 ${aDistance}km를 달려 ${aDistance} ÷ 15 = ${fuel[0]}L, 나 자동차는 ${bDistance}km를 달려 ${bDistance} ÷ 14 = ${fuel[1]}L를 사용했습니다. 따라서 차는 ${answer}L입니다.`);
+        if ([aDistance, bDistance, ...fuel, answer].join(",") !== expected.join(",")) throw new Error("자동차 연료 차 계산이 다릅니다.");
+        return result(`가와 나 자동차가 달린 거리를 나타낸 그래프입니다. 가 자동차는 휘발유 1L로 ${efficiency[0]}km, 나 자동차는 휘발유 1L로 ${efficiency[1]}km를 달립니다. ${targetTime}시간 뒤 두 자동차가 사용한 휘발유 양의 차를 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-2", [...carA, ...carB], `data-source42-x-values="${xValues.join(",")}" data-source42-target-time="${targetTime}" data-source42-distances="${aDistance},${bDistance}" data-source42-fuel="${fuel.join(",")}" data-source42-line-weights="thick,thin"`)}`, answer, `${targetTime}시간은 ${before}시간과 ${before + 1}시간의 정확한 중간입니다. 가 자동차는 ${aDistance}km를 달려 ${aDistance} ÷ ${efficiency[0]} = ${fuel[0]}L, 나 자동차는 ${bDistance}km를 달려 ${bDistance} ÷ ${efficiency[1]} = ${fuel[1]}L를 사용했습니다. 따라서 차는 ${answer}L입니다.`);
       }
       if (variant === 6) {
-        const xValues = [0, 5, 10, 15, 20];
-        const junyoung = [0, 600, 800, 1000, 1200];
-        const brother = [0, 300, 600, 900, 1200];
+        // pool 0 원문, pool 1·2는 병원까지 거리·뛴 시간·걷는 빠르기만 바꿈(두 사람은 같은 때 도착).
+        const { xValues, junyoung, brother, step, expected } = [
+          { xValues: [0, 5, 10, 15, 20], junyoung: [0, 600, 800, 1000, 1200], brother: [0, 300, 600, 900, 1200], step: 100, expected: [40, 30, 10] },
+          { xValues: [0, 5, 10, 15, 20], junyoung: [0, 400, 600, 800, 1000], brother: [0, 250, 500, 750, 1000], step: 50, expected: [40, 25, 5] },
+          { xValues: [0, 4, 8, 12, 16], junyoung: [0, 600, 800, 1000, 1200], brother: [0, 300, 600, 900, 1200], step: 100, expected: [50, 24, 8] }
+        ][pool];
         const walkingSpeed = (junyoung[2] - junyoung[1]) / (xValues[2] - xValues[1]);
         const walkOnlyTime = junyoung.at(-1) / walkingSpeed;
         const answer = walkOnlyTime - xValues.at(-1);
-        const chart = lineChartSvg({ title: "간 거리", labels: xValues.map(String), xValues, series: [{ name: "준영", values: junyoung, lineWeight: "thick" }, { name: "형", values: brother, lineWeight: "thin" }], step: 100, unit: "m", xAxis: "시간(분)", tickLabelEvery: 5 });
-        if (walkingSpeed !== 40 || walkOnlyTime !== 30 || answer !== 10) throw new Error("준영의 걷기 시간 계산이 다릅니다.");
-        return result(`준영이와 형이 집에서 ${junyoung.at(-1)}m 떨어진 병원까지 간 거리를 나타낸 그래프입니다. 준영이는 처음 5분 동안 뛰고 그 뒤에는 걸었습니다. 준영이가 처음부터 걸어갔다면 형보다 몇 분 늦게 병원에 도착합니까?${chart}${sourceEvidence("4-2-u5-e2-mission-3", [...junyoung, ...brother], `data-source42-x-values="${xValues.join(",")}" data-source42-walking-speed="${walkingSpeed}" data-source42-walk-only-time="${walkOnlyTime}" data-source42-line-weights="thick,thin"`)}`, answer, `준영이의 걷는 속도는 (800 - 600) ÷ (10 - 5) = ${walkingSpeed}m/분입니다. 처음부터 걸으면 ${junyoung.at(-1)} ÷ ${walkingSpeed} = ${walkOnlyTime}분이 걸립니다. 형은 ${xValues.at(-1)}분에 도착하므로 준영이는 ${answer}분 늦습니다.`);
+        const chart = lineChartSvg({ title: "간 거리", labels: xValues.map(String), xValues, series: [{ name: "준영", values: junyoung, lineWeight: "thick" }, { name: "형", values: brother, lineWeight: "thin" }], step, unit: "m", xAxis: "시간(분)", tickLabelEvery: 5 });
+        if ([walkingSpeed, walkOnlyTime, answer].join(",") !== expected.join(",")) throw new Error("준영의 걷기 시간 계산이 다릅니다.");
+        return result(`준영이와 형이 집에서 ${junyoung.at(-1)}m 떨어진 병원까지 간 거리를 나타낸 그래프입니다. 준영이는 처음 ${xValues[1]}분 동안 뛰고 그 뒤에는 걸었습니다. 준영이가 처음부터 걸어갔다면 형보다 몇 분 늦게 병원에 도착합니까?${chart}${sourceEvidence("4-2-u5-e2-mission-3", [...junyoung, ...brother], `data-source42-x-values="${xValues.join(",")}" data-source42-walking-speed="${walkingSpeed}" data-source42-walk-only-time="${walkOnlyTime}" data-source42-line-weights="thick,thin"`)}`, answer, `준영이의 걷는 속도는 (${junyoung[2]} - ${junyoung[1]}) ÷ (${xValues[2]} - ${xValues[1]}) = ${walkingSpeed}m/분입니다. 처음부터 걸으면 ${junyoung.at(-1)} ÷ ${walkingSpeed} = ${walkOnlyTime}분이 걸립니다. 형은 ${xValues.at(-1)}분에 도착하므로 준영이는 ${answer}분 늦습니다.`);
       }
       if (variant === 7) {
+        // pool 0 원문, pool 1·2는 새는 양과 그래프의 물의 양만 바꿈(잠근 동안 줄어든 양 = 새는 양 × 5분).
+        const { netWater, leakPerMinute, expected } = [
+          { netWater: [0, 120, 240, 220, 460, 440], leakPerMinute: 4, expected: [28, 52, 540] },
+          { netWater: [0, 100, 200, 160, 360, 320], leakPerMinute: 8, expected: [28, 48, 520] },
+          { netWater: [0, 140, 280, 260, 520, 500], leakPerMinute: 4, expected: [32, 56, 600] }
+        ][pool];
         const xValues = [0, 5, 10, 15, 20, 25];
-        const netWater = [0, 120, 240, 220, 460, 440];
-        const leakPerMinute = 4;
         const firstFaucet = (netWater[2] - netWater[0]) / 10 + leakPerMinute;
         const secondFaucet = (netWater[4] - netWater[3]) / 5 + leakPerMinute;
         const answer = firstFaucet * 10 + secondFaucet * 5;
         const chart = lineChartSvg({ title: "욕조에 받은 물의 양", labels: xValues.map(String), xValues, series: [{ name: "욕조에 남은 물", values: netWater }], step: 20, unit: "L", xAxis: "시간(분)", tickLabelEvery: 5 });
-        if (firstFaucet !== 28 || secondFaucet !== 52 || answer !== 540) throw new Error("욕조 물의 양 계산이 다릅니다.");
+        if ([firstFaucet, secondFaucet, answer].join(",") !== expected.join(",") || netWater[2] - netWater[3] !== leakPerMinute * 5 || netWater[4] - netWater[5] !== leakPerMinute * 5) throw new Error("욕조 물의 양 계산이 다릅니다.");
         return result(`욕조에는 처음부터 1분에 ${leakPerMinute}L씩 물이 새고 있습니다. 0분부터 10분까지는 첫 수도꼭지를 틀고, 10분부터 15분까지는 수도꼭지를 잠갔으며, 15분부터 20분까지는 더 센 수도꼭지를 틀었습니다. 수도꼭지에서 나온 물의 양은 모두 몇 L인지 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-4", netWater, `data-source42-x-values="${xValues.join(",")}" data-source42-leak="${leakPerMinute}" data-source42-faucets="${firstFaucet},${secondFaucet}"`)}`, answer, `처음 10분 동안 욕조의 물은 ${netWater[2]}L 늘었으므로 첫 수도꼭지는 1분에 ${netWater[2]} ÷ 10 + ${leakPerMinute} = ${firstFaucet}L를 냈습니다. 다음 5분 동안 ${netWater[4] - netWater[3]}L 늘었으므로 센 수도꼭지는 1분에 ${netWater[4] - netWater[3]} ÷ 5 + ${leakPerMinute} = ${secondFaucet}L를 냈습니다. 따라서 ${firstFaucet} × 10 + ${secondFaucet} × 5 = ${answer}L입니다.`);
       }
       if (variant === 8) {
-        const xValues = [0, 8, 13];
-        const remaining = [120, 40, 0];
-        const togetherRate = (remaining[0] - remaining[1]) / 8;
-        const naRate = (remaining[1] - remaining[2]) / 5;
+        // pool 0 원문, pool 1·2는 물의 양·함께 쓴 시간·다 쓴 시각만 바꿈.
+        const { xValues, remaining, step, expected } = [
+          { xValues: [0, 8, 13], remaining: [120, 40, 0], step: 20, expected: [10, 8, 2, 60] },
+          { xValues: [0, 6, 12], remaining: [150, 60, 0], step: 30, expected: [15, 10, 5, 30] },
+          { xValues: [0, 10, 18], remaining: [200, 80, 0], step: 20, expected: [12, 10, 2, 100] }
+        ][pool];
+        const togetherRate = (remaining[0] - remaining[1]) / xValues[1];
+        const naRate = (remaining[1] - remaining[2]) / (xValues[2] - xValues[1]);
         const gaRate = togetherRate - naRate;
         const answer = remaining[0] / gaRate;
-        const chart = lineChartSvg({ title: "물탱크에 남은 물의 양", labels: xValues.map(String), xValues, series: [{ name: "물탱크에 남은 물", values: remaining }], step: 20, unit: "L", xAxis: "시간(분)" });
-        if (togetherRate !== 10 || naRate !== 8 || gaRate !== 2 || answer !== 60) throw new Error("수도꼭지 사용 시간 계산이 다릅니다.");
+        const chart = lineChartSvg({ title: "물탱크에 남은 물의 양", labels: xValues.map(String), xValues, series: [{ name: "물탱크에 남은 물", values: remaining }], step, unit: "L", xAxis: "시간(분)" });
+        if ([togetherRate, naRate, gaRate, answer].join(",") !== expected.join(",")) throw new Error("수도꼭지 사용 시간 계산이 다릅니다.");
         return result(`물 ${remaining[0]}L가 든 물탱크에 가, 나 두 수도꼭지가 연결되어 있습니다. 처음 ${xValues[1]}분 동안은 두 수도꼭지를 함께 쓰고, 그 뒤에는 나 수도꼭지만 썼습니다. 처음부터 가 수도꼭지만 사용했다면 물을 모두 쓰는 데 몇 분 걸리는지 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-5", remaining, `data-source42-x-values="${xValues.join(",")}" data-source42-rates="${togetherRate},${naRate},${gaRate}"`)}`, answer, `처음 ${xValues[1]}분 동안 두 수도꼭지는 1분에 ${togetherRate}L를 썼고, 나 수도꼭지는 1분에 ${naRate}L를 썼습니다. 따라서 가 수도꼭지는 1분에 ${gaRate}L를 쓰므로 ${remaining[0]} ÷ ${gaRate} = ${answer}분 걸립니다.`);
       }
       if (variant === 9) {
-        const xValues = [0, 7.5, 12.5, 15, 20];
+        // pool 0 원문, pool 1·2는 두 그릇의 물이 변하기 시작하는 때·가득 차는 때(2분 30초 눈금 위)와 물의 양만 바꿈.
+        const { xValues, bCup, aCup, expected } = [
+          { xValues: [0, 7.5, 12.5, 15, 20], bCup: [100, 100, 300, 300, 300], aCup: [200, 200, 200, 200, 400], expected: 450 },
+          { xValues: [0, 5, 10, 15, 22.5], bCup: [100, 100, 300, 300, 300], aCup: [200, 200, 200, 200, 400], expected: 750 },
+          { xValues: [0, 2.5, 7.5, 10, 17.5], bCup: [60, 60, 260, 260, 260], aCup: [160, 160, 160, 160, 380], expected: 600 }
+        ][pool];
         const xGridValues = Array.from({ length: 11 }, (_, index) => index * 2.5);
         const xTickValues = [0, 5, 10, 15, 20, 25];
-        const bCup = [100, 100, 300, 300, 300];
-        const aCup = [200, 200, 200, 200, 400];
         const bFullAt = xValues[2];
         const aFullAt = xValues[4];
         const answer = (aFullAt - bFullAt) * 60;
+        const clock = minutes => `${Math.floor(minutes)}분${minutes % 1 ? ` ${Math.round(minutes % 1 * 60)}초` : ""}`;
         const chart = lineChartSvg({ title: "두 그릇의 물의 양", labels: xValues.map(String), xValues, xGridValues, xTickValues, series: [{ name: "B 그릇(얇은선)", values: bCup, lineWeight: "thin" }, { name: "A 그릇(굵은선)", values: aCup, lineWeight: "thick" }], step: 20, unit: "L", xAxis: "(분)", maxValue: 400, tickLabelEvery: 5 });
-        if (bFullAt !== 12.5 || aFullAt !== 20 || answer !== 450) throw new Error("두 그릇이 가득 차는 시각 차가 다릅니다.");
-        return result(`큰 통 안의 B 그릇은 7분 30초부터 물의 양이 변해 12분 30초에 가득 찹니다. A 그릇은 15분부터 물의 양이 변해 20분에 가득 찹니다. 범례의 얇은선은 B 그릇, 굵은선은 A 그릇입니다. A 그릇이 가득 찬 때는 B 그릇이 가득 찬 뒤 몇 초가 지난 때인지 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-6", [...bCup, ...aCup], `data-source42-x-values="${xValues.join(",")}" data-source42-x-grid-values="${xGridValues.join(",")}" data-source42-x-tick-values="${xTickValues.join(",")}" data-source42-full-times="${bFullAt},${aFullAt}" data-source42-answer-seconds="${answer}" data-source42-line-weights="thin,thick"`)}`, answer, `B 그릇은 12분 30초, A 그릇은 20분에 가득 찹니다. 시간 차는 20분 - 12분 30초 = 7분 30초이고, 7분 30초 = ${answer}초입니다.`);
+        if (answer !== expected) throw new Error("두 그릇이 가득 차는 시각 차가 다릅니다.");
+        return result(`큰 통 안의 B 그릇은 ${clock(xValues[1])}부터 물의 양이 변해 ${clock(bFullAt)}에 가득 찹니다. A 그릇은 ${clock(xValues[3])}부터 물의 양이 변해 ${clock(aFullAt)}에 가득 찹니다. 범례의 얇은선은 B 그릇, 굵은선은 A 그릇입니다. A 그릇이 가득 찬 때는 B 그릇이 가득 찬 뒤 몇 초가 지난 때인지 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-6", [...bCup, ...aCup], `data-source42-x-values="${xValues.join(",")}" data-source42-x-grid-values="${xGridValues.join(",")}" data-source42-x-tick-values="${xTickValues.join(",")}" data-source42-full-times="${bFullAt},${aFullAt}" data-source42-answer-seconds="${answer}" data-source42-line-weights="thin,thick"`)}`, answer, `B 그릇은 ${clock(bFullAt)}, A 그릇은 ${clock(aFullAt)}에 가득 찹니다. 시간 차는 ${clock(aFullAt)} - ${clock(bFullAt)} = ${clock(aFullAt - bFullAt)}이고, ${clock(aFullAt - bFullAt)} = ${answer}초입니다.`);
       }
       throw new Error("검수 대기인 꺾은선그래프의 활용 유형입니다.");
     },
@@ -15196,7 +15642,7 @@
         const height = drawingSide + padding * 2;
         const vertical = padding + smallLong * unit;
         const horizontals = Array.from({ length: rows - 1 }, (_, index) => padding + (index + 1) * smallShort * unit);
-        return `<svg class="geometry-diagram mixed-e3-rectangle-square" viewBox="0 0 ${width} ${height}" style="width:min(200px,100%)" role="img" aria-label="작은 직사각형 ${cols}열 ${rows}행, 모두 여덟 조각으로 만든 큰 정사각형. 작은 직사각형의 긴 변은 ${smallLong}cm, 짧은 변은 ${smallShort}cm, 둘레는 ${perimeter}cm입니다." data-rectangle-model="${smallLong},${smallShort},${perimeter},${side},${rows},${cols}" data-small-long="${smallLong}" data-small-short="${smallShort}" data-small-perimeter="${perimeter}" data-big-side="${side}" data-rows="${rows}" data-cols="${cols}"><rect x="${padding}" y="${padding}" width="${drawingSide}" height="${drawingSide}" fill="none" stroke="#183d56" stroke-width="2.8"/><line x1="${vertical}" y1="${padding}" x2="${vertical}" y2="${padding + drawingSide}" stroke="#52758c" stroke-width="2" stroke-dasharray="6 4"/>${horizontals.map(y => `<line x1="${padding}" y1="${y}" x2="${padding + drawingSide}" y2="${y}" stroke="#52758c" stroke-width="2" stroke-dasharray="6 4"/>`).join("")}</svg>`;
+        return `<svg class="geometry-diagram mixed-e3-rectangle-square" viewBox="0 0 ${width} ${height}" style="width:min(200px,100%)" role="img" aria-label="작은 직사각형 ${cols}열 ${rows}행, 모두 여덟 조각으로 만든 큰 정사각형. 작은 직사각형의 긴 변은 ${smallLong}cm, 짧은 변은 ${smallShort}cm, 둘레는 ${perimeter}cm입니다." data-rectangle-model="${smallLong},${smallShort},${perimeter},${side},${rows},${cols}" data-small-long="${smallLong}" data-small-short="${smallShort}" data-small-perimeter="${perimeter}" data-big-side="${side}" data-rows="${rows}" data-cols="${cols}"><rect x="${padding}" y="${padding}" width="${drawingSide}" height="${drawingSide}" fill="none" stroke="#363636" stroke-width="2.8"/><line x1="${vertical}" y1="${padding}" x2="${vertical}" y2="${padding + drawingSide}" stroke="#6f6f6f" stroke-width="2" stroke-dasharray="6 4"/>${horizontals.map(y => `<line x1="${padding}" y1="${y}" x2="${padding + drawingSide}" y2="${y}" stroke="#6f6f6f" stroke-width="2" stroke-dasharray="6 4"/>`).join("")}</svg>`;
       };
       if (!Number.isInteger(variant) || variant < 0 || variant > 10) throw new Error("개념탐구 3 원문 분기는 0부터 10까지여야 합니다.");
       if (variant === 0) {
@@ -16446,7 +16892,15 @@
     },
     diceArrangementAdvanced({ rng, level, variant = 0 }) {
       const kind = variant % 5;
-      if (kind === 0) return result(`서로 다른 여섯 글자를 정육면체의 여섯 면에 하나씩 적습니다. 정육면체를 돌려 같은 배치는 한 가지로 셉니다. 서로 다른 배치는 모두 몇 가지인지 구하세요.${diceSvg({ top: "가", front: "나", right: "다" })}${cuboidEvidence("dice-labeling-count", [6, 30])}`, 30, `한 글자를 윗면에 고정해도 됩니다. 맞은편 글자는 5가지이고, 옆면 네 글자는 정육면체를 돌려 같은 배열을 한 번만 세면 3×2×1=6가지입니다. 따라서 5×6=30가지입니다.`);
+      if (kind === 0) {
+        // 2026-12-02 같은 문항만 나오던 것을 시드에 따라 세 가지 문항(여섯 글자 모두 다름=원문 30가지 / 한 글자를 두 번 15가지 / 한 글자를 세 번 5가지)으로 낸다.
+        // 돌려서 같은 배치를 한 번만 세는 가짓수는 python으로 정육면체 회전 24가지를 모두 적용해 확인했다(30, 15, 5).
+        rng(); // 시드가 작을 때 첫 값이 몰리지 않게 한 번 버린다
+        const pattern = int(rng, 0, 2);
+        if (pattern === 1) return result(`가, 나, 다, 라, 마 다섯 글자 중 가는 두 번, 나머지는 한 번씩 써서 모두 여섯 글자를 정육면체의 여섯 면에 하나씩 적습니다. 정육면체를 돌려 같은 배치는 한 가지로 셉니다. 서로 다른 배치는 모두 몇 가지인지 구하세요.${diceSvg({ top: "가", front: "나", right: "다" })}${cuboidEvidence("dice-labeling-count", [6, 15, 2, 1, 1, 1, 1])}`, 15, `가가 적힌 두 면이 마주 보는 경우와 이웃한 경우로 나눕니다. 마주 보면 나머지 네 면이 옆으로 둘러 있어 네 글자의 배치 4×3×2×1=24가지를 돌리거나 뒤집어 같은 것끼리 8가지씩 묶으면 3가지입니다. 이웃하면 가 두 면을 바꾸는 돌림이 하나 있어 24÷2=12가지입니다. 따라서 3+12=15가지입니다.`);
+        if (pattern === 2) return result(`가, 나, 다, 라 네 글자 중 가는 세 번, 나머지는 한 번씩 써서 모두 여섯 글자를 정육면체의 여섯 면에 하나씩 적습니다. 정육면체를 돌려 같은 배치는 한 가지로 셉니다. 서로 다른 배치는 모두 몇 가지인지 구하세요.${diceSvg({ top: "가", front: "나", right: "다" })}${cuboidEvidence("dice-labeling-count", [6, 5, 3, 1, 1, 1])}`, 5, `가가 적힌 세 면이 한 꼭짓점에 모이는 경우와, 한 면이 마주 보는 두 면 사이에 놓이는 경우로 나눕니다. 한 꼭짓점에 모이면 나머지 세 면이 서로 이웃하므로 세 글자의 배치 3×2×1=6가지를 3가지씩 묶어 2가지입니다. 마주 보는 두 면을 포함하면 가 두 면을 바꾸는 돌림이 하나 있어 6÷2=3가지입니다. 따라서 2+3=5가지입니다.`);
+        return result(`서로 다른 여섯 글자를 정육면체의 여섯 면에 하나씩 적습니다. 정육면체를 돌려 같은 배치는 한 가지로 셉니다. 서로 다른 배치는 모두 몇 가지인지 구하세요.${diceSvg({ top: "가", front: "나", right: "다" })}${cuboidEvidence("dice-labeling-count", [6, 30])}`, 30, `한 글자를 윗면에 고정해도 됩니다. 맞은편 글자는 5가지이고, 옆면 네 글자는 정육면체를 돌려 같은 배열을 한 번만 세면 3×2×1=6가지입니다. 따라서 5×6=30가지입니다.`);
+      }
       if (kind === 1) {
         const pairs = advancedCubeNetPairs(advancedCubeNetCells);
         const values = Array(6).fill(0);
@@ -18836,7 +19290,7 @@
       const answer = decimal(pi * outer * outer, 2);
       return result(`그림과 같은 계단 모양 평면도형을 오른쪽 세로선을 회전축으로 하여 한 바퀴 돌렸습니다. 회전축에 수직인 평면으로 자른 단면 가운데 가장 큰 단면의 넓이를 구하세요. (원주율: ${pi})${revolutionProfileSvg({ kind: "stepped", a: outer, b: upper, c: inner, d: lower })}${circleSolidEvidence("rotate-stepped", [outer, inner, upper + lower, pi])}`, answer, `회전축에 수직인 단면은 모두 원입니다. 가장 큰 단면은 회전축에서 가장 먼 윗부분을 자른 반지름 ${outer}cm인 원이므로 넓이는 ${outer}×${outer}×${pi}=${answer}cm²입니다.`);
     },
-    polygonDiagonals({ variant = 0 }) {
+    polygonDiagonals({ variant = 0, pool = 0 }) {
       const diagonalTotal = sides => sides * (sides - 3) / 2;
 
       // 4-2 심화 p.58-59 개념탐구 1의 본문, 예제 4개, Mission 6개를 순서대로 보존합니다.
@@ -18869,23 +19323,23 @@
       }
 
       if (variant === 4) {
-        const smaller = 10;
-        const larger = 12;
+        // pool 0 원문, pool 1·2는 같은 변의 수 차(2)에서 두 정다각형만 바꿈(대각선 수 차가 하나의 답을 정함).
+        const [smaller, larger] = [[10, 12], [7, 9], [13, 15]][pool];
         const answer = '정' + smaller + '각형, 정' + larger + '각형';
-        return result('두 정다각형의 변의 수 차가 2이고, 대각선 수 차가 19입니다. 변의 수가 적은 도형부터 차례대로 두 다각형의 이름을 쓰세요.' + source42PolygonEvidence("4-2-u6-e1-example-1-4", { variant, smaller, larger, sideDifference: larger - smaller, diagonalDifference: diagonalTotal(larger) - diagonalTotal(smaller), answer }), answer, '정10각형의 대각선은 ' + diagonalTotal(smaller) + '개이고 정12각형의 대각선은 ' + diagonalTotal(larger) + '개입니다. 변의 수 차는 2, 대각선 수 차는 ' + diagonalTotal(larger) + '-' + diagonalTotal(smaller) + '=19이므로 답은 ' + answer + '입니다.');
+        return result('두 정다각형의 변의 수 차가 ' + (larger - smaller) + '이고, 대각선 수 차가 ' + (diagonalTotal(larger) - diagonalTotal(smaller)) + '입니다. 변의 수가 적은 도형부터 차례대로 두 다각형의 이름을 쓰세요.' + source42PolygonEvidence("4-2-u6-e1-example-1-4", { variant, smaller, larger, sideDifference: larger - smaller, diagonalDifference: diagonalTotal(larger) - diagonalTotal(smaller), answer }), answer, '정' + smaller + '각형의 대각선은 ' + diagonalTotal(smaller) + '개이고 정' + larger + '각형의 대각선은 ' + diagonalTotal(larger) + '개입니다. 변의 수 차는 ' + (larger - smaller) + ', 대각선 수 차는 ' + diagonalTotal(larger) + '-' + diagonalTotal(smaller) + '=' + (diagonalTotal(larger) - diagonalTotal(smaller)) + '이므로 답은 ' + answer + '입니다.');
       }
 
       if (variant === 5) {
-        const turn = 15;
-        const segmentLength = 3;
+        // pool 0 원문, pool 1·2는 돌리는 각과 선분 길이만 바꿈(360의 약수). pool 1·2 풀이의 '시계 반대 방향'은 돌리는 방향을 밝히는 말로,
+        // source-figure-variety.js가 이 그림을 위아래로 뒤집어(왼쪽으로 돌던 선이 오른쪽으로 도는 그림이 됨) 문제 글과 어긋나는 일도 막는다.
+        const [turn, segmentLength] = [[15, 3], [20, 4], [24, 2]][pool];
         const segments = 360 / turn;
-        return result('종이 위에 길이가 ' + segmentLength + 'cm인 선분을 그리고, 그 선분의 왼쪽 끝에서 왼쪽으로 ' + turn + '°만큼 돌려 길이가 같은 선분을 계속 그립니다. 처음 출발한 점에 다시 도착하려면 선분을 몇 개 그려야 하나요?' + source42TurnSequenceSvg({ turn, segmentLength }) + source42PolygonEvidence("4-2-u6-e1-mission-1", { variant, turn, segmentLength, segments, perimeter: segments * segmentLength, answer: segments }), segments, '한 번에 ' + turn + '°씩 돌고 처음 방향으로 돌아오려면 모두 360°를 돌아야 합니다. 360÷' + turn + '=' + segments + '이므로 선분을 ' + segments + '개 그려야 합니다.');
+        return result('종이 위에 길이가 ' + segmentLength + 'cm인 선분을 그리고, 그 선분의 왼쪽 끝에서 왼쪽으로 ' + turn + '°만큼 돌려 길이가 같은 선분을 계속 그립니다. 처음 출발한 점에 다시 도착하려면 선분을 몇 개 그려야 하나요?' + source42TurnSequenceSvg({ turn, segmentLength }) + source42PolygonEvidence("4-2-u6-e1-mission-1", { variant, turn, segmentLength, segments, perimeter: segments * segmentLength, answer: segments }), segments, (pool ? '왼쪽으로 돌리는 것은 시계 반대 방향으로 도는 것입니다. ' : '') + '한 번에 ' + turn + '°씩 돌고 처음 방향으로 돌아오려면 모두 360°를 돌아야 합니다. 360÷' + turn + '=' + segments + '이므로 선분을 ' + segments + '개 그려야 합니다.');
       }
 
       if (variant === 6) {
-        const perimeterA = 64;
-        const perimeterB = 48;
-        const sideDifference = 2;
+        // pool 0 원문, pool 1·2는 두 둘레와 변의 수 차만 바꿈.
+        const [perimeterA, perimeterB, sideDifference] = [[64, 48, 2], [84, 63, 3], [90, 72, 2]][pool];
         const sideLength = (perimeterA - perimeterB) / sideDifference;
         const sidesA = perimeterA / sideLength;
         const sidesB = perimeterB / sideLength;
@@ -18900,18 +19354,18 @@
       }
 
       if (variant === 8) {
-        const wireLength = 105;
+        // pool 0 원문, pool 1·2는 철사 길이와 남은 철사(변 몇 개)만 바꿈(유형 이름대로 정12각형 유지).
+        const [wireLength, leftoverSides] = [[105, 3], [128, 4], [126, 2]][pool];
         const sides = 12;
-        const leftoverSides = 3;
         const answer = wireLength * sides / (sides + leftoverSides);
         return result('길이가 ' + wireLength + 'cm인 철사로 정' + sides + '각형을 만들었습니다. 남은 철사의 길이가 이 정다각형의 변 ' + leftoverSides + '개의 길이의 합과 같을 때, 정' + sides + '각형의 둘레를 구하세요. (매듭의 길이는 생각하지 않습니다.)' + source42PolygonEvidence("4-2-u6-e1-mission-4", { variant, wireLength, sides, leftoverSides, answer }), answer, '정' + sides + '각형의 둘레는 같은 길이의 변 ' + sides + '개의 길이이고, 남은 철사는 변 ' + leftoverSides + '개의 길이입니다. 철사 전체는 같은 길이의 부분 ' + (sides + leftoverSides) + '개이므로 정' + sides + '각형의 둘레는 ' + wireLength + '×' + sides + '÷' + (sides + leftoverSides) + '=' + answer + 'cm입니다.');
       }
 
       if (variant === 9) {
-        const smaller = 15;
-        const larger = 18;
+        // pool 0 원문, pool 1·2는 꼭짓점 수 차와 두 정다각형만 바꿈.
+        const [smaller, larger] = [[15, 18], [11, 14], [9, 13]][pool];
         const answer = '정' + smaller + '각형, 정' + larger + '각형';
-        return result('두 정다각형의 꼭짓점 수 차가 3이고, 대각선 수 차가 45입니다. 꼭짓점 수가 적은 도형부터 차례대로 두 다각형의 이름을 쓰세요.' + source42PolygonEvidence("4-2-u6-e1-mission-5", { variant, smaller, larger, vertexDifference: larger - smaller, diagonalDifference: diagonalTotal(larger) - diagonalTotal(smaller), answer }), answer, '정15각형의 대각선은 ' + diagonalTotal(smaller) + '개이고 정18각형의 대각선은 ' + diagonalTotal(larger) + '개입니다. 꼭짓점 수 차는 3, 대각선 수 차는 ' + diagonalTotal(larger) + '-' + diagonalTotal(smaller) + '=45이므로 답은 ' + answer + '입니다.');
+        return result('두 정다각형의 꼭짓점 수 차가 ' + (larger - smaller) + '이고, 대각선 수 차가 ' + (diagonalTotal(larger) - diagonalTotal(smaller)) + '입니다. 꼭짓점 수가 적은 도형부터 차례대로 두 다각형의 이름을 쓰세요.' + source42PolygonEvidence("4-2-u6-e1-mission-5", { variant, smaller, larger, vertexDifference: larger - smaller, diagonalDifference: diagonalTotal(larger) - diagonalTotal(smaller), answer }), answer, '정' + smaller + '각형의 대각선은 ' + diagonalTotal(smaller) + '개이고 정' + larger + '각형의 대각선은 ' + diagonalTotal(larger) + '개입니다. 꼭짓점 수 차는 ' + (larger - smaller) + ', 대각선 수 차는 ' + diagonalTotal(larger) + '-' + diagonalTotal(smaller) + '=' + (diagonalTotal(larger) - diagonalTotal(smaller)) + '이므로 답은 ' + answer + '입니다.');
       }
 
       if (variant === 10) {
@@ -18926,7 +19380,7 @@
 
       throw new Error('정다각형과 대각선 원문 분기는 0부터 10까지만 생성할 수 있습니다.');
     },
-    regularPolygonApplication({ variant = 0 }) {
+    regularPolygonApplication({ variant = 0, pool = 0 }) {
       if (variant === 0) {
         const answer = 36;
         return result('정오각형의 대각선을 모두 그린 뒤 변을 지웠더니 별 모양이 되었습니다. 그림의 ㉠의 각도를 구하세요.' + source42StarTipSvg() + source42PolygonEvidence("4-2-u6-e2-exploration", { variant, sides: 5, starTipAngle: answer, answer }), answer, '정오각형의 한 꼭짓점에서 생기는 각을 따라 별의 끝을 확인하면 ㉠은 ' + answer + '°입니다.');
@@ -18955,8 +19409,16 @@
         return result('정팔각형에서 선분 ㄱㅁ과 ㄴㄷ이 만나는 점을 ㅂ이라 합니다. ∠ㄱㅂㄷ의 크기를 구하세요.' + source42OctagonIntersectionSvg() + source42PolygonEvidence("4-2-u6-e2-example-2-4", { variant, sides: 8, polygonOrientation: 'flat-top', sourceSegments: 'G-N;G-R;G-D;G-M;N-D;R-M', intersection: 'G-M;N-D', targetAngle: 112.5, adjacentAngle: 67.5, givenAngle: 45, givenAngleRays: 'N-D;G-D', rightAngle: 'G-R-M', answer }), answer, 'ㄱㄹ과 ㄹㅁ의 길이가 같고 ∠ㄱㄹㅁ=90°이므로 삼각형 ㄱㄹㅁ의 나머지 두 각은 각각 45°입니다. 정팔각형의 대각선 관계로 ∠ㄷㄱㅁ=22.5°이고, 그림에 표시된 ∠ㄱㄷㄴ은 45°입니다. 따라서 삼각형 ㄱㅂㄷ에서 ∠ㄱㅂㄷ=180°-22.5°-45°=112.5°입니다.');
       }
       if (variant === 5) {
-        const answer = 135;
-        return result('정팔각형에서 그림과 같이 대각선 2개를 그었습니다. 두 대각선이 만나는 점의 아래쪽 둔각 ㉠의 크기를 구하세요.' + source42OctagonIntersectionSvg({ mission: true }) + source42PolygonEvidence("4-2-u6-e2-mission-1", { variant, sides: 8, intersection: 'V6-V0;V7-V1', targetAngle: 135, adjacentAngle: 45, answer }), answer, '정팔각형의 바깥쪽 각은 360°÷8=45°입니다. 두 대각선이 만나는 곳의 작은 각도 45°이므로, 아래쪽 둔각 ㉠은 180°-45°=135°입니다.');
+        // pool 0 원문(한 꼭짓점씩 건너뛴 두 대각선), pool 1·2는 두 꼭짓점을 건너뛴 대각선을 하나 섞어 그은 정팔각형(답 112.5°·67.5°, verify.py 좌표 계산).
+        if (pool === 0) {
+          const answer = 135;
+          return result('정팔각형에서 그림과 같이 대각선 2개를 그었습니다. 두 대각선이 만나는 점의 아래쪽 둔각 ㉠의 크기를 구하세요.' + source42OctagonIntersectionSvg({ mission: true }) + source42PolygonEvidence("4-2-u6-e2-mission-1", { variant, sides: 8, intersection: 'V6-V0;V7-V1', targetAngle: 135, adjacentAngle: 45, answer }), answer, '정팔각형의 바깥쪽 각은 360°÷8=45°입니다. 두 대각선이 만나는 곳의 작은 각도 45°이므로, 아래쪽 둔각 ㉠은 180°-45°=135°입니다.');
+        }
+        const { chords, rays, angle, angleLabel, last } = pool === 1
+          ? { chords: [[6, 0], [7, 2]], rays: [6, 2], angle: 112.5, angleLabel: "아래쪽 둔각", last: '㉠은 이 112.5°와 맞꼭지각이므로 112.5°입니다.' }
+          : { chords: [[5, 0], [7, 1]], rays: [5, 7], angle: 67.5, angleLabel: "왼쪽 예각", last: '㉠은 112.5°인 각과 한 직선을 이루므로 180°-112.5°=67.5°입니다.' };
+        const smallAngles = pool === 1 ? '22.5°, 45°' : '45°, 22.5°';
+        return result('정팔각형에서 그림과 같이 대각선 2개를 그었습니다. 두 대각선이 만나는 점의 ' + angleLabel + ' ㉠의 크기를 구하세요.' + source42OctagonIntersectionSvg({ mission: true, chords, rays, angle, angleLabel }) + source42PolygonEvidence("4-2-u6-e2-mission-1", { variant, sides: 8, intersection: chords.map(([from, to]) => `V${from}-V${to}`).join(';'), targetAngle: angle, adjacentAngle: 180 - angle, answer: angle }), angle, '정팔각형의 한 각은 180°-45°=135°입니다. 한 꼭짓점을 건너뛴 대각선이 두 변과 만든 이등변삼각형의 밑각은 (180°-135°)÷2=22.5°이고, 두 꼭짓점을 건너뛴 대각선이 세 변과 만든 사다리꼴의 나머지 두 각은 (360°-135°-135°)÷2=45°입니다. 두 대각선과 정팔각형의 한 변으로 이루어진 작은 삼각형의 두 각이 ' + smallAngles + '이므로 나머지 한 각은 180°-22.5°-45°=112.5°입니다. ' + last);
       }
       if (variant === 8) {
         const answer = 15;
@@ -18972,7 +19434,7 @@
       }
       throw new Error('정다각형의 활용 원문 분기는 0부터 10까지만 생성할 수 있습니다.');
     },
-    tessellationCover({ variant = 0 }) {
+    tessellationCover({ variant = 0, pool = 0 }) {
       if (variant === 0) {
         const answer = 8;
         return result('아래 도형 중 크기가 같은 한 가지 도형 여러 개로 평면을 빈틈없이 덮을 수 있는 것은 모두 몇 가지인지 구하세요.' + source42TessellationChoicesSvg() + source42PolygonEvidence("4-2-u6-e3-exploration", { variant, choiceCount: 11, tilingChoiceIndexes: [1, 2, 3, 4, 5, 6, 7, 10], answer }), answer, '같은 도형을 돌리거나 뒤집어 이어 붙였을 때 빈틈이 생기지 않는 도형을 하나씩 확인하면 모두 8가지입니다.');
@@ -18980,13 +19442,36 @@
       if (variant === 1) return result('아래 사다리꼴 조각으로 가로 10cm, 세로 3cm인 직사각형을 빈틈없이 덮으려고 합니다. 필요한 조각 수를 구하세요.' + source42AreaTilingSvg({ kind: "trapezoid" }) + source42PolygonEvidence("4-2-u6-e3-example-3-1", { variant, trapezoidBases: [2, 3], trapezoidHeight: 1, pieceArea: 2.5, targetArea: 30, answer: 12 }), 12, '사다리꼴 한 개의 넓이는 (2+3)×1÷2=2.5cm²입니다. 직사각형의 넓이는 10×3=30cm²이므로 30÷2.5=12개입니다.');
       if (variant === 2) return result('그림과 같은 직각삼각형 색종이 180장으로 가로 54cm, 세로 20cm인 직사각형을 빈틈없이 덮었습니다. 직각삼각형의 높이를 구하세요.' + source42AreaTilingSvg({ kind: "triangle" }) + source42PolygonEvidence("4-2-u6-e3-example-3-2", { variant, triangleBase: 3, triangleCount: 180, targetArea: 1080, triangleArea: 6, answer: 4 }), 4, '직사각형의 넓이는 54×20=1080cm²입니다. 삼각형 한 장의 넓이는 1080÷180=6cm²이므로 3×높이÷2=6, 높이는 4cm입니다.');
       if (variant === 3) return result('한 변의 길이가 1cm, 2cm, 3cm인 정사각형 조각을 각각 적어도 한 개씩 사용하여 가로 7cm, 세로 5cm인 직사각형을 덮으려고 합니다. 조각 수를 가장 적게 할 때 필요한 조각은 모두 몇 개인지 구하세요.' + source42SquarePieceCoverSvg() + source42PolygonEvidence("4-2-u6-e3-example-3-3", { variant, targetRows: 5, targetCols: 7, squareSizes: [3, 2, 1], verifiedCounts: { size3: 2, size2: 4, size1: 1 }, answer: 7 }), 7, '큰 정사각형부터 사용하면 3cm 조각 2개, 2cm 조각 4개, 1cm 조각 1개로 빈틈없이 덮을 수 있습니다. 모두 7개입니다.');
-      if (variant === 4) return result('그림과 같은 1칸, 2칸 직사각형 조각 5개로 가로 5칸, 세로 2칸 직사각형을 덮는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42FiveDominoBoardSvg() + source42PolygonEvidence("4-2-u6-e3-example-3-4", { variant, rows: 2, cols: 5, tile: '1x2', tileCount: 5, exhaustiveCount: 8, answer: 8 }), 8, '맨 왼쪽 두 칸을 가로 조각으로 채우는 경우와 세로 조각 두 개로 채우는 경우로 나누어 같은 방법으로 계속 세면 모두 8가지입니다.');
+      if (variant === 4) {
+        // pool 0 원문(1칸·2칸 조각), pool 1·2는 같은 조각 5개를 1칸·3칸, 1칸·4칸으로 바꾼 모눈(verify.py 완전 탐색: 4가지, 3가지).
+        if (pool === 0) return result('그림과 같은 1칸, 2칸 직사각형 조각 5개로 가로 5칸, 세로 2칸 직사각형을 덮는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42FiveDominoBoardSvg() + source42PolygonEvidence("4-2-u6-e3-example-3-4", { variant, rows: 2, cols: 5, tile: '1x2', tileCount: 5, exhaustiveCount: 8, answer: 8 }), 8, '맨 왼쪽 두 칸을 가로 조각으로 채우는 경우와 세로 조각 두 개로 채우는 경우로 나누어 같은 방법으로 계속 세면 모두 8가지입니다.');
+        const [length, count, placements] = pool === 1 ? [3, 4, '왼쪽에서 1~3번째 칸, 2~4번째 칸, 3~5번째 칸의 3가지'] : [4, 3, '왼쪽에서 1~4번째 칸, 2~5번째 칸의 2가지'];
+        return result('그림과 같은 1칸, ' + length + '칸 직사각형 조각 5개로 가로 5칸, 세로 ' + length + '칸 직사각형을 덮는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42FiveDominoBoardSvg(length, count) + source42PolygonEvidence("4-2-u6-e3-example-3-4", { variant, rows: length, cols: 5, tile: '1x' + length, tileCount: 5, exhaustiveCount: count, answer: count }), count, '세로 한 줄(' + length + '칸)은 세로로 세운 조각 1개로 채우거나, 눕힌 조각 ' + length + '개를 쌓아 가로 ' + length + '칸을 한꺼번에 채워야 합니다. 조각 5개를 모두 세우는 방법이 1가지이고, 눕힌 조각 ' + length + '개를 쌓은 덩어리를 놓는 자리가 ' + placements + '이므로 모두 1+' + (count - 1) + '=' + count + '가지입니다.');
+      }
       if (variant === 5) return result('밑변이 5cm, 높이가 4cm인 직각삼각형 조각으로 가로 30cm, 세로 12cm인 직사각형을 덮으려고 합니다. 필요한 조각 수를 구하세요.' + source42AreaTilingSvg({ kind: "mission-triangle" }) + source42PolygonEvidence("4-2-u6-e3-mission-1", { variant, triangleBase: 5, triangleHeight: 4, triangleArea: 10, targetArea: 360, answer: 36 }), 36, '직각삼각형 한 장의 넓이는 5×4÷2=10cm², 직사각형의 넓이는 30×12=360cm²입니다. 360÷10=36개입니다.');
       if (variant === 6) return result('가로 5cm, 세로 □cm인 같은 직사각형 조각 81장으로 가로 45cm, 세로 36cm인 직사각형을 빈틈없이 덮었습니다. □ 안에 알맞은 수를 구하세요.' + source42RectanglePieceSvg() + source42PolygonEvidence("4-2-u6-e3-mission-2", { variant, pieceWidth: 5, pieceCount: 81, targetWidth: 45, targetHeight: 36, piecesAcross: 9, piecesDown: 9, answer: 4 }), 4, '가로에는 45÷5=9장이 놓입니다. 모두 81장이므로 세로에도 9장이고, 한 조각의 세로는 36÷9=4cm입니다.');
       if (variant === 7) return result('한 변이 2cm인 정삼각형 모양 조각으로 오른쪽 도형을 채웠습니다. 바르게 설명한 학생을 찾으세요.<br>[민성] 한 변이 2cm인 정삼각형 모양 조각 11개로 채웠어.<br>[상희] ㉠의 각도는 240°야.<br>[종현] 오른쪽 도형의 검은색 선의 길이는 22cm야.' + source42TriangleLatticeSvg() + source42PolygonEvidence("4-2-u6-e3-mission-3", { variant, unitEdgeCm: 2, boundaryDirections: ['E', 'SW', 'SE', 'SW', 'NW', 'W', 'SW', 'NW', 'NE'], boundaryDirectionLengths: [1, 1, 2, 1, 1, 1, 1, 1, 3], unitTriangles: 12, concaveInteriorAngle: 240, perimeterCm: 24, answer: '상희' }), '상희', '정삼각형 조각은 12개이고, 바깥선의 길이는 12×2=24cm입니다. ㉠의 오목한 안쪽 각은 240°이므로 상희의 설명이 맞습니다.');
-      if (variant === 8) return result('왼쪽 사다리꼴 조각을 겹치지 않게 이어 붙여 오른쪽 평행사변형을 만들려고 합니다. 필요한 조각 수를 구하세요.' + source42ParallelogramTilingSvg() + source42PolygonEvidence("4-2-u6-e3-mission-4", { variant, smallBases: [3, 6], smallSide: 3, angle: 60, targetBase: 36, targetSide: 9, answer: 24 }), 24, '두 도형은 모두 60°인 각이 있어 높이를 같은 방법으로 비교할 수 있습니다. 큰 평행사변형의 높이는 9÷3=3배입니다. 작은 사다리꼴의 밑변의 평균은 (3+6)÷2=4.5이고, 넓이의 비는 (36×3)÷4.5=24입니다. 따라서 필요한 조각은 24개입니다.');
-      if (variant === 9) return result('넓이가 3인 ㄴ자 모양 조각으로 오른쪽 테두리 모양을 빈틈없이 덮으려고 합니다. 필요한 조각 수를 구하세요.' + source42RingPieceSvg() + source42PolygonEvidence("4-2-u6-e3-mission-5", { variant, pieceArea: 3, outerSide: 8, innerSide: 4, targetArea: 48, answer: 16 }), 16, '테두리 모양의 넓이는 8×8-4×4=48입니다. ㄴ자 조각 한 개의 넓이가 3이므로 48÷3=16개입니다.');
-      if (variant === 10) return result('그림과 같은 직사각형 조각 8장을 사용하여 큰 직사각형을 만드는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42DominoCountSvg() + source42PolygonEvidence("4-2-u6-e3-mission-6", { variant, pieceCells: '2x1', pieceCount: 8, targetRows: 2, targetCols: 8, distinctTilings: 34, answer: 34 }), 34, '왼쪽부터 빈 칸을 채우는 방법을 가로 조각과 세로 조각으로 나누어 빠짐없이 세면 모두 34가지입니다.');
+      if (variant === 8) {
+        // pool 0 원문, pool 1·2는 큰 평행사변형의 밑변·옆변만 바꿈(줄마다 정삼각형 수가 3의 배수라 실제로 덮임, verify.py).
+        const [targetBase, targetSide] = [[36, 9], [27, 9], [45, 6]][pool];
+        const ratio = targetSide / 3, answer = targetBase * ratio / 4.5;
+        return result('왼쪽 사다리꼴 조각을 겹치지 않게 이어 붙여 오른쪽 평행사변형을 만들려고 합니다. 필요한 조각 수를 구하세요.' + source42ParallelogramTilingSvg(targetBase, targetSide) + source42PolygonEvidence("4-2-u6-e3-mission-4", { variant, smallBases: [3, 6], smallSide: 3, angle: 60, targetBase, targetSide, answer }), answer, '두 도형은 모두 60°인 각이 있어 높이를 같은 방법으로 비교할 수 있습니다. 큰 평행사변형의 높이는 ' + targetSide + '÷3=' + ratio + '배입니다. 작은 사다리꼴의 밑변의 평균은 (3+6)÷2=4.5이고, 넓이의 비는 (' + targetBase + '×' + ratio + ')÷4.5=' + answer + '입니다. 따라서 필요한 조각은 ' + answer + '개입니다.');
+      }
+      if (variant === 9) {
+        // pool 0 원문, pool 1·2는 테두리의 바깥·안쪽 정사각형만 바꿈(ㄴ자 조각으로 실제로 덮이는지 verify.py 완전 탐색).
+        const [outerSide, innerSide] = [[8, 4], [11, 7], [5, 1]][pool];
+        const targetArea = outerSide * outerSide - innerSide * innerSide, answer = targetArea / 3;
+        return result('넓이가 3인 ㄴ자 모양 조각으로 오른쪽 테두리 모양을 빈틈없이 덮으려고 합니다. 필요한 조각 수를 구하세요.' + source42RingPieceSvg(outerSide, innerSide) + source42PolygonEvidence("4-2-u6-e3-mission-5", { variant, pieceArea: 3, outerSide, innerSide, targetArea, answer }), answer, '테두리 모양의 넓이는 ' + outerSide + '×' + outerSide + '-' + innerSide + '×' + innerSide + '=' + targetArea + '입니다. ㄴ자 조각 한 개의 넓이가 3이므로 ' + targetArea + '÷3=' + answer + '개입니다.');
+      }
+      if (variant === 10) {
+        // pool 0 원문(2칸 조각, 세로 2칸 모눈), pool 1·2는 조각을 3칸·4칸으로 바꾸고 모눈도 세로 3칸·4칸 × 가로 8칸(verify.py 완전 탐색: 13가지, 7가지).
+        if (pool === 0) return result('그림과 같은 직사각형 조각 8장을 사용하여 큰 직사각형을 만드는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42DominoCountSvg() + source42PolygonEvidence("4-2-u6-e3-mission-6", { variant, pieceCells: '2x1', pieceCount: 8, targetRows: 2, targetCols: 8, distinctTilings: 34, answer: 34 }), 34, '왼쪽부터 빈 칸을 채우는 방법을 가로 조각과 세로 조각으로 나누어 빠짐없이 세면 모두 34가지입니다.');
+        const length = pool === 1 ? 3 : 4;
+        const ways = [1];
+        for (let cols = 1; cols <= 8; cols += 1) ways[cols] = ways[cols - 1] + (cols >= length ? ways[cols - length] : 0);
+        const answer = ways[8];
+        return result('그림과 같은 직사각형 조각 8장을 사용하여 큰 직사각형을 만드는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42DominoCountSvg(length, answer) + source42PolygonEvidence("4-2-u6-e3-mission-6", { variant, pieceCells: length + 'x1', pieceCount: 8, targetRows: length, targetCols: 8, distinctTilings: answer, answer }), answer, '왼쪽부터 빈 칸을 채우면 맨 왼쪽 세로 한 줄(' + length + '칸)은 세운 조각 1개로 채우거나, 눕힌 조각 ' + length + '개를 쌓아 가로 ' + length + '칸을 한꺼번에 채워야 합니다. 그래서 가로 칸 수가 하나 늘 때마다 바로 앞의 방법 수와 ' + length + '칸 앞의 방법 수를 더합니다. 가로 1칸부터 8칸까지 차례로 ' + ways.slice(1).join(', ') + '가지이므로 모두 ' + answer + '가지입니다.');
+      }
       throw new Error('평면 덮기 원문 분기는 0부터 10까지만 생성할 수 있습니다.');
     },
     shapePartitionCompose({ variant = 0 }) {
@@ -22379,7 +22864,7 @@
         const boundaries = Array.from({ length: t + 1 }, (_, index) => left + index * 5 * cellWidth);
         const boundaryMarkup = boundaries.map((x, index) => `<line class="source61-round-boundary" x1="${x.toFixed(1)}" y1="${top - 6}" x2="${x.toFixed(1)}" y2="${top + stripHeight + 4}"${index === 0 || index === t ? "" : " stroke-dasharray=\"5 3\""}/>`).join("");
         const markerId = `source61-roll-arrow-${sourceItemId.replace(/[^a-z0-9]/gi, "-")}-${poolIndex}-${solved ? "answer" : "problem"}`;
-        return `<svg class="geometry-diagram source61-prism-roll${solved ? " is-solved" : ""}" viewBox="0 0 360 166" role="img" aria-label="오각기둥을 밑면 위에서 굴리는 방향과 ${t}회 이어진 옆면 띠" data-roll-count="${t}" data-strip-rectangles="${5 * t}" data-round-boundaries="${boundaries.map(x => x.toFixed(1)).join(",")}" data-height="${h}" data-rolled-floor-area="${A}" data-base-perimeter="${solved ? P : ""}" data-target-edge-total="${solved ? edgeTotal : ""}"><defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#d14b4b"/></marker></defs><path d="M34 42 H326" fill="none" stroke="#d14b4b" stroke-width="3" marker-end="url(#${markerId})"/><text x="180" y="23">밑면 위에서 굴리는 방향</text><rect x="${left}" y="${top}" width="${width}" height="${stripHeight}" fill="none" stroke="#183b56" stroke-width="3"/>${boundaryMarkup}${rounds}<text x="180" y="160">한 바퀴마다 옆면 5개 · 높이 ${h}cm${solved ? ` · 밑면 둘레 ${P}cm · 모든 모서리 ${edgeTotal}cm` : ""}</text></svg>`;
+        return `<svg class="geometry-diagram source61-prism-roll${solved ? " is-solved" : ""}" viewBox="0 0 360 166" role="img" aria-label="오각기둥을 밑면 위에서 굴리는 방향과 ${t}회 이어진 옆면 띠" data-roll-count="${t}" data-strip-rectangles="${5 * t}" data-round-boundaries="${boundaries.map(x => x.toFixed(1)).join(",")}" data-height="${h}" data-rolled-floor-area="${A}" data-base-perimeter="${solved ? P : ""}" data-target-edge-total="${solved ? edgeTotal : ""}"><defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#222222"/></marker></defs><path d="M34 42 H326" fill="none" stroke="#222222" stroke-width="3" marker-end="url(#${markerId})"/><text x="180" y="23">밑면 위에서 굴리는 방향</text><rect x="${left}" y="${top}" width="${width}" height="${stripHeight}" fill="none" stroke="#353535" stroke-width="3"/>${boundaryMarkup}${rounds}<text x="180" y="160">한 바퀴마다 옆면 5개 · 높이 ${h}cm${solved ? ` · 밑면 둘레 ${P}cm · 모든 모서리 ${edgeTotal}cm` : ""}</text></svg>`;
       };
       const triangleNetSvg = ({ ga, na, da, areaGa, areaNa, H, solved = false }) => {
         const naValue = na.numerator / na.denominator;
@@ -22395,10 +22880,10 @@
         // 원본 Mission 5: 색칠 없음, 바깥선은 실선·접는 선(ㄴㅁ, ㅊㅅ, ㄴㅊ, ㅁㅅ)은 점선, ㄴㅊ 강조는 답 그림에만
         const triangleTop = `<polygon points="${apexX},${apexY} ${x1},${y} ${x2},${y}" style="fill:#fff;stroke:none"/>`;
         const triangleBottom = `<polygon points="${x1},${y + rectHeight} ${apexX},${lowerApexY} ${x2},${y + rectHeight}" style="fill:#fff;stroke:none"/>`;
-        const fold = (ax, ay, bx, by) => `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" style="stroke:#183b56;stroke-width:1.6;stroke-dasharray:4 3"/>`;
-        const netOutline = `<polygon points="${x0},${y} ${x1},${y} ${apexX},${apexY} ${x2},${y} ${x3},${y} ${x3},${y + rectHeight} ${x2},${y + rectHeight} ${apexX},${lowerApexY} ${x1},${y + rectHeight} ${x0},${y + rectHeight}" fill="none" stroke="#183b56" stroke-width="2.4" stroke-linejoin="round"/>${fold(x1, y, x1, y + rectHeight)}${fold(x2, y, x2, y + rectHeight)}${fold(x1, y, x2, y)}${fold(x1, y + rectHeight, x2, y + rectHeight)}`;
-        const targetEdge = solved ? `<line class="${targetClass}" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#d14b4b" stroke-width="6"/>` : "";
-        const rectangles = `<rect x="${x0}" y="${y}" width="${widths[0]}" height="${rectHeight}" style="fill:#fff;stroke:none"/><rect class="${solved ? "source61-target-area is-solved" : "source61-target-area"}" x="${x1}" y="${y}" width="${widths[1]}" height="${rectHeight}" style="fill:${solved ? "#f9dede" : "#fff"};stroke:none"/><rect x="${x2}" y="${y}" width="${widths[2]}" height="${rectHeight}" style="fill:#fff;stroke:none"/>${netOutline}`;
+        const fold = (ax, ay, bx, by) => `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" style="stroke:#353535;stroke-width:1.6;stroke-dasharray:4 3"/>`;
+        const netOutline = `<polygon points="${x0},${y} ${x1},${y} ${apexX},${apexY} ${x2},${y} ${x3},${y} ${x3},${y + rectHeight} ${x2},${y + rectHeight} ${apexX},${lowerApexY} ${x1},${y + rectHeight} ${x0},${y + rectHeight}" fill="none" stroke="#353535" stroke-width="2.4" stroke-linejoin="round"/>${fold(x1, y, x1, y + rectHeight)}${fold(x2, y, x2, y + rectHeight)}${fold(x1, y, x2, y)}${fold(x1, y + rectHeight, x2, y + rectHeight)}`;
+        const targetEdge = solved ? `<line class="${targetClass}" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#222222" stroke-width="6"/>` : "";
+        const rectangles = `<rect x="${x0}" y="${y}" width="${widths[0]}" height="${rectHeight}" style="fill:#fff;stroke:none"/><rect class="${solved ? "source61-target-area is-solved" : "source61-target-area"}" x="${x1}" y="${y}" width="${widths[1]}" height="${rectHeight}" style="fill:${solved ? "#e3e3e3" : "#fff"};stroke:none"/><rect x="${x2}" y="${y}" width="${widths[2]}" height="${rectHeight}" style="fill:#fff;stroke:none"/>${netOutline}`;
         const targetLength = solved ? svgMeasurementLabel({ x: (x1 + x2) / 2, y: y + 16, value: mixedFraction(na.numerator, na.denominator), unit: "cm" }) : "";
         const targetAreaY = solved ? y + 40 : y + rectHeight / 2 + 5;
         const dimensions = `<text x="${(x0 + x1) / 2}" y="${y + rectHeight / 2 - 7}">가</text>${solved ? `<text class="source61-net-given-area" x="${(x0 + x1) / 2}" y="${y + rectHeight / 2 + 12}">${areaGa}cm²</text>` : ""}${targetLength}<text class="${solved ? "source61-net-answer-label" : ""}" x="${(x1 + x2) / 2}" y="${targetAreaY}">${solved ? `나=${mixedFraction(areaNa.numerator, areaNa.denominator)}cm²` : "나"}</text><text x="${(x2 + x3) / 2}" y="${y + rectHeight / 2 + 5}">다</text><text x="${(x1 + apexX) / 2 - 11}" y="${(y + apexY) / 2 - 2}">${ga}cm</text><text x="${(apexX + x2) / 2 + 13}" y="${(y + apexY) / 2 - 2}">${da}cm</text>`;
@@ -22422,7 +22907,7 @@
         const bases = `<polygon class="source61-concave-base source61-concave-base-top" style="fill:#fff" points="${topPoints.map(point => point.join(",")).join(" ")}"/><polygon class="source61-concave-base source61-concave-base-bottom" style="fill:#fff" points="${lowerPoints.map(point => point.join(",")).join(" ")}"/>`;
         const detachedFace = `<rect class="source61-concave-side-face source61-concave-detached-face" x="${topLeft - u}" y="${stripY - 3 * u}" width="${u}" height="${u}" data-side-edge-units="1" data-side-face="8"/>`;
         const answerGuide = solved ? `<path class="source61-concave-fold-guide is-solved" d="M${boundaries[5]} ${stripY + 10} H${boundaries[4]} H${boundaries[3]} H${boundaries[2]}"/>` : "";
-        return `<svg class="geometry-diagram source61-concave-prism-net${solved ? " is-solved" : ""}" viewBox="0 0 440 244" role="img" aria-label="오목한 밑면 두 개와 직사각형 옆면으로 이루어진 전개도, 점 A와 후보 B부터 F" data-base-edge-units="3,2,1,1,1,1,1,2" data-strip-edge-units="1,1,1,1,2,3,2" data-detached-side-edge-units="1" data-base-face-count="2" data-lateral-face-count="8" data-base-perimeter="${12 * unit}" data-prism-height="${height}" data-point-a-distance-from-f-units="4" data-point-a-strip-match="${solved ? "C" : ""}" data-target-edge-total="${solved ? edgeTotal : ""}">${bases}${detachedFace}${strip}${answerGuide}${candidates}<g class="source61-concave-point-a${solved ? " is-solved" : ""}" data-point="A"><circle cx="${pointAX}" cy="${pointAY}" r="${solved ? 5 : 3.5}"/><text x="${pointAX - 13}" y="${pointAY + 4}">A</text></g>${(() => { /* 원본 Mission 6: 길이는 점선 호, 정사각형 칸 모서리에 직각 표시 */ const arc = (ax, ay, bx, by, cx, cy) => `<path d="M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}" style="fill:none;stroke:#183b56;stroke-width:1;stroke-dasharray:3 3"/>`; const bottom = stripY + stripH; const mark = (x, y, dx, dy) => `<path d="M${x + dx * 6} ${y}V${y + dy * 6}H${x}" style="fill:none;stroke:#183b56;stroke-width:1"/>`; return arc(boundaries[5], bottom, boundaries[6], bottom, (boundaries[5] + boundaries[6]) / 2, bottom + 20) + arc(boundaries[6], bottom, boundaries[7], bottom, (boundaries[6] + boundaries[7]) / 2, bottom + 20) + arc(boundaries[7], stripY, boundaries[7], bottom, boundaries[7] + 16, stripY + stripH / 2) + arc(lowerX, lowerBottom, lowerX + u, lowerBottom, lowerX + u / 2, lowerBottom + 14) + arc(lowerRight - u, lowerBottom, lowerRight, lowerBottom, lowerRight - u / 2, lowerBottom + 14) + boundaries.slice(0, 7).map(x => mark(x, stripY, 1, 1) + mark(x, bottom, 1, -1)).join("") + mark(boundaries[7], stripY, -1, 1) + mark(boundaries[7], bottom, -1, -1); })()}<text class="source61-concave-measure" x="${(boundaries[5] + boundaries[6]) / 2}" y="${stripY + stripH + 20}">${3 * unit}cm</text><text class="source61-concave-measure" x="${(boundaries[6] + boundaries[7]) / 2}" y="${stripY + stripH + 20}">${2 * unit}cm</text><text class="source61-concave-measure" x="${boundaries[7] + 30}" y="${stripY + stripH / 2}">${height}cm</text><text class="source61-concave-measure" x="${lowerX + u / 2}" y="${lowerBottom + 20}">${unit}cm</text><text class="source61-concave-measure" x="${lowerRight - u / 2}" y="${lowerBottom + 20}">${unit}cm</text><text class="source61-concave-measure" x="${pointAX + 16}" y="${pointAY + 18}">${unit}cm</text></svg>`;
+        return `<svg class="geometry-diagram source61-concave-prism-net${solved ? " is-solved" : ""}" viewBox="0 0 440 244" role="img" aria-label="오목한 밑면 두 개와 직사각형 옆면으로 이루어진 전개도, 점 A와 후보 B부터 F" data-base-edge-units="3,2,1,1,1,1,1,2" data-strip-edge-units="1,1,1,1,2,3,2" data-detached-side-edge-units="1" data-base-face-count="2" data-lateral-face-count="8" data-base-perimeter="${12 * unit}" data-prism-height="${height}" data-point-a-distance-from-f-units="4" data-point-a-strip-match="${solved ? "C" : ""}" data-target-edge-total="${solved ? edgeTotal : ""}">${bases}${detachedFace}${strip}${answerGuide}${candidates}<g class="source61-concave-point-a${solved ? " is-solved" : ""}" data-point="A"><circle cx="${pointAX}" cy="${pointAY}" r="${solved ? 5 : 3.5}"/><text x="${pointAX - 13}" y="${pointAY + 4}">A</text></g>${(() => { /* 원본 Mission 6: 길이는 점선 호, 정사각형 칸 모서리에 직각 표시 */ const arc = (ax, ay, bx, by, cx, cy) => `<path d="M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}" style="fill:none;stroke:#353535;stroke-width:1;stroke-dasharray:3 3"/>`; const bottom = stripY + stripH; const mark = (x, y, dx, dy) => `<path d="M${x + dx * 6} ${y}V${y + dy * 6}H${x}" style="fill:none;stroke:#353535;stroke-width:1"/>`; return arc(boundaries[5], bottom, boundaries[6], bottom, (boundaries[5] + boundaries[6]) / 2, bottom + 20) + arc(boundaries[6], bottom, boundaries[7], bottom, (boundaries[6] + boundaries[7]) / 2, bottom + 20) + arc(boundaries[7], stripY, boundaries[7], bottom, boundaries[7] + 16, stripY + stripH / 2) + arc(lowerX, lowerBottom, lowerX + u, lowerBottom, lowerX + u / 2, lowerBottom + 14) + arc(lowerRight - u, lowerBottom, lowerRight, lowerBottom, lowerRight - u / 2, lowerBottom + 14) + boundaries.slice(0, 7).map(x => mark(x, stripY, 1, 1) + mark(x, bottom, 1, -1)).join("") + mark(boundaries[7], stripY, -1, 1) + mark(boundaries[7], bottom, -1, -1); })()}<text class="source61-concave-measure" x="${(boundaries[5] + boundaries[6]) / 2}" y="${stripY + stripH + 20}">${3 * unit}cm</text><text class="source61-concave-measure" x="${(boundaries[6] + boundaries[7]) / 2}" y="${stripY + stripH + 20}">${2 * unit}cm</text><text class="source61-concave-measure" x="${boundaries[7] + 30}" y="${stripY + stripH / 2}">${height}cm</text><text class="source61-concave-measure" x="${lowerX + u / 2}" y="${lowerBottom + 20}">${unit}cm</text><text class="source61-concave-measure" x="${lowerRight - u / 2}" y="${lowerBottom + 20}">${unit}cm</text><text class="source61-concave-measure" x="${pointAX + 16}" y="${pointAY + 18}">${unit}cm</text></svg>`;
       };
       const trapezoidalPrismHeightNetSvg = ({ baseHeight, longBase, baseArea, shortBase, faceArea, prismHeight, solved = false }) => {
         const slantedSide = Math.hypot(baseHeight, longBase - shortBase);
@@ -22442,10 +22927,10 @@
         const topPolygon = `<polygon class="source61-trapezoid-base source61-trapezoid-base-top" style="fill:#d2d2d2;stroke:none" points="${points(topBase)}" data-base-face="1"/>`;
         const bottomPolygon = `<polygon class="source61-trapezoid-base source61-trapezoid-base-bottom" style="fill:#d2d2d2;stroke:none" points="${points(bottomBase)}" data-base-face="2"/>`;
         const [b0, b1, b2, b3, b4] = boundaries;
-        const netOutline = `<polygon class="source61-trapezoid-outline" style="fill:none;stroke:#183b56;stroke-width:1.6;stroke-linejoin:round" points="${points([[b0, stripY], ...topBase, [b4, stripY], [b4, bottomY], ...bottomBase.slice().reverse(), [b0, bottomY]])}"/>`;
-        const foldLine = (x1, y1, x2, y2) => `<line class="source61-trapezoid-fold" style="stroke:#183b56;stroke-width:1.2;stroke-dasharray:3 3" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
+        const netOutline = `<polygon class="source61-trapezoid-outline" style="fill:none;stroke:#353535;stroke-width:1.6;stroke-linejoin:round" points="${points([[b0, stripY], ...topBase, [b4, stripY], [b4, bottomY], ...bottomBase.slice().reverse(), [b0, bottomY]])}"/>`;
+        const foldLine = (x1, y1, x2, y2) => `<line class="source61-trapezoid-fold" style="stroke:#353535;stroke-width:1.2;stroke-dasharray:3 3" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
         const foldLines = `${foldLine(b1, stripY, b1, bottomY)}${foldLine(b2, stripY, b2, bottomY)}${foldLine(b3, stripY, b3, bottomY)}${foldLine(b2, stripY, b3, stripY)}${foldLine(b1, bottomY, b2, bottomY)}`;
-        const longArc = `<path style="fill:none;stroke:#183b56;stroke-width:1;stroke-dasharray:3 3" d="M${b2.toFixed(2)} ${bottomY} Q${((b2 + b3) / 2).toFixed(2)} ${bottomY + 22} ${b3.toFixed(2)} ${bottomY}"/>`;
+        const longArc = `<path style="fill:none;stroke:#353535;stroke-width:1;stroke-dasharray:3 3" d="M${b2.toFixed(2)} ${bottomY} Q${((b2 + b3) / 2).toFixed(2)} ${bottomY + 22} ${b3.toFixed(2)} ${bottomY}"/>`;
         const shortEdge = solved ? `<line class="source61-trapezoid-short-edge is-solved" x1="${boundaries[2]}" y1="${stripY - topHeight}" x2="${boundaries[2] + topShort}" y2="${stripY - topHeight}"/>` : "";
         const solvedLabels = solved ? `<text class="source61-trapezoid-answer-label" x="${boundaries[2] + topShort / 2}" y="${stripY - topHeight - 11}">짧은 밑변 ${shortBase}cm</text><text class="source61-trapezoid-answer-label" x="${(boundaries[0] + boundaries[1]) / 2}" y="${stripY + stripHeight / 2 + 20}">높이 ${prismHeight}cm</text>` : "";
         const structure = `right-trapezoidal-prism-net-${baseHeight}-${longBase}-${baseArea}-${faceArea}`;
@@ -22458,7 +22943,7 @@
         const pointText = points => points.map(point => point.map(value => value.toFixed(2)).join(",")).join(" ");
         const patternId = `source61-grid-${sourceItemId.replace(/[^a-z0-9]/gi, "-")}-${poolIndex}-${solved ? "answer" : "problem"}`;
         const grid = `<defs><pattern id="${patternId}" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse"><path d="M${cell} 0H0V${cell}"/></pattern></defs><rect class="source61-net-grid" x="${gridX}" y="${gridY}" width="${gridWidth}" height="${gridHeight}" style="fill:url(#${patternId})" data-grid-cell-cm="1"/>`;
-        const reference = `<g class="source61-activity-base-reference" data-reference-base="right-trapezoid"><polygon points="${pointText(miniPoints)}"/><text x="${miniX + topBase * miniScale / 2}" y="${miniY - 12}">${topBase}cm</text><text x="${miniX - 18}" y="${miniY + baseHeight * miniScale / 2}">${baseHeight}cm</text><text x="${miniX + bottomBase * miniScale / 2}" y="${miniY + baseHeight * miniScale + 15}">${bottomBase}cm</text><text x="${miniX + (topBase + bottomBase) * miniScale / 2 + 13}" y="${miniY + baseHeight * miniScale / 2}">${slantedSide}cm</text><path d="M${miniX + 7} ${miniY}V${miniY + 7}H${miniX}M${miniX + 7} ${miniY + baseHeight * miniScale}V${miniY + baseHeight * miniScale - 7}H${miniX}" style="fill:none;stroke:#183b56;stroke-width:1"/></g>`;
+        const reference = `<g class="source61-activity-base-reference" data-reference-base="right-trapezoid"><polygon points="${pointText(miniPoints)}"/><text x="${miniX + topBase * miniScale / 2}" y="${miniY - 12}">${topBase}cm</text><text x="${miniX - 18}" y="${miniY + baseHeight * miniScale / 2}">${baseHeight}cm</text><text x="${miniX + bottomBase * miniScale / 2}" y="${miniY + baseHeight * miniScale + 15}">${bottomBase}cm</text><text x="${miniX + (topBase + bottomBase) * miniScale / 2 + 13}" y="${miniY + baseHeight * miniScale / 2}">${slantedSide}cm</text><path d="M${miniX + 7} ${miniY}V${miniY + 7}H${miniX}M${miniX + 7} ${miniY + baseHeight * miniScale}V${miniY + baseHeight * miniScale - 7}H${miniX}" style="fill:none;stroke:#353535;stroke-width:1"/></g>`;
         let net = "";
         if (solved) {
           const stripX = gridX + 12, stripY = gridY + 8 * cell, stripHeight = prismHeight * cell;
@@ -22648,7 +23133,7 @@
         const faces = `${rect(x, y, aw, ch, "front", "source61-vs-e3-net-a")}${rect(x - bw, y, bw, ch, "left", "source61-vs-e3-net-b")}${rect(x + aw, y, bw, ch, "right", "source61-vs-e3-net-b")}${rect(x + aw + bw, y, aw, ch, "back", "source61-vs-e3-net-a")}${rect(x, y - bw, aw, bw, "top", "source61-vs-e3-net-c")}${rect(x, y + ch, aw, bw, "bottom", "source61-vs-e3-net-c")}`;
         const baseY = y + ch, guideY = y + ch + bw + 10;
         // 2026-11-30 원본 대조: 원본 예제 3-1 전개도에는 "같은 색 변을 대응시켜 접기" 글귀가 없어 문제 그림에서 뺐다.
-        const marks = `<line class="source61-vs-e3-net-edge is-b" data-net-edge="blue-a" x1="${x}" y1="${baseY}" x2="${x + aw}" y2="${baseY}"/><line class="source61-vs-e3-net-edge is-c" data-net-edge="orange-b" x1="${x - bw}" y1="${baseY}" x2="${x}" y2="${baseY}"/><line class="source61-vs-e3-dimension-guide" data-net-edge="sum-guide" x1="${x - bw}" y1="${guideY}" x2="${x + aw}" y2="${guideY}" stroke="#244b68" stroke-width="1.2"/><line class="source61-vs-e3-dimension-guide" x1="${x - bw}" y1="${baseY}" x2="${x - bw}" y2="${guideY + 5}" stroke="#244b68" stroke-width="1" stroke-dasharray="3 3"/><line class="source61-vs-e3-dimension-guide" x1="${x + aw}" y1="${baseY + bw}" x2="${x + aw}" y2="${guideY + 5}" stroke="#244b68" stroke-width="1" stroke-dasharray="3 3"/>`;
+        const marks = `<line class="source61-vs-e3-net-edge is-b" data-net-edge="blue-a" x1="${x}" y1="${baseY}" x2="${x + aw}" y2="${baseY}"/><line class="source61-vs-e3-net-edge is-c" data-net-edge="orange-b" x1="${x - bw}" y1="${baseY}" x2="${x}" y2="${baseY}"/><line class="source61-vs-e3-dimension-guide" data-net-edge="sum-guide" x1="${x - bw}" y1="${guideY}" x2="${x + aw}" y2="${guideY}" stroke="#444444" stroke-width="1.2"/><line class="source61-vs-e3-dimension-guide" x1="${x - bw}" y1="${baseY}" x2="${x - bw}" y2="${guideY + 5}" stroke="#444444" stroke-width="1" stroke-dasharray="3 3"/><line class="source61-vs-e3-dimension-guide" x1="${x + aw}" y1="${baseY + bw}" x2="${x + aw}" y2="${guideY + 5}" stroke="#444444" stroke-width="1" stroke-dasharray="3 3"/>`;
         const labels = solved
           ? `${text(x + aw + bw + 4, y - bw / 2, `세 변 ${a}cm, ${b}cm, ${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:start"`)}${text(x + aw + bw + 4, baseY + bw / 2 + 4, `접은 뒤 ${a}cm × ${b}cm × ${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:start"`)}`
           : `${text(x + aw / 2, baseY - 8, `${givenA}cm`, `class="source61-vs-e3-measure"`)}${text(x - bw / 2 + aw / 2, guideY + 16, `${givenSum}cm`, `class="source61-vs-e3-measure"`)}`;
@@ -22982,7 +23467,7 @@
           ? `<g class="source61-e3-height-result"><polygon class="source61-e3-paper" points="${answerBasePoints}" data-prism-base="regular-${sides}"/><text x="244" y="83">${sides}각형 밑면</text><rect class="source61-e3-relation-box" x="${prismSideFace.x}" y="${prismSideFace.y}" width="${prismSideFace.width}" height="${prismSideFace.height}" data-prism-side-face="one" data-side-face-width-cm="${baseSide}" data-side-face-height-cm="${prismHeight}"/><line class="source61-e3-highlight" x1="${prismSideFace.x + prismSideFace.width}" y1="${prismSideFace.y}" x2="${prismSideFace.x + prismSideFace.width}" y2="${prismSideFace.y + prismSideFace.height}"/><text x="${prismSideFace.x + prismSideFace.width / 2}" y="${prismSideFace.y + prismSideFace.height / 2}">옆면 한 개</text><text class="source61-e3-result-label" x="298" y="${prismSideFace.y + prismSideFace.height / 2}">높이 ${prismHeight}cm</text></g>`
           : "";
         // 원본 Mission 3: 옆면 삼각형 하나와 세 변의 길이(점선 호)만 있음. 캡션·물음 상자 없음
-        const sideArc = (a, b, bend) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len; return `<path d="M${a[0].toFixed(2)} ${a[1].toFixed(2)} Q${(mx + nx * bend).toFixed(2)} ${(my + ny * bend).toFixed(2)} ${b[0].toFixed(2)} ${b[1].toFixed(2)}" style="fill:none;stroke:#183b56;stroke-width:1;stroke-dasharray:3 3"/>`; };
+        const sideArc = (a, b, bend) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len; return `<path d="M${a[0].toFixed(2)} ${a[1].toFixed(2)} Q${(mx + nx * bend).toFixed(2)} ${(my + ny * bend).toFixed(2)} ${b[0].toFixed(2)} ${b[1].toFixed(2)}" style="fill:none;stroke:#353535;stroke-width:1;stroke-dasharray:3 3"/>`; };
         const sideArcs = solved ? "" : `${sideArc(triangle[0], triangle[1], 18)}${sideArc(triangle[2], triangle[0], 18)}${sideArc(triangle[1], triangle[2], 12)}`;
         return `<svg class="geometry-diagram source61-e3-diagram source61-e3-side-face-height${solved ? " is-solved" : ""}" viewBox="${solved ? "0 0 330 220" : "0 30 156 180"}"${solved ? "" : ' style="width:min(200px,100%)!important;max-width:100%!important;height:auto!important;aspect-ratio:156/180!important"'} role="img" aria-label="두 변이 ${lateralSide}cm이고 밑변이 ${baseSide}cm인 각뿔의 옆면과 같은 밑면의 각기둥" data-source61-e3-structure="pyramid-side-face-to-prism-height-${baseSide}-${lateralSide}-${totalEdgeLength}" data-base-edge-cm="${baseSide}" data-lateral-edge-cm="${lateralSide}" data-total-edge-cm="${totalEdgeLength}" data-base-sides="${solved ? sides : "unknown"}" data-prism-height-cm="${solved ? prismHeight : "unknown"}" data-side-face-count="${solved ? sides : "unknown"}"${solved ? ` data-result-highlight="${prismHeight}"` : ""}><g class="source61-e3-side-face"><polygon class="source61-e3-paper" points="${trianglePoints}" data-side-face="one"/><text class="source61-e3-measure" x="${(triangle[0][0] + triangle[1][0]) / 2 - 12}" y="${(triangle[0][1] + triangle[1][1]) / 2}">${lateralSide}cm</text><text class="source61-e3-measure" x="${(triangle[0][0] + triangle[2][0]) / 2 + 12}" y="${(triangle[0][1] + triangle[2][1]) / 2}">${lateralSide}cm</text><text class="source61-e3-measure" x="${centerX}" y="${baseY + (solved ? 17 : 22)}">${baseSide}cm</text>${solved ? `<text x="${centerX}" y="198">각뿔의 옆면 한 개</text>` : sideArcs}</g>${relation}</svg>`;
       };
@@ -24300,12 +24785,15 @@
         const rayFront = index => mode === "vertex" ? frontFacing(index) : mid(top, index)[1] >= centerTop[1];
         const topRays = solved ? rayEnds(top).map((point, index) => lineMarkup(centerTop, point, "source61-e2-radial-cut", `data-cut-line="top-${index + 1}"`)).join("") : "";
         const bottomRays = solved ? rayEnds(bottom).map((point, index) => lineMarkup(centerBottom, point, `source61-e2-radial-cut${rayFront(index) ? "" : " is-hidden"}`, `data-cut-line="bottom-${index + 1}"`)).join("") : "";
+        // 세로 모서리는 이웃한 두 옆면이 모두 뒤쪽일 때만 보이지 않는다(가장자리 세로선은 윤곽이라 실선).
+        const backEdge = index => !frontFacing(index) && !frontFacing((index + 1) % n);
         const outerEdges = top.map((point, index) => {
           const next = (index + 1) % n;
-          const hidden = !frontFacing(index) && !frontFacing(next);
+          const hidden = backEdge(index);
+          const verticalHidden = backEdge((index + n - 1) % n) && backEdge(index);
           return lineMarkup(point, top[next], "source61-e2-solid-edge")
             + lineMarkup(bottom[index], bottom[next], `source61-e2-solid-edge${hidden ? " is-hidden" : ""}`)
-            + lineMarkup(point, bottom[index], `source61-e2-solid-edge${frontFacing(index) ? "" : " is-hidden"}`);
+            + lineMarkup(point, bottom[index], `source61-e2-solid-edge${verticalHidden ? " is-hidden" : ""}`);
         }).join("");
         const centerLine = solved ? lineMarkup(centerTop, centerBottom, "source61-e2-radial-cut source61-e2-center-line", 'data-cut-line="center-vertical"') : "";
         const vertexDots = top.concat(bottom).map((point, index) => `<circle class="source61-e2-original-vertex" data-prism-vertex="${index + 1}" cx="${point[0].toFixed(2)}" cy="${point[1].toFixed(2)}" r="2.8"/>`).join("");
@@ -24460,13 +24948,13 @@
         const resultVertices = cutPoints.map(({ point, hidden }, index) => `<circle class="source61-e2-prism-vertex${hidden ? " is-hidden" : ""}" data-result-vertex="${index + 1}" data-visibility="${hidden ? "hidden" : "visible"}" cx="${point[0].toFixed(2)}" cy="${point[1].toFixed(2)}" r="2.1"/>`).join("");
         // 원본 Mission 5 문제 그림: 자르기 전 각기둥(보이는 모서리 실선·숨은 모서리 점선)에 꼭짓점마다 삼등분점을 잇는 자르는 선을 점선으로 표시, 캡션 없음
         const promptBody = () => {
-          const edgeStyle = hidden => hidden ? 'style="stroke:#183b56;stroke-width:1.2;stroke-dasharray:4 3;fill:none"' : 'style="stroke:#183b56;stroke-width:1.8;fill:none"';
+          const edgeStyle = hidden => hidden ? 'style="stroke:#353535;stroke-width:1.2;stroke-dasharray:4 3;fill:none"' : 'style="stroke:#353535;stroke-width:1.8;fill:none"';
           const seg = (a, b, hidden) => `<line x1="${a[0].toFixed(2)}" y1="${a[1].toFixed(2)}" x2="${b[0].toFixed(2)}" y2="${b[1].toFixed(2)}" ${edgeStyle(hidden)}/>`;
           let body = "";
           for (let index = 0; index < n; index += 1) {
             const next = (index + 1) % n, prev = (index + n - 1) % n;
             body += seg(top[index], top[next], false) + seg(bottom[index], bottom[next], !frontFacing(index) && !frontFacing(next)) + seg(top[index], bottom[index], !frontFacing(index));
-            const cut = (corner, a, b, vertical) => { const p = [interpolate(corner, a, 1 / 3), interpolate(corner, b, 1 / 3), interpolate(corner, vertical, 1 / 3)]; return `<polygon class="source61-e2-corner-cut" points="${p.map(pointText).join(" ")}" style="fill:none;stroke:#183b56;stroke-width:1;stroke-dasharray:3 2"/>`; };
+            const cut = (corner, a, b, vertical) => { const p = [interpolate(corner, a, 1 / 3), interpolate(corner, b, 1 / 3), interpolate(corner, vertical, 1 / 3)]; return `<polygon class="source61-e2-corner-cut" points="${p.map(pointText).join(" ")}" style="fill:none;stroke:#353535;stroke-width:1;stroke-dasharray:3 2"/>`; };
             body += cut(top[index], top[prev], top[next], bottom[index]) + cut(bottom[index], bottom[prev], bottom[next], top[index]);
           }
           return body;
@@ -24497,9 +24985,10 @@
         const solidEdges = top.map((point, index) => {
           const next = (index + 1) % 5;
           const hidden = index === 0 || index === 4;
-          return lineMarkup(point, top[next], `source61-e2-shortest-solid-edge${hidden ? " is-hidden" : ""}`)
+          // 위에서 내려다본 겨냥도: 윗면 모서리는 모두 보이고, 뒤쪽 밑면 모서리와 맨 뒤 세로 모서리(꼭짓점 0)만 보이지 않는다.
+          return lineMarkup(point, top[next], "source61-e2-shortest-solid-edge")
             + lineMarkup(bottom[index], bottom[next], `source61-e2-shortest-solid-edge${hidden ? " is-hidden" : ""}`)
-            + lineMarkup(point, bottom[index], `source61-e2-shortest-solid-edge${hidden ? " is-hidden" : ""}`);
+            + lineMarkup(point, bottom[index], `source61-e2-shortest-solid-edge${index === 0 ? " is-hidden" : ""}`);
         }).join("");
         const solidG = top[4], solidN = bottom[2], foldPoint = interpolate(top[3], bottom[3], 0.5);
         const solidRoute = `<polyline class="source61-e2-shortest-solid-route" points="${pointText(solidG)} ${pointText(foldPoint)} ${pointText(solidN)}"/>`;
@@ -24521,9 +25010,10 @@
         const edges = top.map((point, index) => {
           const next = (index + 1) % 5;
           const hidden = index === 0 || index === 4;
-          return lineMarkup(point, top[next], `source61-e2-spiral-edge${hidden ? " is-hidden" : ""}`)
+          // 위에서 내려다본 겨냥도: 윗면 모서리는 모두 보이고, 뒤쪽 밑면 모서리와 맨 뒤 세로 모서리(꼭짓점 0)만 보이지 않는다.
+          return lineMarkup(point, top[next], "source61-e2-spiral-edge")
             + lineMarkup(bottom[index], bottom[next], `source61-e2-spiral-edge${hidden ? " is-hidden" : ""}`)
-            + lineMarkup(point, bottom[index], `source61-e2-spiral-edge${hidden ? " is-hidden" : ""}`);
+            + lineMarkup(point, bottom[index], `source61-e2-spiral-edge${index === 0 ? " is-hidden" : ""}`);
         }).join("");
         const startIndex = 3;
         const boundaryOrder = [startIndex, 2, 1, 0, 4, 3, 2];
@@ -24781,7 +25271,7 @@
       const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" ${extra}>${value}</text>`;
       const line = (x1, y1, x2, y2, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
       const solvedLabel = (value, x = 180, y = 205) => `<text class="source61-e4-result-label" x="${x}" y="${y}" text-anchor="middle">${value}</text>`;
-      const bar = (x, y, width, label, value, solved = false, color = "#dceffd") => `<rect class="source61-e4-card${solved ? " is-solved" : ""}" x="${x}" y="${y}" width="${width}" height="24" rx="4" fill="${color}"/><text x="${x - 8}" y="${y + 12}" text-anchor="end">${label}</text><text x="${x + width / 2}" y="${y + 12}">${value}</text>`;
+      const bar = (x, y, width, label, value, solved = false, color = "#ebebeb") => `<rect class="source61-e4-card${solved ? " is-solved" : ""}" x="${x}" y="${y}" width="${width}" height="24" rx="4" fill="${color}"/><text x="${x - 8}" y="${y + 12}" text-anchor="end">${label}</text><text x="${x + width / 2}" y="${y + 12}">${value}</text>`;
 
       if (variant === 0) {
         const pools = [[7, 4, 21, 28, 49], [8, 5, 24, 40, 64], [3, 2, 18, 36, 54]][poolIndex];
@@ -24816,7 +25306,7 @@
             const arc = (x1, x2, y, bend) => `<path class="source61-e4-measure" d="M${x1.toFixed(1)},${y} Q${((x1 + x2) / 2).toFixed(1)},${y + bend} ${x2.toFixed(1)},${y}" style="fill:none;stroke:#333;stroke-width:1;stroke-dasharray:3 3"/>`;
             return svg("점 ㅂ의 처음 위치와 옮긴 위치가 구분된 사다리꼴", `<polygon points="${bottomStart},165 ${topStart},48 ${topEnd},48 ${bottomEnd},165" fill="#fff" stroke="#222" stroke-width="2"/>${divider}${arc(topStart, topSplit, 48, -22)}${arc(topSplit, topEnd, 48, -22)}${arc(bottomStart, initialBottomSplit, 165, 24)}${arc(initialBottomSplit, bottomEnd, 165, 24)}${text(topStart - 10, 44, "ㄱ")}${text(topEnd + 10, 44, "ㄹ")}${text(bottomStart - 10, 172, "ㄴ")}${text(bottomEnd + 10, 172, "ㄷ")}<text x="${topSplit.toFixed(1)}" y="62" data-point-m="true">ㅁ</text><text x="${(initialBottomSplit + 9).toFixed(1)}" y="157" data-point-b-state="initial">ㅂ</text>${text((topStart + topSplit + bottomStart + initialBottomSplit) / 4 - 6, 112, "㉮", "font-size=\"15\"")}${text((topSplit + topEnd + initialBottomSplit + bottomEnd) / 4 + 8, 112, "㉯", "font-size=\"15\"")}${text((topStart + topSplit) / 2, 30, `${topLeft}cm`, "font-size=\"11\"")}${text((topSplit + topEnd) / 2, 30, `${topRight}cm`, "font-size=\"11\"")}${text((bottomStart + initialBottomSplit) / 2, 198, `${bottomLeft}cm`, "font-size=\"11\"")}${text((initialBottomSplit + bottomEnd) / 2, 198, `${bottomRight}cm`, "font-size=\"11\"")}`, pools, solved);
           }
-          return svg("점 ㅂ의 처음 위치와 옮긴 위치가 구분된 사다리꼴", `<polygon points="${bottomStart},165 ${topStart},48 ${topEnd},48 ${bottomEnd},165" fill="#edf6fb" stroke="#244b68" stroke-width="2"/>${divider}<circle class="source61-e4-vertex" cx="${topSplit.toFixed(1)}" cy="48" r="4" data-point-m="true"/><circle class="source61-e4-vertex" cx="${initialBottomSplit.toFixed(1)}" cy="165" r="4" data-point-b-state="initial"/>${movedPoint}<line class="source61-e4-measure" x1="${topStart}" y1="32" x2="${topSplit.toFixed(1)}" y2="32"/><line class="source61-e4-measure" x1="${topSplit.toFixed(1)}" y1="32" x2="${topEnd}" y2="32"/><line class="source61-e4-measure" x1="${bottomStart}" y1="199" x2="${initialBottomSplit.toFixed(1)}" y2="199"/><line class="source61-e4-measure" x1="${initialBottomSplit.toFixed(1)}" y1="199" x2="${bottomEnd}" y2="199"/>${text(topStart, 48, "ㄱ")}${text(topEnd, 48, "ㄹ")}${text(bottomStart, 165, "ㄴ")}${text(bottomEnd, 165, "ㄷ")}${text(topSplit, 44, "ㅁ")}${text(initialBottomSplit + (solved ? 7 : 0), solved ? 157 : 180, solved ? "처음 ㅂ" : "ㅂ", `font-size="10"${solved ? ' text-anchor="start"' : ""}`)}${text((topStart + topSplit) / 2, 24, `${topLeft}cm`, "font-size=\"10\"")}${text((topSplit + topEnd) / 2, 24, `${topRight}cm`, "font-size=\"10\"")}${text((bottomStart + initialBottomSplit) / 2, 215, `${bottomLeft}cm`, "font-size=\"10\"")}${text((initialBottomSplit + bottomEnd) / 2, 215, `${bottomRight}cm`, "font-size=\"10\"")}`, pools, solved);
+          return svg("점 ㅂ의 처음 위치와 옮긴 위치가 구분된 사다리꼴", `<polygon points="${bottomStart},165 ${topStart},48 ${topEnd},48 ${bottomEnd},165" fill="#f4f4f4" stroke="#444444" stroke-width="2"/>${divider}<circle class="source61-e4-vertex" cx="${topSplit.toFixed(1)}" cy="48" r="4" data-point-m="true"/><circle class="source61-e4-vertex" cx="${initialBottomSplit.toFixed(1)}" cy="165" r="4" data-point-b-state="initial"/>${movedPoint}<line class="source61-e4-measure" x1="${topStart}" y1="32" x2="${topSplit.toFixed(1)}" y2="32"/><line class="source61-e4-measure" x1="${topSplit.toFixed(1)}" y1="32" x2="${topEnd}" y2="32"/><line class="source61-e4-measure" x1="${bottomStart}" y1="199" x2="${initialBottomSplit.toFixed(1)}" y2="199"/><line class="source61-e4-measure" x1="${initialBottomSplit.toFixed(1)}" y1="199" x2="${bottomEnd}" y2="199"/>${text(topStart, 48, "ㄱ")}${text(topEnd, 48, "ㄹ")}${text(bottomStart, 165, "ㄴ")}${text(bottomEnd, 165, "ㄷ")}${text(topSplit, 44, "ㅁ")}${text(initialBottomSplit + (solved ? 7 : 0), solved ? 157 : 180, solved ? "처음 ㅂ" : "ㅂ", `font-size="10"${solved ? ' text-anchor="start"' : ""}`)}${text((topStart + topSplit) / 2, 24, `${topLeft}cm`, "font-size=\"10\"")}${text((topSplit + topEnd) / 2, 24, `${topRight}cm`, "font-size=\"10\"")}${text((bottomStart + initialBottomSplit) / 2, 215, `${bottomLeft}cm`, "font-size=\"10\"")}${text((initialBottomSplit + bottomEnd) / 2, 215, `${bottomRight}cm`, "font-size=\"10\"")}`, pools, solved);
         };
         const promptVisual = `${visual(false)}${mathBoard("사다리꼴의 자료", row("윗변", `${topLeft}cm + ${topRight}cm`) + row("아랫변", `${bottomLeft}cm + ${bottomRight}cm`) + row("넓이의 비", `${targetNumerator}:${targetDenominator}`) + row("구할 것", "점 ㅂ을 옮기는 거리"))}`;
         const answerVisual = `${visual(true)}${mathBoard("넓이의 비로 확인", row("왼쪽 평행한 두 선분의 합", `${topLeft}+${bottomLeft - moved}=${leftAfter}`) + row("오른쪽 평행한 두 선분의 합", `${topRight}+${bottomRight + moved}=${rightAfter}`) + row("옮긴 거리", `${moved}cm`))}`;
@@ -24828,7 +25318,7 @@
         const [olderTimeSteps, youngerTimeSteps, olderEqualDistanceSteps, youngerEqualDistanceSteps, numerator, denominator] = pools;
         const olderDistance = olderTimeSteps * youngerEqualDistanceSteps;
         const youngerDistance = youngerTimeSteps * olderEqualDistanceSteps;
-        const visual = solved => svg("같은 시간에 걸은 거리의 막대", `${bar(82, 35, 190, "형", solved ? olderDistance : `${olderTimeSteps}걸음`, solved)}${bar(82, 83, 190 * youngerDistance / olderDistance, "동생", solved ? youngerDistance : `${youngerTimeSteps}걸음`, solved, "#fff0bd")}${line(82, 139, 272, 139, 'class="source61-e4-measure"')}${text(177, 158, `같은 거리: 형 ${olderEqualDistanceSteps}걸음 = 동생 ${youngerEqualDistanceSteps}걸음`, "font-size=\"10\"")}${solved ? solvedLabel(`동생:형 = ${fractionText(numerator, denominator)}`, 180, 195) : ""}`, pools, solved);
+        const visual = solved => svg("같은 시간에 걸은 거리의 막대", `${bar(82, 35, 190, "형", solved ? olderDistance : `${olderTimeSteps}걸음`, solved)}${bar(82, 83, 190 * youngerDistance / olderDistance, "동생", solved ? youngerDistance : `${youngerTimeSteps}걸음`, solved, "#efefef")}${line(82, 139, 272, 139, 'class="source61-e4-measure"')}${text(177, 158, `같은 거리: 형 ${olderEqualDistanceSteps}걸음 = 동생 ${youngerEqualDistanceSteps}걸음`, "font-size=\"10\"")}${solved ? solvedLabel(`동생:형 = ${fractionText(numerator, denominator)}`, 180, 195) : ""}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("걸음과 거리", row("같은 시간", `형 ${olderTimeSteps}걸음, 동생 ${youngerTimeSteps}걸음`) + row("같은 거리", `형 ${olderEqualDistanceSteps}걸음 = 동생 ${youngerEqualDistanceSteps}걸음`) + row("구할 것", "동생이 간 거리:형이 간 거리"))}`;
         const answerVisual = `${visual(true)}${mathBoard("분수로 확인", row("형이 간 거리", `${olderTimeSteps}×${youngerEqualDistanceSteps}=${olderDistance}`) + row("동생이 간 거리", `${youngerTimeSteps}×${olderEqualDistanceSteps}=${youngerDistance}`) + row("답", fractionText(numerator, denominator)))}`;
         return fixedResult(`형이 ${olderTimeSteps}걸음을 걷는 동안 동생은 ${youngerTimeSteps}걸음을 걷습니다. 형이 ${olderEqualDistanceSteps}걸음에 가는 거리를 동생은 ${youngerEqualDistanceSteps}걸음에 갑니다. 같은 시간에 형이 간 거리에 대한 동생이 간 거리의 비율을 기약분수로 나타내세요.${promptVisual}`, fraction(numerator, denominator), `형의 한 걸음과 동생의 한 걸음의 길이를 각각 ${youngerEqualDistanceSteps}, ${olderEqualDistanceSteps}로 놓을 수 있습니다. 같은 시간에 형은 ${olderTimeSteps}×${youngerEqualDistanceSteps}=${olderDistance}, 동생은 ${youngerTimeSteps}×${olderEqualDistanceSteps}=${youngerDistance}만큼 갑니다. 따라서 형이 간 거리를 기준으로 한 동생이 간 거리의 비율은 ${youngerDistance}/${olderDistance}=${fractionText(numerator, denominator)}입니다.`, promptVisual, answerVisual, pools);
@@ -24849,7 +25339,7 @@
         const [ratioNumerator, ratioDenominator, difference, tennis] = pools;
         const baseball = tennis * ratioNumerator / ratioDenominator;
         const ratioDecimal = String(Number((ratioNumerator / ratioDenominator).toFixed(3)));
-        const visual = solved => svg("야구공과 테니스공 수의 막대", `${bar(82, 35, 190 * baseball / tennis, "야구공", solved ? baseball : "?", solved)}${bar(82, 83, 190, "테니스공", solved ? tennis : "?", solved, "#fff0bd")}${line(82, 139, 272, 139, 'class="source61-e4-measure"')}${text(177, 158, `차이 ${difference}개`, "font-size=\"11\"")}${solved ? solvedLabel(`테니스공 ${tennis}개`, 180, 195) : ""}`, pools, solved);
+        const visual = solved => svg("야구공과 테니스공 수의 막대", `${bar(82, 35, 190 * baseball / tennis, "야구공", solved ? baseball : "?", solved)}${bar(82, 83, 190, "테니스공", solved ? tennis : "?", solved, "#efefef")}${line(82, 139, 272, 139, 'class="source61-e4-measure"')}${text(177, 158, `차이 ${difference}개`, "font-size=\"11\"")}${solved ? solvedLabel(`테니스공 ${tennis}개`, 180, 195) : ""}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("공의 수 관계", row("테니스공 수에 대한 야구공 수의 비율", ratioDecimal) + row("두 수의 차", `${difference}개`) + row("구할 것", "테니스공 수"))}`;
         const answerVisual = `${visual(true)}${mathBoard("막대와 비로 확인", row("야구공", `${baseball}개`) + row("테니스공", `${tennis}개`) + row("확인", `${tennis}-${baseball}=${difference}개`))}`;
         return fixedResult(`상자 안에 야구공과 테니스공이 들어 있습니다. 테니스공 수에 대한 야구공 수의 비율이 ${ratioDecimal}이고 두 수의 차가 ${difference}개일 때, 테니스공은 몇 개인지 구하세요.${promptVisual}`, String(tennis), `${ratioDecimal}=${fractionText(ratioNumerator, ratioDenominator)}이므로 야구공 수는 테니스공 수의 ${fractionText(ratioNumerator, ratioDenominator)}입니다. 두 수의 차가 ${difference}이므로 테니스공은 ${tennis}개, 야구공은 ${baseball}개입니다.`, promptVisual, answerVisual, pools);
@@ -24873,7 +25363,7 @@
       if (variant === 6) {
         const pools = [[85, 41, 4, 3, 13], [96, 44, 3, 2, 12], [78, 42, 7, 5, 8]][poolIndex];
         const [jiho, serin, targetNumerator, targetDenominator, give] = pools;
-        const visual = solved => svg("사탕을 옮긴 두 사람의 막대", `${bar(62, 35, 220, "지효", solved ? jiho - give : jiho, solved)}${bar(62, 83, 220 * serin / jiho, "세린", solved ? serin + give : serin, solved, "#fff0bd")}${line(180, 116, 180, 151, 'class="source61-e4-arrow"')}${text(180, 168, solved ? `${give}개를 지효에서 세린에게` : "지효가 세린에게 줌", "font-size=\"11\"")}${solved ? solvedLabel(`남은 비 = ${targetNumerator}:${targetDenominator}`, 180, 198) : ""}`, pools, solved);
+        const visual = solved => svg("사탕을 옮긴 두 사람의 막대", `${bar(62, 35, 220, "지효", solved ? jiho - give : jiho, solved)}${bar(62, 83, 220 * serin / jiho, "세린", solved ? serin + give : serin, solved, "#efefef")}${line(180, 116, 180, 151, 'class="source61-e4-arrow"')}${text(180, 168, solved ? `${give}개를 지효에서 세린에게` : "지효가 세린에게 줌", "font-size=\"11\"")}${solved ? solvedLabel(`남은 비 = ${targetNumerator}:${targetDenominator}`, 180, 198) : ""}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("사탕 수의 관계", row("처음", `지효 ${jiho}개, 세린 ${serin}개`) + row("목표 비", `${targetNumerator}:${targetDenominator}`) + row("구할 것", "지효가 줄 사탕 수"))}`;
         const answerVisual = `${visual(true)}${mathBoard("옮긴 뒤 확인", row("지효", `${jiho - give}개`) + row("세린", `${serin + give}개`) + row("비", `${jiho - give}:${serin + give}=${targetNumerator}:${targetDenominator}`))}`;
         return fixedResult(`지효는 사탕 ${jiho}개, 세린이는 사탕 ${serin}개를 가지고 있습니다. 지효와 세린이가 가진 사탕 수의 비가 ${fractionText(targetNumerator, targetDenominator)}가 되게 하려면 지효는 세린이에게 사탕을 몇 개 주어야 할까요?${promptVisual}`, String(give), `지효가 ${give}개를 주면 지효는 ${jiho - give}개, 세린은 ${serin + give}개입니다. ${jiho - give}:${serin + give}=${targetNumerator}:${targetDenominator}이므로 ${give}개를 주어야 합니다.`, promptVisual, answerVisual, pools);
@@ -24886,7 +25376,7 @@
         const decimalText = String(Number(finalDecimal.toFixed(2)));
         // 원문(Mission 5): ㉮에 대한 ㉯의 비율은 4/5, ㉯와 ㉰의 비율은 0.625(소수). ㉯와 ㉰의 비율 = ㉯÷㉰.
         const bdDecimal = String(bdN / bdD);
-        const visual = solved => svg("이어진 두 비의 화살표", `${bar(64, 28, 190, "가", 1, false)}${bar(64, 74, 190 * baN / baD, "나", "", false, "#fff0bd")}${svgMeasurementLabel({ x: 64 + 95 * baN / baD, y: 86, value: fraction(baN, baD), unit: "" })}${bar(64, 120, 190 * finalDecimal, "다", solved ? decimalText : "?", solved)}${line(254, 40, 254, 65, 'class="source61-e4-arrow"')}${line(254, 86, 254, 111, 'class="source61-e4-arrow"')}${text(288, 48, "가에 대한 나", "font-size=\"9\"")}${svgMeasurementLabel({ x: 340, y: 48, value: fraction(baN, baD), unit: "" })}${text(288, 94, "나와 다", "font-size=\"9\"")}${text(340, 94, bdDecimal, "font-size=\"11\"")}${solved ? solvedLabel(`가에 대한 다 = ${decimalText}`, 180, 195) : ""}`, pools, solved);
+        const visual = solved => svg("이어진 두 비의 화살표", `${bar(64, 28, 190, "가", 1, false)}${bar(64, 74, 190 * baN / baD, "나", "", false, "#efefef")}${svgMeasurementLabel({ x: 64 + 95 * baN / baD, y: 86, value: fraction(baN, baD), unit: "" })}${bar(64, 120, 190 * finalDecimal, "다", solved ? decimalText : "?", solved)}${line(254, 40, 254, 65, 'class="source61-e4-arrow"')}${line(254, 86, 254, 111, 'class="source61-e4-arrow"')}${text(288, 48, "가에 대한 나", "font-size=\"9\"")}${svgMeasurementLabel({ x: 340, y: 48, value: fraction(baN, baD), unit: "" })}${text(288, 94, "나와 다", "font-size=\"9\"")}${text(340, 94, bdDecimal, "font-size=\"11\"")}${solved ? solvedLabel(`가에 대한 다 = ${decimalText}`, 180, 195) : ""}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("두 비율이 이어짐", row("가에 대한 나의 비율", fractionText(baN, baD)) + row("나와 다의 비율", bdDecimal) + row("구할 것", "가에 대한 다의 비율을 소수로"))}`;
         const answerVisual = `${visual(true)}${mathBoard("공통 분수 계산", row("나와 다의 비율", `${bdDecimal}=${fractionText(bdN, bdD)}`) + row("가에 대한 다의 비율", `${fractionText(baN, baD)} ÷ ${fractionText(bdN, bdD)}`) + row("계산", `${fractionText(daN, daD)}=${decimalText}`) + row("답", decimalText))}`;
         return fixedResult(`가에 대한 나의 비율은 ${fractionText(baN, baD)}, 나와 다의 비율은 ${bdDecimal}일 때, 가에 대한 다의 비율을 소수로 나타내세요.${promptVisual}`, decimalText, `풀이 기준: 나와 다의 비율은 다를 기준량으로 한 나의 비율(나÷다)입니다. ${bdDecimal}=${fractionText(bdN, bdD)}이므로 (가에 대한 다의 비율)=(가에 대한 나의 비율)÷(다에 대한 나의 비율)=${fractionText(baN, baD)}÷${fractionText(bdN, bdD)}=${fractionText(daN, daD)}=${decimalText}입니다.`, promptVisual, answerVisual, pools);
@@ -24930,8 +25420,8 @@
       const fractionValue = (n, d) => rationalValue(n, d);
       const escape = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
       const svg = (kind, body, values, solved = false) => `<svg class="geometry-diagram source61-ratio-e2-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 220" role="img" aria-label="${escape(kind)}" data-source61-ratio-e2-structure="${escape(kind)}" data-source61-ratio-e2-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}>${body}</svg>`;
-      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#183b56" font-size="14" text-anchor="middle" ${extra}>${escape(value)}</text>`;
-      const line = (x1, y1, x2, y2, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#183b56" stroke-width="2" fill="none" ${extra}/>`;
+      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#353535" font-size="14" text-anchor="middle" ${extra}>${escape(value)}</text>`;
+      const line = (x1, y1, x2, y2, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#353535" stroke-width="2" fill="none" ${extra}/>`;
       const fixedResult = (prompt, answer, solution, promptVisual, answerVisual, values, contract = "single-value") => {
         const fullPrompt = `${promptVisual && prompt.includes(promptVisual) ? prompt : `${prompt}${promptVisual}`}${support("주어진 수와 그림 또는 표의 관계를 찾아보세요.")}${challenge}${evidence(values, contract)}`;
         return result(fullPrompt, answer, solution, {
@@ -24951,7 +25441,7 @@
         const originalArea = base * height;
         const newArea = newBase * newHeight;
         const actual = Math.round((newArea - originalArea) / originalArea * 100);
-        const visual = solved => svg("두 평행사변형의 넓이 비교", `<polygon points="35,105 170,105 205,165 70,165" fill="#edf6fb" stroke="#183b56" stroke-width="2"/><polygon points="205,55 320,55 350,115 235,115" fill="#fff0bd" stroke="#183b56" stroke-width="2"/><text x="102" y="96" fill="#183b56" font-size="13" text-anchor="middle">${base}cm</text><text x="22" y="138" fill="#183b56" font-size="13" text-anchor="middle">${height}cm</text>${text(102,190,`밑변 ${baseIncrease}% 늘림`) }${text(278,38,solved ? `${newBase}cm` : "새 밑변", "font-size=\"13\"")}${text(278,145,solved ? `${newHeight}cm` : "새 높이", "font-size=\"13\"")}${text(278,190,solved ? `넓이 ${newArea}cm², ${actual}% 증가` : `높이 ${heightIncrease}% 늘림`, "font-size=\"13\"")}`, pools, solved);
+        const visual = solved => svg("두 평행사변형의 넓이 비교", `<polygon points="35,105 170,105 205,165 70,165" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><polygon points="205,55 320,55 350,115 235,115" fill="#efefef" stroke="#353535" stroke-width="2"/><text x="102" y="96" fill="#353535" font-size="13" text-anchor="middle">${base}cm</text><text x="22" y="138" fill="#353535" font-size="13" text-anchor="middle">${height}cm</text>${text(102,190,`밑변 ${baseIncrease}% 늘림`) }${text(278,38,solved ? `${newBase}cm` : "새 밑변", "font-size=\"13\"")}${text(278,145,solved ? `${newHeight}cm` : "새 높이", "font-size=\"13\"")}${text(278,190,solved ? `넓이 ${newArea}cm², ${actual}% 증가` : `높이 ${heightIncrease}% 늘림`, "font-size=\"13\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("평행사변형의 조건", row("처음 밑변", `${base}cm`) + row("처음 높이", `${height}cm`) + row("밑변의 변화", `${baseIncrease}% 증가`) + row("높이의 변화", `${heightIncrease}% 증가`) + row("구할 것", "넓이가 늘어난 백분율"), `data-source61-visual="parallelogram-area-increase"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("넓이로 확인", row("처음 넓이", `${originalArea}cm²`) + row("새 넓이", `${newArea}cm²`) + row("늘어난 넓이", `${newArea - originalArea}cm²`) + row("답", `${actual}%`))}`;
         if (actual !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}%가 아닙니다.`);
@@ -24964,7 +25454,7 @@
         const firstCount = total * firstRate / 100;
         const secondCount = firstCount * secondRate / 100;
         const actual = secondCount / total * 100;
-        const visual = solved => svg("국어 기준 안의 수학 기준", `<rect x="36" y="50" width="288" height="112" fill="#edf6fb" stroke="#183b56" stroke-width="2"/><rect x="78" y="78" width="204" height="58" fill="#fff0bd" stroke="#183b56" stroke-width="2"/><text x="180" y="70" fill="#183b56" font-size="13" text-anchor="middle">전체 ${total}명</text><text x="180" y="108" fill="#183b56" font-size="13" text-anchor="middle">국어 60점 이상 ${firstRate}%${solved ? ` = ${firstCount}명` : ""}</text><text x="180" y="128" fill="#183b56" font-size="13" text-anchor="middle">그중 수학도 60점 이상 ${secondRate}%${solved ? ` = ${secondCount}명` : ""}</text>${text(180,195,solved ? `전체의 ${actual}%` : "두 시험 모두 60점 이상인 비율은 ?", "font-size=\"15\"")}`, pools, solved);
+        const visual = solved => svg("국어 기준 안의 수학 기준", `<rect x="36" y="50" width="288" height="112" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><rect x="78" y="78" width="204" height="58" fill="#efefef" stroke="#353535" stroke-width="2"/><text x="180" y="70" fill="#353535" font-size="13" text-anchor="middle">전체 ${total}명</text><text x="180" y="108" fill="#353535" font-size="13" text-anchor="middle">국어 60점 이상 ${firstRate}%${solved ? ` = ${firstCount}명` : ""}</text><text x="180" y="128" fill="#353535" font-size="13" text-anchor="middle">그중 수학도 60점 이상 ${secondRate}%${solved ? ` = ${secondCount}명` : ""}</text>${text(180,195,solved ? `전체의 ${actual}%` : "두 시험 모두 60점 이상인 비율은 ?", "font-size=\"15\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("두 시험의 기준이 이어지는 비율", row("전체 학생", `${total}명`) + row("국어 60점 이상", `전체의 ${firstRate}%`) + row("그중 수학도 60점 이상", `국어 기준 학생의 ${secondRate}%`) + row("구할 것", "전체 학생 중 두 시험 모두 60점 이상인 백분율"), `data-source61-visual="nested-percentage"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("전체를 기준으로 확인", row("국어 60점 이상", `${firstCount}명`) + row("수학도 60점 이상", `${secondCount}명`) + row("전체에 대한 비율", `${secondCount}÷${total}×100=${actual}%`))}`;
         if (actual !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}%가 아닙니다.`);
@@ -24978,7 +25468,7 @@
         const saleTotal = target / saleAQuantity * saleAPrice + target / saleBQuantity * saleBPrice;
         const actual = Math.round((normalTotal - saleTotal) / normalTotal * 100);
         // 원본 예제 2-2 표는 머리글과 두 품목 두 줄뿐이다(문제 표에 '○개씩 사면 할인율 ?' 빈 줄 없음, 그 줄은 답 그림에만).
-        const table = solved => `<rect x="26" y="25" width="308" height="${solved ? 120 : 92}" fill="#fff" stroke="#183b56" stroke-width="2"/><line x1="26" y1="53" x2="334" y2="53" stroke="#183b56"/><line x1="26" y1="89" x2="334" y2="89" stroke="#183b56"/>${solved ? '<line x1="26" y1="117" x2="334" y2="117" stroke="#183b56"/>' : ""}<line x1="105" y1="25" x2="105" y2="${solved ? 145 : 117}" stroke="#183b56"/><line x1="220" y1="25" x2="220" y2="${solved ? 145 : 117}" stroke="#183b56"/>${text(65,44,"품목")}${text(162,44,"정상 가격")}${text(277,44,"할인 가격")}${text(65,77,"가")}${text(162,77,`${normalAQuantity}개 ${normalAPrice}원`)}${text(277,77,`${saleAQuantity}개 ${saleAPrice}원`)}${text(65,108,"나")}${text(162,108,`${normalBQuantity}개 ${normalBPrice}원`)}${text(277,108,`${saleBQuantity}개 ${saleBPrice}원`)}${solved ? text(180,137,`${target}개씩, 할인율 ${actual}%`, "font-size=\"12\"") : ""}`;
+        const table = solved => `<rect x="26" y="25" width="308" height="${solved ? 120 : 92}" fill="#fff" stroke="#353535" stroke-width="2"/><line x1="26" y1="53" x2="334" y2="53" stroke="#353535"/><line x1="26" y1="89" x2="334" y2="89" stroke="#353535"/>${solved ? '<line x1="26" y1="117" x2="334" y2="117" stroke="#353535"/>' : ""}<line x1="105" y1="25" x2="105" y2="${solved ? 145 : 117}" stroke="#353535"/><line x1="220" y1="25" x2="220" y2="${solved ? 145 : 117}" stroke="#353535"/>${text(65,44,"품목")}${text(162,44,"정상 가격")}${text(277,44,"할인 가격")}${text(65,77,"가")}${text(162,77,`${normalAQuantity}개 ${normalAPrice}원`)}${text(277,77,`${saleAQuantity}개 ${saleAPrice}원`)}${text(65,108,"나")}${text(162,108,`${normalBQuantity}개 ${normalBPrice}원`)}${text(277,108,`${saleBQuantity}개 ${saleBPrice}원`)}${solved ? text(180,137,`${target}개씩, 할인율 ${actual}%`, "font-size=\"12\"") : ""}`;
         const visual = solved => svg("두 품목의 정상 가격과 할인 가격 표", table(solved), pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("할인 가격 표", row("살 품목", "가와 나를 각각 사기") + row("사는 수", `${target}개씩`) + row("주의", "할인율은 일의 자리까지 반올림") + row("구할 것", "전체 할인율"), `data-source61-visual="bundle-discount-rounding"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("전체 금액으로 확인", row("정상 가격 합", `${normalTotal}원`) + row("할인 가격 합", `${saleTotal}원`) + row("할인된 금액", `${normalTotal - saleTotal}원`) + row("답", `${actual}%`))}`;
@@ -25001,7 +25491,7 @@
           const differenceLabel = solved
             ? `${text(132,175,"한 개 가격의 차", "font-size=\"14\"")}${svgMeasurementLabel({ x: 245, y: 171, value: mixedFraction(absoluteDifference.numerator, absoluteDifference.denominator), unit: "원" })}`
             : text(180,175,"한 개 가격의 차는 ?", "font-size=\"14\"");
-          return svg("덤과 할인을 적용한 한 개 가격", `<rect x="25" y="35" width="145" height="95" fill="#edf6fb" stroke="#183b56" stroke-width="2"/><rect x="190" y="35" width="145" height="95" fill="#fff0bd" stroke="#183b56" stroke-width="2"/>${text(98,55,"가게 가")}${text(262,55,"가게 나")}${text(98,82,`한 개 ${price}원`)}${text(98,104,`${bonusBase}개 이상, ${bonusRate}% 덤`)}${text(262,82,`${discountBase}원 이상, ${discountRate}% 할인`)}${text(262,104,`${secondCount}개 구매`)}${differenceLabel}`, pools, solved);
+          return svg("덤과 할인을 적용한 한 개 가격", `<rect x="25" y="35" width="145" height="95" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><rect x="190" y="35" width="145" height="95" fill="#efefef" stroke="#353535" stroke-width="2"/>${text(98,55,"가게 가")}${text(262,55,"가게 나")}${text(98,82,`한 개 ${price}원`)}${text(98,104,`${bonusBase}개 이상, ${bonusRate}% 덤`)}${text(262,82,`${discountBase}원 이상, ${discountRate}% 할인`)}${text(262,104,`${secondCount}개 구매`)}${differenceLabel}`, pools, solved);
         };
         const promptVisual = `${visual(false)}${mathBoard("두 가게의 조건", row("가게 가", `${firstPaid}원어치 구매, ${bonusRate}% 덤`) + row("가게 나", `${secondCount}개 구매, ${discountRate}% 할인`) + row("정상 한 개 가격", `${price}원`) + row("구할 것", "한 개 가격의 차를 분수로 나타내기"), `data-source61-visual="bonus-discount-unit-price"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("한 개 가격으로 확인", row("가게 가", `${firstPaid}÷${firstTotalCount}=${fractionText(firstUnit)}원`) + row("가게 나", `${secondPaidTotal}÷${secondCount}=${fractionText(secondUnit)}원`) + row("차", fractionText(absoluteDifference) + "원"))}`;
@@ -25019,7 +25509,7 @@
         const currentFemale = lastFemale * (100 + femaleIncrease) / 100;
         const currentTotal = currentMale + currentFemale;
         const actual = Math.round(currentMale / currentTotal * 100);
-        const visual = solved => svg("남녀 수의 변화", `<line x1="42" y1="150" x2="318" y2="150" stroke="#183b56" stroke-width="2"/><rect x="75" y="${150 - Math.min(90, lastMale / lastTotal * 100)}" width="55" height="${Math.min(90, lastMale / lastTotal * 100)}" fill="#edf6fb" stroke="#183b56"/><rect x="145" y="${150 - Math.min(90, lastFemale / lastTotal * 100)}" width="55" height="${Math.min(90, lastFemale / lastTotal * 100)}" fill="#fff0bd" stroke="#183b56"/><rect x="220" y="${150 - Math.min(90, currentMale / currentTotal * 100)}" width="38" height="${Math.min(90, currentMale / currentTotal * 100)}" fill="#edf6fb" stroke="#183b56"/><rect x="268" y="${150 - Math.min(90, currentFemale / currentTotal * 100)}" width="38" height="${Math.min(90, currentFemale / currentTotal * 100)}" fill="#fff0bd" stroke="#183b56"/>${text(102,175,"작년 남")}${text(172,175,"작년 여")}${text(239,175,"올해 남")}${text(287,175,"올해 여")}${text(102,28,`${lastMale}명`)}${text(172,28,`${lastFemale}명`)}${text(248,28,solved ? `${currentMale}명` : `남 ${maleDecrease}% 감소`)}${text(292,48,solved ? `${currentFemale}명` : `여 ${femaleIncrease}% 증가`)}${text(180,205,solved ? `올해 남학생 ${actual}%` : "올해 남학생의 백분율은 ?", "font-size=\"14\"")}`, pools, solved);
+        const visual = solved => svg("남녀 수의 변화", `<line x1="42" y1="150" x2="318" y2="150" stroke="#353535" stroke-width="2"/><rect x="75" y="${150 - Math.min(90, lastMale / lastTotal * 100)}" width="55" height="${Math.min(90, lastMale / lastTotal * 100)}" fill="#f4f4f4" stroke="#353535"/><rect x="145" y="${150 - Math.min(90, lastFemale / lastTotal * 100)}" width="55" height="${Math.min(90, lastFemale / lastTotal * 100)}" fill="#efefef" stroke="#353535"/><rect x="220" y="${150 - Math.min(90, currentMale / currentTotal * 100)}" width="38" height="${Math.min(90, currentMale / currentTotal * 100)}" fill="#f4f4f4" stroke="#353535"/><rect x="268" y="${150 - Math.min(90, currentFemale / currentTotal * 100)}" width="38" height="${Math.min(90, currentFemale / currentTotal * 100)}" fill="#efefef" stroke="#353535"/>${text(102,175,"작년 남")}${text(172,175,"작년 여")}${text(239,175,"올해 남")}${text(287,175,"올해 여")}${text(102,28,`${lastMale}명`)}${text(172,28,`${lastFemale}명`)}${text(248,28,solved ? `${currentMale}명` : `남 ${maleDecrease}% 감소`)}${text(292,48,solved ? `${currentFemale}명` : `여 ${femaleIncrease}% 증가`)}${text(180,205,solved ? `올해 남학생 ${actual}%` : "올해 남학생의 백분율은 ?", "font-size=\"14\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("학생 수의 변화", row("작년 전체", `${lastTotal}명`) + row("남학생 수에 대한 여학생 수의 비율", fractionMarkup(femaleRatio, maleRatio)) + row("올해 남학생", `${maleDecrease}% 감소`) + row("올해 여학생", `${femaleIncrease}% 증가`) + row("구할 것", "올해 전체 학생 중 남학생의 백분율"), `data-source61-visual="gender-change-percentage"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("올해 학생 수로 확인", row("올해 남학생", `${currentMale}명`) + row("올해 여학생", `${currentFemale}명`) + row("올해 전체", `${currentTotal}명`) + row("답", `${actual}%`))}`;
         if (actual !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}%가 아닙니다.`);
@@ -25031,9 +25521,9 @@
         const [aMultiple, numerator, denominator, expected] = pools;
         const ratio = rationalValue(numerator, aMultiple * denominator);
         const actual = ratio.numerator / ratio.denominator * 100;
-        const visual = solved => svg("두 비가 이어지는 관계", `${text(65,72,`가 ${aMultiple}배`)}${line(110,68,220,68,'stroke="#2b8a3e" stroke-width="4" marker-end="url(#ratio-arrow)"')}${text(275,72,`나의 ${numerator} / ${denominator}`)}${text(180,140,solved ? `가:나 = ${ratio.numerator}:${ratio.denominator}` : "가에 대한 나의 비율은 ?")}${solved ? text(180,180,`${actual}%`, "font-size=\"16\"") : ""}`, pools, solved);
+        const visual = solved => svg("두 비가 이어지는 관계", `${text(65,72,`가 ${aMultiple}배`)}${line(110,68,220,68,'stroke="#707070" stroke-width="4" marker-end="url(#ratio-arrow)"')}${text(275,72,`나의 ${numerator} / ${denominator}`)}${text(180,140,solved ? `가:나 = ${ratio.numerator}:${ratio.denominator}` : "가에 대한 나의 비율은 ?")}${solved ? text(180,180,`${actual}%`, "font-size=\"16\"") : ""}`, pools, solved);
         const fractionSvg = svgMeasurementLabel({ x: 280, y: 92, value: fraction(numerator, denominator), unit: "" });
-        const visualWithFraction = solved => svg("두 비가 이어지는 관계", `${text(65,72,`가 ${aMultiple}배`)}${line(110,68,220,68,'stroke="#2b8a3e" stroke-width="4"')}${text(275,72,"나의 비율")}${fractionSvg}${text(180,140,solved ? `가:나 = ${ratio.numerator}:${ratio.denominator}` : "가에 대한 나의 비율은 ?")}${solved ? text(180,180,`${actual}%`, "font-size=\"16\"") : ""}`, pools, solved);
+        const visualWithFraction = solved => svg("두 비가 이어지는 관계", `${text(65,72,`가 ${aMultiple}배`)}${line(110,68,220,68,'stroke="#707070" stroke-width="4"')}${text(275,72,"나의 비율")}${fractionSvg}${text(180,140,solved ? `가:나 = ${ratio.numerator}:${ratio.denominator}` : "가에 대한 나의 비율은 ?")}${solved ? text(180,180,`${actual}%`, "font-size=\"16\"") : ""}`, pools, solved);
         const promptVisual = `${visualWithFraction(false)}${mathBoard("이어지는 두 관계", row("첫째 관계", `가의 ${aMultiple}배 = 나의 ${fractionText(fractionValue(numerator, denominator))}`) + row("구할 것", "가에 대한 나의 비율을 백분율로"), `data-source61-visual="chained-ratio-percent"`)}`;
         const answerVisual = `${visualWithFraction(true)}${mathBoard("비율로 확인", row("가:나", `${ratio.numerator}:${ratio.denominator}`) + row("백분율", `${fractionText(ratio)}×100=${actual}%`) + row("답", `${actual}%`))}`;
         if (Math.abs(actual - expected) > 1e-9) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}%가 아닙니다.`);
@@ -25050,7 +25540,7 @@
         const firstRate = (firstNew - firstOld) / firstOld * 100;
         const secondRate = (secondNew - secondOld) / secondOld * 100;
         const difference = Math.abs(firstRate - secondRate);
-        const visual = solved => svg("두 물건의 가격 상승률", `<rect x="28" y="35" width="138" height="102" fill="#edf6fb" stroke="#183b56" stroke-width="2"/><rect x="194" y="35" width="138" height="102" fill="#fff0bd" stroke="#183b56" stroke-width="2"/>${text(97,56,pools.names[0])}${text(263,56,pools.names[1])}${text(97,82,`${firstOld}원 → ${firstNew}원`)}${text(263,82,`${secondOld}원 → ${secondNew}원`)}${text(97,111,solved ? `${firstRate}% 상승` : "상승률 ?")}${text(263,111,solved ? `${secondRate}% 상승` : "상승률 ?")}${text(180,180,solved ? `${pools.names[expectedIndex]}가 ${difference}% 더 큼` : "더 많이 오른 물건과 차는 ?", "font-size=\"14\"")}`, pools.values, solved);
+        const visual = solved => svg("두 물건의 가격 상승률", `<rect x="28" y="35" width="138" height="102" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><rect x="194" y="35" width="138" height="102" fill="#efefef" stroke="#353535" stroke-width="2"/>${text(97,56,pools.names[0])}${text(263,56,pools.names[1])}${text(97,82,`${firstOld}원 → ${firstNew}원`)}${text(263,82,`${secondOld}원 → ${secondNew}원`)}${text(97,111,solved ? `${firstRate}% 상승` : "상승률 ?")}${text(263,111,solved ? `${secondRate}% 상승` : "상승률 ?")}${text(180,180,solved ? `${pools.names[expectedIndex]}가 ${difference}% 더 큼` : "더 많이 오른 물건과 차는 ?", "font-size=\"14\"")}`, pools.values, solved);
         const promptVisual = `${visual(false)}${mathBoard("두 물건의 가격", row(pools.names[0], `${firstOld}원에서 ${firstNew}원`) + row(pools.names[1], `${secondOld}원에서 ${secondNew}원`) + row("구할 것", "상승률의 차와 더 많이 오른 물건"), `data-source61-visual="price-increase-difference"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("상승률로 비교", row(pools.names[0], `${firstRate}% 상승`) + row(pools.names[1], `${secondRate}% 상승`) + row("차", `${difference}%`) + row("답", `${pools.names[expectedIndex]}, ${difference}%`))}`;
         if (firstRate !== firstRateExpected || secondRate !== secondRateExpected || difference !== expectedDifference) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 상승률 계산이 맞지 않습니다.`);
@@ -25062,7 +25552,7 @@
         const [rainForecast, rainHit, dryForecast, dryHit, expected] = pools;
         const actualRain = rainForecast * rainHit / 100 + dryForecast * (100 - dryHit) / 100;
         const actual = actualRain / (rainForecast + dryForecast) * 100;
-        const visual = solved => svg("비 예보와 실제 날씨", `<rect x="30" y="35" width="300" height="108" fill="#edf6fb" stroke="#183b56" stroke-width="2"/>${text(105,58,"비 온다고 예보")}${text(255,58,"비 안 온다고 예보")}${text(105,88,`${rainForecast}일, 적중 ${rainHit}%`)}${text(255,88,`${dryForecast}일, 적중 ${dryHit}%`)}${text(105,118,solved ? `실제로 비 ${rainForecast * rainHit / 100}일` : "실제 비 ?")}${text(255,118,solved ? `실제 비 ${dryForecast * (100 - dryHit) / 100}일` : "실제 비 ?")}${text(180,180,solved ? `실제로 비 온 날 ${actual}%` : "전체 중 실제 비 온 날은 ?", "font-size=\"14\"")}`, pools, solved);
+        const visual = solved => svg("비 예보와 실제 날씨", `<rect x="30" y="35" width="300" height="108" fill="#f4f4f4" stroke="#353535" stroke-width="2"/>${text(105,58,"비 온다고 예보")}${text(255,58,"비 안 온다고 예보")}${text(105,88,`${rainForecast}일, 적중 ${rainHit}%`)}${text(255,88,`${dryForecast}일, 적중 ${dryHit}%`)}${text(105,118,solved ? `실제로 비 ${rainForecast * rainHit / 100}일` : "실제 비 ?")}${text(255,118,solved ? `실제 비 ${dryForecast * (100 - dryHit) / 100}일` : "실제 비 ?")}${text(180,180,solved ? `실제로 비 온 날 ${actual}%` : "전체 중 실제 비 온 날은 ?", "font-size=\"14\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("예보와 적중률", row("비 온다고 예보", `${rainForecast}일 중 ${rainHit}% 적중`) + row("비 안 온다고 예보", `${dryForecast}일 중 ${dryHit}% 적중`) + row("구할 것", "실제로 비가 온 날의 백분율"), `data-source61-visual="forecast-hit-rate"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("실제 비가 온 날로 확인", row("첫째 경우", `${rainForecast * rainHit / 100}일`) + row("둘째 경우", `${dryForecast * (100 - dryHit) / 100}일`) + row("실제로 비 온 날", `${actualRain}일`) + row("답", `${actual}%`))}`;
         if (actual !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}%가 아닙니다.`);
@@ -25077,7 +25567,7 @@
         const maleWinners = male * maleWinRate / 100;
         const femaleWinners = female * femaleWinRate / 100;
         const actual = maleWinners + femaleWinners;
-        const visual = solved => svg("남녀 구성과 당첨률", `<rect x="30" y="35" width="300" height="96" fill="#edf6fb" stroke="#183b56" stroke-width="2"/><rect x="30" y="35" width="${300 * (100 - femaleRate) / 100}" height="22" fill="#183b56"/><rect x="${30 + 300 * (100 - femaleRate) / 100}" y="35" width="${300 * femaleRate / 100}" height="22" fill="#e0a72e"/>${text(105,84,`남 ${solved ? male : `${100 - femaleRate}%`}`)}${text(255,84,`여 ${solved ? female : `${femaleRate}%`}`)}${text(105,112,`당첨률 ${maleWinRate}%`)}${text(255,112,`당첨률 ${femaleWinRate}%`)}${text(180,174,solved ? `당첨자 합계 ${actual}명` : "당첨자는 모두 몇 명인가?", "font-size=\"14\"")}`, pools, solved);
+        const visual = solved => svg("남녀 구성과 당첨률", `<rect x="30" y="35" width="300" height="96" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><rect x="30" y="35" width="${300 * (100 - femaleRate) / 100}" height="22" fill="#353535"/><rect x="${30 + 300 * (100 - femaleRate) / 100}" y="35" width="${300 * femaleRate / 100}" height="22" fill="#222222"/>${text(105,84,`남 ${solved ? male : `${100 - femaleRate}%`}`)}${text(255,84,`여 ${solved ? female : `${femaleRate}%`}`)}${text(105,112,`당첨률 ${maleWinRate}%`)}${text(255,112,`당첨률 ${femaleWinRate}%`)}${text(180,174,solved ? `당첨자 합계 ${actual}명` : "당첨자는 모두 몇 명인가?", "font-size=\"14\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("전체 학생과 당첨률", row("전체 학생", `${total}명`) + row("여학생", `전체의 ${femaleRate}%`) + row("남학생 당첨률", `${maleWinRate}%`) + row("여학생 당첨률", `${femaleWinRate}%`) + row("구할 것", "당첨자 수"), `data-source61-visual="winner-count-from-composition"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("남녀별로 계산", row("남학생", `${male}명 중 ${maleWinRate}% = ${maleWinners}명`) + row("여학생", `${female}명 중 ${femaleWinRate}% = ${femaleWinners}명`) + row("당첨자 합", `${actual}명`))}`;
         if (actual !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}명이 아닙니다.`);
@@ -25101,7 +25591,7 @@
           const differenceLabel = solved
             ? `${text(135,178,"가격 차", "font-size=\"14\"")}${svgMeasurementLabel({ x: 220, y: 174, value: mixedFraction(absoluteDifference.numerator, absoluteDifference.denominator), unit: "원" })}`
             : text(180,174,"한 자루 가격의 차는 ?", "font-size=\"14\"");
-          return svg("연필 한 타의 두 가격", `<rect x="25" y="35" width="145" height="102" fill="#edf6fb" stroke="#183b56" stroke-width="2"/><rect x="190" y="35" width="145" height="102" fill="#fff0bd" stroke="#183b56" stroke-width="2"/>${text(98,57,"문구점 가")}${text(262,57,"문구점 나")}${text(98,82,`${bundle}개를 사면 ${bonus}개 더 줌`)}${text(262,82,`${discount}% 할인`)}${firstPriceLabel}${secondPriceLabel}${differenceLabel}`, pools, solved);
+          return svg("연필 한 타의 두 가격", `<rect x="25" y="35" width="145" height="102" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><rect x="190" y="35" width="145" height="102" fill="#efefef" stroke="#353535" stroke-width="2"/>${text(98,57,"문구점 가")}${text(262,57,"문구점 나")}${text(98,82,`${bundle}개를 사면 ${bonus}개 더 줌`)}${text(262,82,`${discount}% 할인`)}${firstPriceLabel}${secondPriceLabel}${differenceLabel}`, pools, solved);
         };
         const promptVisual = `${visual(false)}${mathBoard("연필의 두 판매 방법", row("문구점 가", `${bundle}개를 사면 ${bonus}개 더 받음`) + row("문구점 나", `${discount}% 할인`) + row("정상 가격", `한 자루 ${price}원`) + row("구할 것", "한 자루 가격의 차"), `data-source61-visual="pencil-bundle-unit-price"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("한 자루 가격으로 확인", row("문구점 가", `${price}×${bundle}÷${bundle + bonus}=${fractionText(firstUnit)}원`) + row("문구점 나", `${price}×${100 - discount}÷100=${fractionText(secondUnit)}원`) + row("답", fractionText(absoluteDifference) + "원"))}`;
@@ -25116,7 +25606,7 @@
       const maleTotal = gradeTotal * maleRate / 100;
       const noGlassesRate = 100 - glassesRate;
       const actual = maleTotal * noGlassesRate / 100;
-      const visual = solved => svg("전체에서 단계별로 줄어드는 인구", `<rect x="28" y="35" width="304" height="30" fill="#edf6fb" stroke="#183b56" stroke-width="2"/>${text(180,55,`전체 ${cityTotal.toLocaleString()}명`)}${line(180,65,180,87)}<rect x="68" y="87" width="224" height="30" fill="#fff0bd" stroke="#183b56" stroke-width="2"/>${text(180,107,solved ? `6학년 ${gradeTotal.toLocaleString()}명` : `6학년 ${gradeRate}%`)}${line(180,117,180,139)}<rect x="108" y="139" width="144" height="30" fill="#edf6fb" stroke="#183b56" stroke-width="2"/>${text(180,159,solved ? `남학생 ${maleTotal.toLocaleString()}명` : `남학생 ${maleRate}%`)}${text(180,205,solved ? `안경을 쓰지 않은 남학생 ${actual.toLocaleString()}명` : "안경을 쓰지 않은 남학생은 ?", "font-size=\"13\"")}`, pools, solved);
+      const visual = solved => svg("전체에서 단계별로 줄어드는 인구", `<rect x="28" y="35" width="304" height="30" fill="#f4f4f4" stroke="#353535" stroke-width="2"/>${text(180,55,`전체 ${cityTotal.toLocaleString()}명`)}${line(180,65,180,87)}<rect x="68" y="87" width="224" height="30" fill="#efefef" stroke="#353535" stroke-width="2"/>${text(180,107,solved ? `6학년 ${gradeTotal.toLocaleString()}명` : `6학년 ${gradeRate}%`)}${line(180,117,180,139)}<rect x="108" y="139" width="144" height="30" fill="#f4f4f4" stroke="#353535" stroke-width="2"/>${text(180,159,solved ? `남학생 ${maleTotal.toLocaleString()}명` : `남학생 ${maleRate}%`)}${text(180,205,solved ? `안경을 쓰지 않은 남학생 ${actual.toLocaleString()}명` : "안경을 쓰지 않은 남학생은 ?", "font-size=\"13\"")}`, pools, solved);
       const promptVisual = `${visual(false)}${mathBoard("단계별 비율", row("전체 인구", `${cityTotal.toLocaleString()}명`) + row("6학년 어린이", `전체의 ${gradeRate}%`) + row("6학년 남자 어린이", `6학년의 ${maleRate}%`) + row("안경을 쓰지 않음", `남자 어린이의 ${noGlassesRate}%`) + row("구할 것", "안경을 쓰지 않은 6학년 남자 어린이"), `data-source61-visual="nested-population-percentage"`)}`;
       const answerVisual = `${visual(true)}${mathBoard("단계별로 곱하여 확인", row("6학년", `${gradeTotal.toLocaleString()}명`) + row("남자 어린이", `${maleTotal.toLocaleString()}명`) + row("안경을 쓰지 않음", `${maleTotal}×${noGlassesRate}÷100=${actual.toLocaleString()}명`) + row("답", `${actual.toLocaleString()}명`))}`;
       if (actual !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}명이 아닙니다.`);
@@ -25140,8 +25630,8 @@
       const support = message => level === 0 ? `<p class="question-step" data-step-evidence="guided">먼저 ${message}</p>` : "";
       const challenge = level === 2 ? `<p class="question-step source61-challenge" data-step-evidence="independent-reasoning">조건의 기준량을 먼저 정하고, 필요한 비율을 차례로 계산해 보세요.</p>` : "";
       const escape = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
-      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#183b56" font-size="13" text-anchor="middle" ${extra}>${escape(value)}</text>`;
-      const line = (x1, y1, x2, y2, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#183b56" stroke-width="1.5" ${extra}/>`;
+      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#353535" font-size="13" text-anchor="middle" ${extra}>${escape(value)}</text>`;
+      const line = (x1, y1, x2, y2, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#353535" stroke-width="1.5" ${extra}/>`;
       const evidence = (values, contract = "single-value") => `<span hidden data-source61-ratio-e3-kind="${kinds[variant]}" data-source-item="${sourceItemId}" data-values="${values.join(",")}" data-result-contract="${contract}" data-difficulty-design="${difficultyDesign}"></span>`;
       const svg = (kind, body, values, solved = false) => `<svg class="geometry-diagram source61-ratio-e3-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 240" role="img" aria-label="${escape(kind)}" data-source61-ratio-e3-structure="${escape(kind)}" data-source61-ratio-e3-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}>${body}</svg>`;
       const row = (label, value) => `<div class="source61-math-row"><span>${label}</span><b>${value}</b></div>`;
@@ -25170,7 +25660,7 @@
         const aArea = nArea + areaDifference;
         const aPopulation = nPopulation - populationDifference;
         const actual = rationalValue(aPopulation * 2, aArea * 2);
-        const visual = solved => svg("두 마을의 넓이와 인구", `<rect x="28" y="35" width="138" height="56" fill="#edf6fb" stroke="#183b56"/><rect x="194" y="35" width="138" height="56" fill="#fff0bd" stroke="#183b56"/>${text(97,54,"가 마을")}${text(263,54,"나 마을")}${text(97,76,solved ? `${aPopulation}명, ${aArea}km²` : "인구 ?, 넓이 ?", "font-size=\"11\"")}${text(263,76,`${nPopulation}명, ${nArea}km²`, "font-size=\"11\"")}${line(97,91,263,91, "stroke-dasharray=\"4 3\"")}${text(180,125,`넓이 차 ${areaDifference}km², 인구 차 ${populationDifference}명`, "font-size=\"11\"")}${solved ? `${text(180,151,"1 km²당", "font-size=\"11\"")}${svgMeasurementLabel({ x: 180, y: 181, value: fraction(actual.numerator, actual.denominator), unit: "명" })}` : text(180,174,"가 마을의 인구 밀도 ?", "font-size=\"14\"")}`, pools, solved);
+        const visual = solved => svg("두 마을의 넓이와 인구", `<rect x="28" y="35" width="138" height="56" fill="#f4f4f4" stroke="#353535"/><rect x="194" y="35" width="138" height="56" fill="#efefef" stroke="#353535"/>${text(97,54,"가 마을")}${text(263,54,"나 마을")}${text(97,76,solved ? `${aPopulation}명, ${aArea}km²` : "인구 ?, 넓이 ?", "font-size=\"11\"")}${text(263,76,`${nPopulation}명, ${nArea}km²`, "font-size=\"11\"")}${line(97,91,263,91, "stroke-dasharray=\"4 3\"")}${text(180,125,`넓이 차 ${areaDifference}km², 인구 차 ${populationDifference}명`, "font-size=\"11\"")}${solved ? `${text(180,151,"1 km²당", "font-size=\"11\"")}${svgMeasurementLabel({ x: 180, y: 181, value: fraction(actual.numerator, actual.denominator), unit: "명" })}` : text(180,174,"가 마을의 인구 밀도 ?", "font-size=\"14\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("두 마을의 기준량", row("나 마을의 인구 밀도", `1 km²당 ${nDensity}명`) + row("가 마을의 넓이", `나 마을보다 ${areaDifference}km² 넓음`) + row("가 마을의 인구", `나 마을보다 ${populationDifference}명 적음`) + row("구할 것", "가 마을의 인구 밀도"), `data-source61-visual="population-density-area-difference"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("인구 밀도로 확인", row("나 마을의 넓이", `${nPopulation}÷${nDensity}=${nArea}km²`) + row("가 마을", `${aPopulation}명, ${aArea}km²`) + row("답", `1 km²당 ${fractionText(actual)}명`))}`;
         if (actual.numerator !== expectedNumerator || actual.denominator !== expectedDenominator) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 맞지 않습니다.`);
@@ -25185,7 +25675,7 @@
         const lastRejected = lastApplicants - capacity;
         const thisRejected = thisApplicants - capacity;
         const actual = thisRejected - lastRejected;
-        const visual = solved => svg("두 해의 합격자와 불합격자", `<rect x="28" y="30" width="138" height="75" fill="#edf6fb" stroke="#183b56"/><rect x="194" y="30" width="138" height="75" fill="#fff0bd" stroke="#183b56"/>${text(97,51,"지난해 합격률", "font-size=\"11\"")}${text(263,51,"올해 합격률", "font-size=\"11\"")}${svgMeasurementLabel({ x: 97, y: 82, value: fraction(1, lastDenominator), unit: "" })}${svgMeasurementLabel({ x: 263, y: 82, value: fraction(1, thisDenominator), unit: "" })}${line(97,105,97,140)}${line(263,105,263,140)}${text(97,163,solved ? `지원 ${lastApplicants}명` : "지원 ?명", "font-size=\"12\"")}${text(263,163,solved ? `지원 ${thisApplicants}명` : "지원 ?명", "font-size=\"12\"")}${solved ? text(180,207,`불합격자 차 ${actual}명`, "font-size=\"15\"") : text(180,207,"불합격자 수의 차 ?", "font-size=\"15\"")}`, pools, solved);
+        const visual = solved => svg("두 해의 합격자와 불합격자", `<rect x="28" y="30" width="138" height="75" fill="#f4f4f4" stroke="#353535"/><rect x="194" y="30" width="138" height="75" fill="#efefef" stroke="#353535"/>${text(97,51,"지난해 합격률", "font-size=\"11\"")}${text(263,51,"올해 합격률", "font-size=\"11\"")}${svgMeasurementLabel({ x: 97, y: 82, value: fraction(1, lastDenominator), unit: "" })}${svgMeasurementLabel({ x: 263, y: 82, value: fraction(1, thisDenominator), unit: "" })}${line(97,105,97,140)}${line(263,105,263,140)}${text(97,163,solved ? `지원 ${lastApplicants}명` : "지원 ?명", "font-size=\"12\"")}${text(263,163,solved ? `지원 ${thisApplicants}명` : "지원 ?명", "font-size=\"12\"")}${solved ? text(180,207,`불합격자 차 ${actual}명`, "font-size=\"15\"") : text(180,207,"불합격자 수의 차 ?", "font-size=\"15\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("합격률의 기준", row("정원", `${capacity}명`) + row("지난해", `지원자의 ${fractionMarkup(1, lastDenominator)} 합격`) + row("올해", `지원자의 ${fractionMarkup(1, thisDenominator)} 합격`) + row("구할 것", "두 해의 불합격자 수의 차"), `data-source61-visual="rejected-count-difference"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("불합격자 수로 확인", row("지난해 불합격", `${lastApplicants}-${capacity}=${lastRejected}명`) + row("올해 불합격", `${thisApplicants}-${capacity}=${thisRejected}명`) + row("답", `${actual}명`))}`;
         if (actual !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}명이 아닙니다.`);
@@ -25202,7 +25692,7 @@
         const actual = Number(decimalRational(total, 1));
         // 원본 예제 3-2: 상자 하나에 "• 골드 통장 : 단리 이자 연 3%", "• 스타 통장 : 복리 이자 연 2%" 두 줄(문제 그림).
         const sourceBox = `<rect x="70" y="40" width="220" height="70" rx="6" fill="#fff" stroke="#222"/><text x="180" y="68">• 골드 통장 : 단리 이자 연 ${simpleRate}%</text><text x="180" y="96">• 스타 통장 : 복리 이자 연 ${compoundRate}%</text>`;
-        const visual = solved => !solved ? svg("단리와 복리의 원리금", sourceBox, pools, solved).replace('viewBox="0 0 360 240"', 'viewBox="0 20 360 110"') : svg("단리와 복리의 원리금", `<rect x="24" y="32" width="144" height="78" fill="#edf6fb" stroke="#183b56"/><rect x="192" y="32" width="144" height="78" fill="#fff0bd" stroke="#183b56"/>${text(96,53,"골드 통장")}${text(264,53,"스타 통장")}${text(96,76,`단리 이자 연 ${simpleRate}%`)}${text(264,76,`복리 이자 연 ${compoundRate}%`)}${text(96,98,`${years}년, ${principal}원`)}${text(264,98,`${years}년, ${principal}원`)}${solved ? text(180,155,`합계 ${actual}원`, "font-size=\"15\"") : text(180,155,"두 통장의 원리금 합 ?", "font-size=\"15\"")}${solved ? text(180,188,`단리 ${decimalRational(simple,1)}원 + 복리 ${decimalRational(compound,1)}원`, "font-size=\"11\"") : ""}`, pools, solved);
+        const visual = solved => !solved ? svg("단리와 복리의 원리금", sourceBox, pools, solved).replace('viewBox="0 0 360 240"', 'viewBox="0 20 360 110"') : svg("단리와 복리의 원리금", `<rect x="24" y="32" width="144" height="78" fill="#f4f4f4" stroke="#353535"/><rect x="192" y="32" width="144" height="78" fill="#efefef" stroke="#353535"/>${text(96,53,"골드 통장")}${text(264,53,"스타 통장")}${text(96,76,`단리 이자 연 ${simpleRate}%`)}${text(264,76,`복리 이자 연 ${compoundRate}%`)}${text(96,98,`${years}년, ${principal}원`)}${text(264,98,`${years}년, ${principal}원`)}${solved ? text(180,155,`합계 ${actual}원`, "font-size=\"15\"") : text(180,155,"두 통장의 원리금 합 ?", "font-size=\"15\"")}${solved ? text(180,188,`단리 ${decimalRational(simple,1)}원 + 복리 ${decimalRational(compound,1)}원`, "font-size=\"11\"") : ""}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("이자를 계산하는 방법", row("단리", `원금에 ${simpleRate}%씩 ${years}번`) + row("복리", `원금과 이자를 합한 금액에 ${compoundRate}%씩 ${years}번`) + row("구할 것", "두 통장에서 찾는 원리금의 합"), `data-source61-visual="simple-compound-interest-sum"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("해마다 계산하여 확인", row("단리 원리금", `${principal}+${decimalRational(simple,1)}=${principal + Number(decimalRational(simple,1))}원`) + row("복리 원리금", `${decimalRational(compound,1)}원`) + row("답", `${actual}원`))}`;
         if (actual !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}원이 아닙니다.`);
@@ -25217,7 +25707,7 @@
         const requiredHits = totalAtBats * targetRatePercent / 100;
         const actual = rationalValue((requiredHits - currentHits) * 100, futureAtBats * 100);
         const expected = rationalValue(expectedNumerator, expectedDenominator);
-        const visual = solved => svg("타율의 기준이 이어지는 타수", `<rect x="28" y="35" width="304" height="38" fill="#edf6fb" stroke="#183b56"/>${text(180,59,`현재 ${currentAtBats}타수, 타율 ${currentRatePercent / 100}`, "font-size=\"12\"")}${line(180,73,180,104)}<rect x="78" y="104" width="204" height="38" fill="#fff0bd" stroke="#183b56"/>${text(180,128,`앞으로 ${futureAtBats}타수`, "font-size=\"12\"")}${solved ? svgMeasurementLabel({ x: 180, y: 181, value: decimalRational(actual, 3), unit: " 이상" }) : text(180,181,"앞으로 필요한 타율 ? 이상", "font-size=\"14\"")}`, pools, solved);
+        const visual = solved => svg("타율의 기준이 이어지는 타수", `<rect x="28" y="35" width="304" height="38" fill="#f4f4f4" stroke="#353535"/>${text(180,59,`현재 ${currentAtBats}타수, 타율 ${currentRatePercent / 100}`, "font-size=\"12\"")}${line(180,73,180,104)}<rect x="78" y="104" width="204" height="38" fill="#efefef" stroke="#353535"/>${text(180,128,`앞으로 ${futureAtBats}타수`, "font-size=\"12\"")}${solved ? svgMeasurementLabel({ x: 180, y: 181, value: decimalRational(actual, 3), unit: " 이상" }) : text(180,181,"앞으로 필요한 타율 ? 이상", "font-size=\"14\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("타율의 기준", row("현재 안타 수", `${currentAtBats}×${currentRatePercent / 100}=${currentHits}개`) + row("목표 전체 타율", `${targetRatePercent / 100} 이상`) + row("앞으로 칠 타수", `${futureAtBats}타수`) + row("구할 것", "앞으로의 타율"), `data-source61-visual="target-batting-average"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("전체 타수로 확인", row("목표 안타 수", `${totalAtBats}×${targetRatePercent / 100}=${requiredHits}개`) + row("앞으로 필요한 안타", `${requiredHits}-${currentHits}=${requiredHits - currentHits}개`) + row("답", `${decimalRational(actual, 3)} 이상`))}`;
         if (actual.numerator !== expected.numerator || actual.denominator !== expected.denominator) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 맞지 않습니다.`);
@@ -25236,7 +25726,7 @@
         const expected = rationalValue(expectedNumerator, expectedDenominator);
         const answerDecimal = decimalRational(actual, 3);
         if (actual.denominator * Number(answerDecimal) !== actual.numerator) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 나누어떨어지는 소수가 아닙니다.`);
-        const visual = solved => svg("일반 자동차와 하이브리드 자동차의 연비", `<rect x="22" y="28" width="148" height="112" fill="#edf6fb" stroke="#183b56"/><rect x="190" y="28" width="148" height="112" fill="#fff0bd" stroke="#183b56"/>${text(96,49,"일반 자동차")}${text(264,49,"하이브리드")}${text(96,73,solved ? `전체 ${normalLiters}L` : `${normalCost}원어치 주유`, "font-size=\"11\"")}${text(264,73,solved ? `전체 ${hybridLiters}L` : `기존 ${hybridStartLiters}L`, "font-size=\"11\"")}${text(96,97,`연비 ${normalEfficiency}`, "font-size=\"11\"")}${text(264,97,`연비 ${hybridEfficiency}`, "font-size=\"11\"")}${text(96,121,solved ? `${normalDistance}km` : "거리 ?", "font-size=\"12\"")}${text(264,121,solved ? `${hybridDistance}km` : `${hybridExtraCost}원어치 추가`, "font-size=\"11\"")}${solved ? text(180,183,`${answerDecimal}배`, "font-size=\"14\"") : text(180,183,"몇 배 더 멀리 ?", "font-size=\"14\"")}`, pools, solved);
+        const visual = solved => svg("일반 자동차와 하이브리드 자동차의 연비", `<rect x="22" y="28" width="148" height="112" fill="#f4f4f4" stroke="#353535"/><rect x="190" y="28" width="148" height="112" fill="#efefef" stroke="#353535"/>${text(96,49,"일반 자동차")}${text(264,49,"하이브리드")}${text(96,73,solved ? `전체 ${normalLiters}L` : `${normalCost}원어치 주유`, "font-size=\"11\"")}${text(264,73,solved ? `전체 ${hybridLiters}L` : `기존 ${hybridStartLiters}L`, "font-size=\"11\"")}${text(96,97,`연비 ${normalEfficiency}`, "font-size=\"11\"")}${text(264,97,`연비 ${hybridEfficiency}`, "font-size=\"11\"")}${text(96,121,solved ? `${normalDistance}km` : "거리 ?", "font-size=\"12\"")}${text(264,121,solved ? `${hybridDistance}km` : `${hybridExtraCost}원어치 추가`, "font-size=\"11\"")}${solved ? text(180,183,`${answerDecimal}배`, "font-size=\"14\"") : text(180,183,"몇 배 더 멀리 ?", "font-size=\"14\"")}`, pools, solved);
         const easyFuelGuide = level === 0 ? row("계산 순서", "주유한 기름 양 → 전체 기름 양 → 갈 수 있는 거리") : "";
         const promptVisual = `${visual(false)}${mathBoard("연료와 거리의 비", row("일반 자동차", `연비 ${normalEfficiency}, 빈 연료통에 ${normalCost}원어치`) + row("하이브리드", `연비 ${hybridEfficiency}, ${hybridStartLiters}L에 ${hybridExtraCost}원어치 추가`) + row("기름 가격", `1L에 ${price}원`) + easyFuelGuide + row("구할 것", "하이브리드가 달린 거리의 몇 배인지"), `data-source61-visual="fuel-distance-multiple"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("달린 거리로 확인", row("일반 거리", `${normalLiters}×${normalEfficiency}=${normalDistance}km`) + row("하이브리드 거리", `${hybridLiters}×${hybridEfficiency}=${hybridDistance}km`) + row("답", `${answerDecimal}배`))}`;
@@ -25250,7 +25740,7 @@
         const finalApplicants = finalAccepted * 100 / finalRate;
         const firstPassed = finalApplicants;
         const firstApplicants = firstPassed * firstDenominator;
-        const visual = solved => svg("단계별 합격자 수", `<rect x="36" y="28" width="288" height="34" fill="#edf6fb" stroke="#183b56"/>${text(180,50,`최종 합격 ${finalAccepted}명`)}${line(180,62,180,84)}<rect x="76" y="84" width="208" height="34" fill="#fff0bd" stroke="#183b56"/>${text(180,106,solved ? `1차 통과 ${firstPassed}명` : `1차 통과 ?명`)}${line(180,118,180,140)}${solved ? text(180,166,`1차 지원 ${firstApplicants}명`, "font-size=\"14\"") : text(180,166,"1차 전형 지원자 전체 ?명", "font-size=\"14\"")}`, pools, solved);
+        const visual = solved => svg("단계별 합격자 수", `<rect x="36" y="28" width="288" height="34" fill="#f4f4f4" stroke="#353535"/>${text(180,50,`최종 합격 ${finalAccepted}명`)}${line(180,62,180,84)}<rect x="76" y="84" width="208" height="34" fill="#efefef" stroke="#353535"/>${text(180,106,solved ? `1차 통과 ${firstPassed}명` : `1차 통과 ?명`)}${line(180,118,180,140)}${solved ? text(180,166,`1차 지원 ${firstApplicants}명`, "font-size=\"14\"") : text(180,166,"1차 전형 지원자 전체 ?명", "font-size=\"14\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("합격률의 기준", row("최종 합격자", `${finalAccepted}명`) + row("최종 합격률", `${finalRate}%`) + row("1차 합격률", fractionMarkup(1, firstDenominator)) + row("구할 것", "1차 서류 전형 지원자 수"), `data-source61-visual="stagewise-applicant-count"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("단계별로 거꾸로 확인", row("최종 지원자", `${finalAccepted}÷${finalRate / 100}=${finalApplicants}명`) + row("1차 지원자", `${finalApplicants}×${firstDenominator}=${firstApplicants}명`) + row("답", `${expected}명`))}`;
         if (firstApplicants !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}명이 아닙니다.`);
@@ -25263,7 +25753,7 @@
         const validVotes = totalVotes - invalidVotes;
         const losingVotes = (validVotes - winningDifference) / 2;
         const actual = losingVotes / totalVotes * 100;
-        const visual = solved => svg("무효표를 제외한 득표수", `<rect x="28" y="32" width="304" height="38" fill="#edf6fb" stroke="#183b56"/>${text(180,56,`총 ${totalVotes}표 중 무효 ${invalidVotes}표`)}${line(180,70,180,100)}<rect x="48" y="100" width="116" height="38" fill="#fff0bd" stroke="#183b56"/><rect x="196" y="100" width="116" height="38" fill="#edf6fb" stroke="#183b56"/>${text(106,124,solved ? `현우 ${losingVotes}표` : "현우 ?표", "font-size=\"11\"")}${text(254,124,solved ? `상우 ${losingVotes + winningDifference}표` : "상우 ?표", "font-size=\"11\"")}${solved ? text(180,178,`현우 득표율 ${actual}%`, "font-size=\"14\"") : text(180,178,"현우의 득표율 ?", "font-size=\"14\"")}`, pools, solved);
+        const visual = solved => svg("무효표를 제외한 득표수", `<rect x="28" y="32" width="304" height="38" fill="#f4f4f4" stroke="#353535"/>${text(180,56,`총 ${totalVotes}표 중 무효 ${invalidVotes}표`)}${line(180,70,180,100)}<rect x="48" y="100" width="116" height="38" fill="#efefef" stroke="#353535"/><rect x="196" y="100" width="116" height="38" fill="#f4f4f4" stroke="#353535"/>${text(106,124,solved ? `현우 ${losingVotes}표` : "현우 ?표", "font-size=\"11\"")}${text(254,124,solved ? `상우 ${losingVotes + winningDifference}표` : "상우 ?표", "font-size=\"11\"")}${solved ? text(180,178,`현우 득표율 ${actual}%`, "font-size=\"14\"") : text(180,178,"현우의 득표율 ?", "font-size=\"14\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("득표율의 기준", row("총투표수", `${totalVotes}표`) + row("무효표", `${invalidVotes}표`) + row("상우가 더 받은 표", `${winningDifference}표`) + row("구할 것", "현우의 득표율(총 투표수에 대한 얻은 표의 비율)"), `data-source61-visual="invalid-vote-rate"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("유효표로 확인", row("현우 표", `(${validVotes}-${winningDifference})÷2=${losingVotes}표`) + row("현우 득표율", `${losingVotes}÷${totalVotes}×100=${actual}%`) + row("답", `${actual}%`))}`;
         if (actual !== expected) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 답이 ${expected}%가 아닙니다.`);
@@ -25279,7 +25769,7 @@
         const [areaA, areaB, areaC] = pools.areas;
         const popA = pools.popB - pools.difference;
         const densities = [popA / areaA, pools.popB / areaB, pools.popC / areaC];
-        const visual = solved => svg("세 도시의 넓이와 인구 표", `<rect x="28" y="30" width="304" height="116" fill="#fff" stroke="#183b56"/><line x1="28" y1="68" x2="332" y2="68" stroke="#183b56"/><line x1="28" y1="107" x2="332" y2="107" stroke="#183b56"/><line x1="105" y1="30" x2="105" y2="146" stroke="#183b56"/><line x1="181" y1="30" x2="181" y2="146" stroke="#183b56"/><line x1="257" y1="30" x2="257" y2="146" stroke="#183b56"/>${text(66,54,"도시")}${text(143,54,"가")}${text(219,54,"나")}${text(295,54,"다")}${text(66,93,"넓이(km²)", "font-size=\"11\"")}${text(143,93,`${areaA}`, "font-size=\"11\"")}${text(219,93,`${areaB}`, "font-size=\"11\"")}${text(295,93,`${areaC}`, "font-size=\"11\"")}${text(66,132,"인구(명)", "font-size=\"11\"")}${text(143,132,solved ? `${popA}` : "", "font-size=\"11\"")}${text(219,132,`${pools.popB}`, "font-size=\"10\"")}${text(295,132,`${pools.popC}`, "font-size=\"10\"")}${solved ? text(180,190,`가: 1 km²당 ${pools.expected}명`, "font-size=\"14\"") : ""}`, [areaA, areaB, areaC, pools.popB, pools.popC, pools.difference], solved);
+        const visual = solved => svg("세 도시의 넓이와 인구 표", `<rect x="28" y="30" width="304" height="116" fill="#fff" stroke="#353535"/><line x1="28" y1="68" x2="332" y2="68" stroke="#353535"/><line x1="28" y1="107" x2="332" y2="107" stroke="#353535"/><line x1="105" y1="30" x2="105" y2="146" stroke="#353535"/><line x1="181" y1="30" x2="181" y2="146" stroke="#353535"/><line x1="257" y1="30" x2="257" y2="146" stroke="#353535"/>${text(66,54,"도시")}${text(143,54,"가")}${text(219,54,"나")}${text(295,54,"다")}${text(66,93,"넓이(km²)", "font-size=\"11\"")}${text(143,93,`${areaA}`, "font-size=\"11\"")}${text(219,93,`${areaB}`, "font-size=\"11\"")}${text(295,93,`${areaC}`, "font-size=\"11\"")}${text(66,132,"인구(명)", "font-size=\"11\"")}${text(143,132,solved ? `${popA}` : "", "font-size=\"11\"")}${text(219,132,`${pools.popB}`, "font-size=\"10\"")}${text(295,132,`${pools.popC}`, "font-size=\"10\"")}${solved ? text(180,190,`가: 1 km²당 ${pools.expected}명`, "font-size=\"14\"") : ""}`, [areaA, areaB, areaC, pools.popB, pools.popC, pools.difference], solved);
         const promptVisual = `${visual(false)}${mathBoard("인구 밀도 표", row("가 인구", "다 도시보다 적음") + row("인구 밀도가 가장 높은 도시와 가장 낮은 도시의 인구의 차", `${pools.difference}명`) + row("구할 것", "가 도시의 인구 밀도"), `data-source61-visual="population-density-table"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("세 도시를 비교하여 확인", row("가 인구", `${pools.popB}-${pools.difference}=${popA}명`) + row("가 밀도", `1 km²당 ${popA}÷${areaA}=${pools.expected}명`) + row("밀도 비교", `${densities.join(", ")}명`) + row("답", `1 km²당 ${pools.expected}명`))}`;
         if (densities[1] <= densities[0] || densities[1] <= densities[2] || densities[0] >= densities[2] || densities[0] !== pools.expected || densities[1] * areaA < pools.popC || pools.popB - pools.popC === pools.difference || popA >= pools.popC) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 도시 밀도 조건이 맞지 않습니다.`);
@@ -25291,7 +25781,7 @@
         const [yesterdayTotal, yesterdayDefect, todayTotal, expected] = pools;
         const yesterdayRate = rationalValue(yesterdayDefect, yesterdayTotal);
         const actual = Math.floor(todayTotal * yesterdayRate.numerator / yesterdayRate.denominator - 1e-9);
-        const visual = solved => svg("어제와 오늘의 불량률", `<rect x="30" y="35" width="132" height="64" fill="#edf6fb" stroke="#183b56"/><rect x="198" y="35" width="132" height="64" fill="#fff0bd" stroke="#183b56"/>${text(96,57,"어제")}${text(264,57,"오늘")}${text(96,80,`${yesterdayTotal}개 중 ${yesterdayDefect}개`, "font-size=\"11\"")}${text(264,80,`${todayTotal}개 중 ?개`, "font-size=\"11\"")}${solved ? text(180,151,`오늘 불량품 최대 ${actual}개`, "font-size=\"14\"") : text(180,151,"오늘 불량품 최대 ?개", "font-size=\"14\"")}${text(180,188,`오늘 불량률 < 어제 불량률`, "font-size=\"11\"")}`, pools, solved);
+        const visual = solved => svg("어제와 오늘의 불량률", `<rect x="30" y="35" width="132" height="64" fill="#f4f4f4" stroke="#353535"/><rect x="198" y="35" width="132" height="64" fill="#efefef" stroke="#353535"/>${text(96,57,"어제")}${text(264,57,"오늘")}${text(96,80,`${yesterdayTotal}개 중 ${yesterdayDefect}개`, "font-size=\"11\"")}${text(264,80,`${todayTotal}개 중 ?개`, "font-size=\"11\"")}${solved ? text(180,151,`오늘 불량품 최대 ${actual}개`, "font-size=\"14\"") : text(180,151,"오늘 불량품 최대 ?개", "font-size=\"14\"")}${text(180,188,`오늘 불량률 < 어제 불량률`, "font-size=\"11\"")}`, pools, solved);
         const promptVisual = `${visual(false)}${mathBoard("불량률의 기준", row("어제 불량률", `${yesterdayDefect}÷${yesterdayTotal}`) + row("오늘 전체", `${todayTotal}개`) + row("조건", "오늘 불량률이 어제보다 낮음") + row("구할 것", "오늘 불량품의 최대 자연수"), `data-source61-visual="defect-rate-maximum"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("엄격히 비교하여 확인", row("어제 불량률", `${yesterdayDefect}÷${yesterdayTotal}=${decimalRational(yesterdayRate, 4)}`) + row("오늘 불량품", `${actual}개이면 ${actual}÷${todayTotal}`) + row("답", `${actual}개 이하`))}`;
         if (actual !== expected || !(actual / todayTotal < yesterdayDefect / yesterdayTotal) || ((actual + 1) / todayTotal < yesterdayDefect / yesterdayTotal)) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 최대 자연수 답이 맞지 않습니다.`);
@@ -25307,7 +25797,7 @@
         const expectedB = rationalValue(expectedBNumerator, 100);
         // 원본 Mission 5: 은행·빌린 돈·기간·이자·이자율 다섯 칸 표, 이자율 칸은 비워 둔다("1개월 이자율: …" 글귀·빈 줄 없음).
         const rateText = (index, solved) => solved ? `${decimalRational(rates[index], 2)}%` : "";
-        const visual = solved => svg("두 은행의 한 달 이자율 표", `<rect x="14" y="25" width="332" height="94" fill="#fff" stroke="#183b56"/><line x1="14" y1="55" x2="346" y2="55" stroke="#183b56"/><line x1="14" y1="87" x2="346" y2="87" stroke="#183b56"/>${[64, 144, 204, 276].map(x => `<line x1="${x}" y1="25" x2="${x}" y2="119" stroke="#183b56"/>`).join("")}${text(39,44,"은행")}${text(104,44,"빌린 돈")}${text(174,44,"기간")}${text(240,44,"이자")}${text(311,44,"이자율")}${text(39,75,"가")}${text(39,107,"나")}${text(104,75,`${bankA[0]}원`, "font-size=\"10\"")}${text(104,107,`${bankB[0]}원`, "font-size=\"10\"")}${text(174,75,`${bankA[1]}개월`)}${text(174,107,`${bankB[1]}개월`)}${text(240,75,`${bankA[2]}원`)}${text(240,107,`${bankB[2]}원`)}${text(311,75,rateText(0, solved))}${text(311,107,rateText(1, solved))}${solved ? text(180,164,`가 ${decimalRational(rates[0],2)}%, 나 ${decimalRational(rates[1],2)}%`, "font-size=\"14\"") : ""}`, rows.flat(), solved);
+        const visual = solved => svg("두 은행의 한 달 이자율 표", `<rect x="14" y="25" width="332" height="94" fill="#fff" stroke="#353535"/><line x1="14" y1="55" x2="346" y2="55" stroke="#353535"/><line x1="14" y1="87" x2="346" y2="87" stroke="#353535"/>${[64, 144, 204, 276].map(x => `<line x1="${x}" y1="25" x2="${x}" y2="119" stroke="#353535"/>`).join("")}${text(39,44,"은행")}${text(104,44,"빌린 돈")}${text(174,44,"기간")}${text(240,44,"이자")}${text(311,44,"이자율")}${text(39,75,"가")}${text(39,107,"나")}${text(104,75,`${bankA[0]}원`, "font-size=\"10\"")}${text(104,107,`${bankB[0]}원`, "font-size=\"10\"")}${text(174,75,`${bankA[1]}개월`)}${text(174,107,`${bankB[1]}개월`)}${text(240,75,`${bankA[2]}원`)}${text(240,107,`${bankB[2]}원`)}${text(311,75,rateText(0, solved))}${text(311,107,rateText(1, solved))}${solved ? text(180,164,`가 ${decimalRational(rates[0],2)}%, 나 ${decimalRational(rates[1],2)}%`, "font-size=\"14\"") : ""}`, rows.flat(), solved);
         const promptVisual = `${visual(false)}${mathBoard("한 달 이자율", row("가 은행", `${bankA[2]}÷${bankA[0]}÷${bankA[1]}×100`) + row("나 은행", `${bankB[2]}÷${bankB[0]}÷${bankB[1]}×100`) + row("구할 것", "각 은행의 1개월 이자율"), `data-source61-visual="monthly-interest-rate"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("기간을 맞추어 확인", row("가", `${bankA[2]}÷${bankA[0]}÷${bankA[1]}×100=${decimalRational(rates[0],2)}%`) + row("나", `${bankB[2]}÷${bankB[0]}÷${bankB[1]}×100=${decimalRational(rates[1],2)}%`) + row("답", `가 ${decimalRational(rates[0],2)}%, 나 ${decimalRational(rates[1],2)}%`))}`;
         if (rates[0].numerator !== expectedA.numerator || rates[0].denominator !== expectedA.denominator || rates[1].numerator !== expectedB.numerator || rates[1].denominator !== expectedB.denominator) throw new Error(`${sourceItemId} 고정 문항 ${poolIndex + 1}의 이자율이 맞지 않습니다.`);
@@ -25327,7 +25817,7 @@
       const indices = [indexA, indexB, indexC];
       const highestIncomeIndex = indices.reduce((best, value, index) => value.numerator * indices[best].denominator < indices[best].numerator * value.denominator ? index : best, 0);
       const actual = foods[highestIncomeIndex];
-      const visual = solved => svg("세 가구의 지출액과 식료품비 표", `<rect x="24" y="25" width="312" height="112" fill="#fff" stroke="#183b56"/><line x1="24" y1="62" x2="336" y2="62" stroke="#183b56"/><line x1="24" y1="99" x2="336" y2="99" stroke="#183b56"/><line x1="102" y1="25" x2="102" y2="137" stroke="#183b56"/><line x1="180" y1="25" x2="180" y2="137" stroke="#183b56"/><line x1="258" y1="25" x2="258" y2="137" stroke="#183b56"/>${text(63,48,"")}${text(141,48,"가 가구")}${text(219,48,"나 가구")}${text(297,48,"다 가구")}${text(63,85,"총 지출액(만 원)", "font-size=\"10\"")}${text(141,85,`${totals[0]}`)}${text(219,85,`${totals[1]}`)}${text(297,85,`${totals[2]}`)}${text(63,122,"식료품비(만 원)", "font-size=\"10\"")}${text(141,122,`${foodA}`)}${text(219,122,solved ? `${displayFood(foods[1])}` : "")}${text(297,122,solved ? `${displayFood(foods[2])}` : "")}${solved ? text(180,174,`가 ${percentText(indexA)}%, 나 ${percentText(indexB)}%, 다 ${percentText(indexC)}%`, "font-size=\"11\"") : ""}`, pools, solved);
+      const visual = solved => svg("세 가구의 지출액과 식료품비 표", `<rect x="24" y="25" width="312" height="112" fill="#fff" stroke="#353535"/><line x1="24" y1="62" x2="336" y2="62" stroke="#353535"/><line x1="24" y1="99" x2="336" y2="99" stroke="#353535"/><line x1="102" y1="25" x2="102" y2="137" stroke="#353535"/><line x1="180" y1="25" x2="180" y2="137" stroke="#353535"/><line x1="258" y1="25" x2="258" y2="137" stroke="#353535"/>${text(63,48,"")}${text(141,48,"가 가구")}${text(219,48,"나 가구")}${text(297,48,"다 가구")}${text(63,85,"총 지출액(만 원)", "font-size=\"10\"")}${text(141,85,`${totals[0]}`)}${text(219,85,`${totals[1]}`)}${text(297,85,`${totals[2]}`)}${text(63,122,"식료품비(만 원)", "font-size=\"10\"")}${text(141,122,`${foodA}`)}${text(219,122,solved ? `${displayFood(foods[1])}` : "")}${text(297,122,solved ? `${displayFood(foods[2])}` : "")}${solved ? text(180,174,`가 ${percentText(indexA)}%, 나 ${percentText(indexB)}%, 다 ${percentText(indexC)}%`, "font-size=\"11\"") : ""}`, pools, solved);
       const indexCDecimal = String(indexCNumerator / indexCDenominator);
       const promptVisual = `${visual(false)}${mathBoard("엥겔 지수의 관계", row("엥겔 지수", "식료품비 ÷ 전체 지출액") + row("나의 지수", `가의 ${fractionMarkup(indexBNumerator, indexBDenominator)}배`) + row("다의 지수", `나의 ${indexCDecimal}배`) + row("구할 것", "소득 수준이 가장 높은 가구의 식료품비"), `data-source61-visual="engel-index-food-cost"`)}`;
       const answerVisual = `${visual(true)}${mathBoard("엥겔 지수로 확인", row("가의 지수", `${foodA}÷${totals[0]}=${percentText(indexA)}%`) + row("나의 식료품비", `${totals[1]}×${percentText(indexB)}%=${displayFood(foods[1])}만원`) + row("다의 식료품비", `${totals[2]}×${percentText(indexC)}%=${displayFood(foods[2])}만원`) + row("답", `${displayFood(actual)}만원`))}`;
@@ -25352,7 +25842,7 @@
       const support = message => level === 0 ? `<p class="question-step" data-step-evidence="guided">먼저 ${message}</p>` : "";
       const challenge = level === 2 ? `<p class="question-step source61-challenge" data-step-evidence="independent-reasoning">기준량과 변하지 않는 양을 먼저 정하고, 조건을 차례로 식으로 나타내 보세요.</p>` : "";
       const escape = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
-      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#183b56" font-size="12" text-anchor="middle" ${extra}>${escape(value)}</text>`;
+      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#353535" font-size="12" text-anchor="middle" ${extra}>${escape(value)}</text>`;
       const evidence = (values, contract = "single-value") => `<span hidden data-source61-ratio-e4-kind="${kinds[variant]}" data-source-item="${sourceItemId}" data-values="${values.join(",")}" data-result-contract="${contract}" data-difficulty-design="${difficultyDesign}"></span>`;
       const rowText = (x, y, value, extra = "font-size=\"11\"") => text(x, y, value, extra);
       const svgValue = (x, y, value) => {
@@ -25364,10 +25854,10 @@
       const tableSvg = (kind, rows, values, solved, resultText) => {
         const rowMarkup = rows.map((row, index) => {
           const y = 65 + index * 25;
-          return `<line x1="28" y1="${y - 14}" x2="332" y2="${y - 14}" stroke="#183b56" stroke-width="1"/>${rowText(92, y, row[0])}${svgValue(250, y, solved ? row[2] : row[1])}`;
+          return `<line x1="28" y1="${y - 14}" x2="332" y2="${y - 14}" stroke="#353535" stroke-width="1"/>${rowText(92, y, row[0])}${svgValue(250, y, solved ? row[2] : row[1])}`;
         }).join("");
         const resultY = 65 + rows.length * 25;
-        return `<svg class="geometry-diagram source61-ratio-e4-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 240" role="img" aria-label="${escape(kind)}" data-source61-ratio-e4-structure="${escape(kind)}" data-source61-ratio-e4-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><rect x="24" y="27" width="312" height="${Math.min(166, resultY + 18)}" rx="4" fill="#f7fafc" stroke="#183b56" stroke-width="2"/>${text(180, 45, kind, "font-size=\"13\" font-weight=\"700\"")}${rowMarkup}<line x1="28" y1="${resultY + 10}" x2="332" y2="${resultY + 10}" stroke="#183b56" stroke-width="1.5"/>${solved ? `<rect class="source61-e4-result-label" x="45" y="${resultY + 19}" width="270" height="27" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/>${svgValue(180, resultY + 37, resultText)}` : text(180, resultY + 37, "구할 값은 ?", "font-size=\"13\"")}</svg>`;
+        return `<svg class="geometry-diagram source61-ratio-e4-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 240" role="img" aria-label="${escape(kind)}" data-source61-ratio-e4-structure="${escape(kind)}" data-source61-ratio-e4-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><rect x="24" y="27" width="312" height="${Math.min(166, resultY + 18)}" rx="4" fill="#fafafa" stroke="#353535" stroke-width="2"/>${text(180, 45, kind, "font-size=\"13\" font-weight=\"700\"")}${rowMarkup}<line x1="28" y1="${resultY + 10}" x2="332" y2="${resultY + 10}" stroke="#353535" stroke-width="1.5"/>${solved ? `<rect class="source61-e4-result-label" x="45" y="${resultY + 19}" width="270" height="27" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${svgValue(180, resultY + 37, resultText)}` : text(180, resultY + 37, "구할 값은 ?", "font-size=\"13\"")}</svg>`;
       };
       const row = (label, value) => `<div class="source61-math-row"><span>${label}</span><b>${value}</b></div>`;
       const mathBoard = (title, body, attributes = "") => `<div class="source61-math-board" ${attributes}><strong>${title}</strong>${body}</div>`;
@@ -25478,7 +25968,7 @@
         const values = pools.prices.flat();
         const rates = pools.prices.map(([list, sale]) => rationalValue((list - sale) * 100, list));
         // 원본 Mission 1: 가로로 놓인 표(책 종류 | 가 | 나 | 다 | 라 / 정가(원) / 할인가(원)) 하나뿐, 제목·'구할 값은 ?' 줄 없음.
-        const sourceTable = () => { const cols = [24, 104, 162, 220, 278, 336], rowsY = [25, 55, 85, 115]; return `<svg class="geometry-diagram source61-ratio-e4-diagram" style="width:min(430px,100%);height:auto;aspect-ratio:360/140!important" viewBox="0 0 360 140" role="img" aria-label="책의 할인율 표" data-source61-ratio-e4-structure="책의 할인율 표" data-source61-ratio-e4-values="${values.join(",")}"><rect x="24" y="25" width="312" height="90" fill="#fff" stroke="#183b56" stroke-width="2"/>${rowsY.slice(1, 3).map(y => `<line x1="24" y1="${y}" x2="336" y2="${y}" stroke="#183b56"/>`).join("")}${cols.slice(1, 5).map(x => `<line x1="${x}" y1="25" x2="${x}" y2="115" stroke="#183b56"/>`).join("")}${text(64, 44, "책 종류")}${text(64, 74, "정가(원)")}${text(64, 104, "할인가(원)")}${pools.prices.map(([list, sale], index) => { const cx = (cols[index + 1] + cols[index + 2]) / 2; return `${text(cx, 44, ["가", "나", "다", "라"][index])}${text(cx, 74, list)}${text(cx, 104, sale)}`; }).join("")}</svg>`; };
+        const sourceTable = () => { const cols = [24, 104, 162, 220, 278, 336], rowsY = [25, 55, 85, 115]; return `<svg class="geometry-diagram source61-ratio-e4-diagram" style="width:min(430px,100%);height:auto;aspect-ratio:360/140!important" viewBox="0 0 360 140" role="img" aria-label="책의 할인율 표" data-source61-ratio-e4-structure="책의 할인율 표" data-source61-ratio-e4-values="${values.join(",")}"><rect x="24" y="25" width="312" height="90" fill="#fff" stroke="#353535" stroke-width="2"/>${rowsY.slice(1, 3).map(y => `<line x1="24" y1="${y}" x2="336" y2="${y}" stroke="#353535"/>`).join("")}${cols.slice(1, 5).map(x => `<line x1="${x}" y1="25" x2="${x}" y2="115" stroke="#353535"/>`).join("")}${text(64, 44, "책 종류")}${text(64, 74, "정가(원)")}${text(64, 104, "할인가(원)")}${pools.prices.map(([list, sale], index) => { const cx = (cols[index + 1] + cols[index + 2]) / 2; return `${text(cx, 44, ["가", "나", "다", "라"][index])}${text(cx, 74, list)}${text(cx, 104, sale)}`; }).join("")}</svg>`; };
         const visual = solved => !solved ? sourceTable() : tableSvg("책의 할인율 표", pools.prices.map(([list, sale], index) => [`${["가", "나", "다", "라"][index]}`, `${list}→${sale}원`, solved ? `${percentPlain(rates[index])}` : `${list}→${sale}원`]), values, solved, pools.order.join(", "));
         const promptVisual = `${visual(false)}${mathBoard("할인율 비교", row("할인율", "(정가-할인가)÷정가×100") + row("판단", "할인율이 높은 책부터") + row("구할 것", "기호의 순서"), `data-source61-visual="discount-table-order"`)}`;
         const answerVisual = `${visual(true)}${mathBoard("각 할인율로 비교", pools.prices.map(([list, sale], index) => row(`${["가", "나", "다", "라"][index]}`, `${list}-${sale}÷${list}×100=${percentMarkup(rates[index])}`)).join("") + row("답", pools.order.join(", ")))}`;
@@ -25574,7 +26064,7 @@
       const row = (label, value) => `<div class="source61-math-row"><span>${label}</span><b>${value}</b></div>`;
       const mathBoard = (title, body, attributes = "") => `<div class="source61-math-board" ${attributes}><strong>${title}</strong>${body}</div>`;
       const evidence = (values, contract = "single-value") => `<span hidden data-source61-ratio-e5-kind="${kinds[variant]}" data-source-item="${sourceItemId}" data-values="${values.join(",")}" data-result-contract="${contract}" data-difficulty-design="${difficultyDesign}"></span>`;
-      const svgText = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#183b56" font-size="12" text-anchor="middle" ${extra}>${escape(value)}</text>`;
+      const svgText = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#353535" font-size="12" text-anchor="middle" ${extra}>${escape(value)}</text>`;
       const svgValue = (x, y, value) => {
         const match = String(value).match(/^((?:(?:\d+)\s+)?\d+\/\d+)(.*)$/);
         return match ? svgMeasurementLabel({ x, y, value: match[1], unit: match[2] }) : svgText(x, y, value);
@@ -25582,11 +26072,11 @@
       const tableSvg = (title, rows, values, solved, resultText) => {
         const body = rows.map((item, index) => {
           const y = 65 + index * 25;
-          return `<line x1="28" y1="${y - 14}" x2="332" y2="${y - 14}" stroke="#183b56" stroke-width="1"/>${svgText(95, y, item[0], "font-size=\"11\"")}${svgValue(250, y, solved ? item[2] : item[1])}`;
+          return `<line x1="28" y1="${y - 14}" x2="332" y2="${y - 14}" stroke="#353535" stroke-width="1"/>${svgText(95, y, item[0], "font-size=\"11\"")}${svgValue(250, y, solved ? item[2] : item[1])}`;
         }).join("");
         const resultY = 65 + rows.length * 25;
         const viewHeight = Math.max(240, resultY + 70);
-        return `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 ${viewHeight}" role="img" aria-label="${escape(title)}" data-source61-ratio-e5-structure="${escape(title)}" data-source61-ratio-e5-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><rect x="24" y="27" width="312" height="${resultY + 18}" rx="4" fill="#f7fafc" stroke="#183b56" stroke-width="2"/>${svgText(180, 45, title, "font-size=\"13\" font-weight=\"700\"")}${body}<line x1="28" y1="${resultY + 10}" x2="332" y2="${resultY + 10}" stroke="#183b56" stroke-width="1.5"/>${solved ? `<rect class="source61-e5-result-label" x="45" y="${resultY + 19}" width="270" height="27" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/>${svgValue(180, resultY + 37, resultText)}` : svgText(180, resultY + 37, "구할 값은 ?", "font-size=\"13\"")}</svg>`;
+        return `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 ${viewHeight}" role="img" aria-label="${escape(title)}" data-source61-ratio-e5-structure="${escape(title)}" data-source61-ratio-e5-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><rect x="24" y="27" width="312" height="${resultY + 18}" rx="4" fill="#fafafa" stroke="#353535" stroke-width="2"/>${svgText(180, 45, title, "font-size=\"13\" font-weight=\"700\"")}${body}<line x1="28" y1="${resultY + 10}" x2="332" y2="${resultY + 10}" stroke="#353535" stroke-width="1.5"/>${solved ? `<rect class="source61-e5-result-label" x="45" y="${resultY + 19}" width="270" height="27" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${svgValue(180, resultY + 37, resultText)}` : svgText(180, resultY + 37, "구할 값은 ?", "font-size=\"13\"")}</svg>`;
       };
       const fixedResult = (prompt, answer, solution, promptVisual, answerVisual, values, contract = "single-value") => result(`${prompt}${support("표나 그림에서 기준이 되는 전체와 변한 양을 찾아보세요.")}${challenge}${evidence(values, contract)}`, answer, solution, {
         answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-ratio-e5-answer" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}">${evidence(values, contract)}${answerVisual}<div class="solution-answer-caption">문제에 나온 자료를 다시 그려 확인한 답</div></div>`,
@@ -25645,7 +26135,7 @@
         const visualArea = 4000;
         const aWidth = Math.sqrt(visualArea * aw / ah), aHeight = visualArea / aWidth;
         const bWidth = Math.sqrt(visualArea * bw / bh), bHeight = visualArea / bWidth;
-        const visual = solved => `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 240" role="img" aria-label="넓이가 같은 두 직사각형" data-source61-ratio-e5-structure="equal-area-rectangles" data-source61-ratio-e5-values="${values.join(",")}" data-equal-area-model="true"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><rect class="source61-e5-equal-area-a" x="${100 - aWidth / 2}" y="${105 - aHeight / 2}" width="${aWidth}" height="${aHeight}" fill="#e8f3f8" stroke="#183b56" stroke-width="2"/><rect class="source61-e5-equal-area-b" x="${260 - bWidth / 2}" y="${105 - bHeight / 2}" width="${bWidth}" height="${bHeight}" fill="#fff3cf" stroke="#183b56" stroke-width="2"/>${svgText(100, 48, solved ? `가 ${aw}×${ah}` : "가")}${svgText(260, 48, solved ? `나 ${bw}×${bh}` : "나")}${svgText(180, 165, "두 넓이는 같음")}${solved ? `<rect x="80" y="190" width="200" height="28" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/>${svgText(140, 209, "둘레의 비율")}${svgValue(225, 209, ratio)}` : svgText(180, 209, "둘레의 비율은 ?")}</svg>`;
+        const visual = solved => `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 240" role="img" aria-label="넓이가 같은 두 직사각형" data-source61-ratio-e5-structure="equal-area-rectangles" data-source61-ratio-e5-values="${values.join(",")}" data-equal-area-model="true"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><rect class="source61-e5-equal-area-a" x="${100 - aWidth / 2}" y="${105 - aHeight / 2}" width="${aWidth}" height="${aHeight}" fill="#f1f1f1" stroke="#353535" stroke-width="2"/><rect class="source61-e5-equal-area-b" x="${260 - bWidth / 2}" y="${105 - bHeight / 2}" width="${bWidth}" height="${bHeight}" fill="#f2f2f2" stroke="#353535" stroke-width="2"/>${svgText(100, 48, solved ? `가 ${aw}×${ah}` : "가")}${svgText(260, 48, solved ? `나 ${bw}×${bh}` : "나")}${svgText(180, 165, "두 넓이는 같음")}${solved ? `<rect x="80" y="190" width="200" height="28" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${svgText(140, 209, "둘레의 비율")}${svgValue(225, 209, ratio)}` : svgText(180, 209, "둘레의 비율은 ?")}</svg>`;
         const promptVisual = `${visual(false)}${mathBoard("두 직사각형", row("가의 가로와 세로의 길이의 비율", ratioA) + row("나의 가로와 세로의 길이의 비율", ratioB) + row("구할 것", "가의 둘레와 나의 둘레의 비율"))}`;
         const answerVisual = `${visual(true)}${mathBoard("두 둘레를 비교", row("가", `${aw}×${ah}=${aw * ah}`) + row("나", `${bw}×${bh}=${bw * bh}`) + row("가의 둘레", `${pa}`) + row("나의 둘레", `${pb}`) + row("답", ratioHtml))}`;
         return fixedResult(`두 직사각형 가, 나에서 가는 가로와 세로의 길이의 비율은 ${ratioA}이고 나는 가로와 세로의 길이의 비율이 ${ratioB}입니다. 가, 나의 넓이가 같을 때, 가의 둘레와 나의 둘레의 비율을 구하세요.${promptVisual}`, ratio, `가의 가로는 세로의 ${ratioA}배, 나의 가로는 세로의 ${ratioB}배입니다. 가의 가로와 세로를 ${aw}, ${ah}로, 나의 가로와 세로를 ${bw}, ${bh}로 놓으면 가로와 세로의 길이의 비율이 각각 ${ratioA}, ${ratioB}이고 넓이가 ${aw * ah}로 같습니다. 넓이가 같은 두 직사각형은 모두 이 두 직사각형을 같은 배로 늘이거나 줄인 것이므로 둘레의 비율은 변하지 않습니다. 가의 둘레는 (${aw}+${ah})×2=${pa}, 나의 둘레는 (${bw}+${bh})×2=${pb}이므로 가의 둘레와 나의 둘레의 비율은 ${fractionMarkup(pa, pb)}입니다.`, promptVisual, answerVisual, values);
@@ -25657,13 +26147,13 @@
         const first = buriedDepth * 100 / (buriedRate + exposedGapRate), second = buriedDepth * 100 / (buriedRate - exposedGapRate);
         const answers = [first, second].sort((a, b) => a - b);
         const answer = `${answers[0]}cm, ${answers[1]}cm`;
-        const conditionRows = `${svgText(180, 28, "길이가 같은 두 말뚝", "font-size=\"13\" font-weight=\"700\"")}<rect x="70" y="48" width="220" height="15" rx="3" fill="#e8f3f8" stroke="#183b56" stroke-width="2"/><rect x="70" y="90" width="220" height="15" rx="3" fill="#e8f3f8" stroke="#183b56" stroke-width="2"/>${svgText(180, 82, `첫째: 전체의 ${buriedRate}%가 땅속`)}${svgText(180, 124, `둘째: ${buriedDepth}cm가 땅속`)}${svgText(180, 153, `땅 위 길이의 차: 전체의 ${exposedGapRate}%`)}`;
+        const conditionRows = `${svgText(180, 28, "길이가 같은 두 말뚝", "font-size=\"13\" font-weight=\"700\"")}<rect x="70" y="48" width="220" height="15" rx="3" fill="#f1f1f1" stroke="#353535" stroke-width="2"/><rect x="70" y="90" width="220" height="15" rx="3" fill="#f1f1f1" stroke="#353535" stroke-width="2"/>${svgText(180, 82, `첫째: 전체의 ${buriedRate}%가 땅속`)}${svgText(180, 124, `둘째: ${buriedDepth}cm가 땅속`)}${svgText(180, 153, `땅 위 길이의 차: 전체의 ${exposedGapRate}%`)}`;
         const caseBars = (length, y) => {
           const firstBuriedWidth = 170 * buriedRate / 100;
           const secondBuriedWidth = 170 * buriedDepth / length;
-          return `<g class="source61-e5-pole-case" data-total-length="${length}" data-first-buried-rate="${buriedRate}" data-second-buried-length="${buriedDepth}">${svgText(48, y + 7, `${length}cm`)}<rect x="95" y="${y}" width="170" height="12" fill="#e8f3f8" stroke="#183b56"/><rect x="${265 - firstBuriedWidth}" y="${y}" width="${firstBuriedWidth}" height="12" fill="#a9794d"/><text x="278" y="${y + 10}" fill="#183b56" font-size="10">첫째</text><rect x="95" y="${y + 22}" width="170" height="12" fill="#e8f3f8" stroke="#183b56"/><rect x="${265 - secondBuriedWidth}" y="${y + 22}" width="${secondBuriedWidth}" height="12" fill="#a9794d"/><text x="278" y="${y + 32}" fill="#183b56" font-size="10">둘째</text></g>`;
+          return `<g class="source61-e5-pole-case" data-total-length="${length}" data-first-buried-rate="${buriedRate}" data-second-buried-length="${buriedDepth}">${svgText(48, y + 7, `${length}cm`)}<rect x="95" y="${y}" width="170" height="12" fill="#f1f1f1" stroke="#353535"/><rect x="${265 - firstBuriedWidth}" y="${y}" width="${firstBuriedWidth}" height="12" fill="#222222"/><text x="278" y="${y + 10}" fill="#353535" font-size="10">첫째</text><rect x="95" y="${y + 22}" width="170" height="12" fill="#f1f1f1" stroke="#353535"/><rect x="${265 - secondBuriedWidth}" y="${y + 22}" width="${secondBuriedWidth}" height="12" fill="#222222"/><text x="278" y="${y + 32}" fill="#353535" font-size="10">둘째</text></g>`;
         };
-        const visual = solved => `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 ${solved ? 350 : 230}" role="img" aria-label="길이가 같은 두 말뚝의 묻힌 조건" data-source61-ratio-e5-structure="parallel-poles" data-source61-ratio-e5-values="${values.join(",")}" data-pole-condition-schematic="true"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}>${conditionRows}${solved ? `${svgText(180, 185, "조건을 만족하는 두 경우", "font-size=\"12\" font-weight=\"700\"")}${caseBars(answers[0], 210)}${caseBars(answers[1], 280)}<rect x="75" y="325" width="210" height="24" rx="4" fill="#ffe9a8" stroke="#c78b00"/>${svgText(180, 342, answer)}` : svgText(180, 205, "가능한 전체 길이는?")}</svg>`;
+        const visual = solved => `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 ${solved ? 350 : 230}" role="img" aria-label="길이가 같은 두 말뚝의 묻힌 조건" data-source61-ratio-e5-structure="parallel-poles" data-source61-ratio-e5-values="${values.join(",")}" data-pole-condition-schematic="true"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}>${conditionRows}${solved ? `${svgText(180, 185, "조건을 만족하는 두 경우", "font-size=\"12\" font-weight=\"700\"")}${caseBars(answers[0], 210)}${caseBars(answers[1], 280)}<rect x="75" y="325" width="210" height="24" rx="4" fill="#e8e8e8" stroke="#222222"/>${svgText(180, 342, answer)}` : svgText(180, 205, "가능한 전체 길이는?")}</svg>`;
         const promptVisual = `${visual(false)}${mathBoard("지상 길이의 차는 두 방향", row("첫째", `전체의 ${100 - buriedRate}%가 지상`) + row("둘째", `전체-${buriedDepth}cm`) + row("차", `전체의 ${exposedGapRate}%`))}`;
         const answerVisual = `${visual(true)}${mathBoard("차의 두 경우를 모두 계산", row("첫째가 더 길 때", `${answers[0]}cm`) + row("둘째가 더 길 때", `${answers[1]}cm`) + row("답", answer))}`;
         return fixedResult(`길이가 같은 두 말뚝을 평평한 땅에 각각 박았습니다. 첫 말뚝은 전체 길이의 ${buriedRate}%만큼, 둘째 말뚝은 ${buriedDepth}cm만큼 묻혔습니다. 땅 위 두 말뚝의 길이 차가 전체 길이의 ${exposedGapRate}%일 때 가능한 말뚝의 전체 길이를 모두 구하세요.${promptVisual}`, answer, `어느 말뚝이 더 길게 나와 있는지 두 경우로 나눕니다. 두 식에서 얻는 양의 해는 ${answers[0]}cm와 ${answers[1]}cm이며 둘 다 조건을 만족합니다.`, promptVisual, answerVisual, values, "two-values");
@@ -25687,7 +26177,7 @@
         const newWidth = oldWidth * (100 - decreaseRate) / 100, newArea = oldWidth * oldHeight - areaDrop, newHeight = newArea / newWidth;
         // 원문(Mission 2): 세로를 '얼마만큼 늘여', 물음은 처음 세로에 대한 새 세로의 비율을 분수로(답 23/20).
         const ratio = fraction(newHeight, oldHeight), ratioHtml = fractionMarkup(newHeight, oldHeight);
-        const visual = solved => `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 240" role="img" aria-label="크기를 바꾼 직사각형" data-source61-ratio-e5-structure="resized-rectangles" data-source61-ratio-e5-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><rect x="30" y="55" width="140" height="90" fill="#e8f3f8" stroke="#183b56" stroke-width="2"/><rect x="215" y="55" width="${140 * (100 - decreaseRate) / 100}" height="${solved ? Math.min(120, 90 * newHeight / oldHeight) : 105}" fill="#fff3cf" stroke="#183b56" stroke-width="2"/>${svgText(100, 45, `${oldWidth}cm × ${oldHeight}cm`)}${svgText(270, 45, `가로 ${decreaseRate}% 감소`)}${svgText(180, 175, `넓이 ${areaDrop}cm² 감소`)}${solved ? `<rect x="75" y="195" width="210" height="27" rx="4" fill="#ffe9a8" stroke="#c78b00"/>${svgText(150, 214, "새 세로÷처음 세로 =")}${svgValue(245, 214, ratio)}` : svgText(180, 214, "새 세로의 비율은 ?")}</svg>`;
+        const visual = solved => `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 240" role="img" aria-label="크기를 바꾼 직사각형" data-source61-ratio-e5-structure="resized-rectangles" data-source61-ratio-e5-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><rect x="30" y="55" width="140" height="90" fill="#f1f1f1" stroke="#353535" stroke-width="2"/><rect x="215" y="55" width="${140 * (100 - decreaseRate) / 100}" height="${solved ? Math.min(120, 90 * newHeight / oldHeight) : 105}" fill="#f2f2f2" stroke="#353535" stroke-width="2"/>${svgText(100, 45, `${oldWidth}cm × ${oldHeight}cm`)}${svgText(270, 45, `가로 ${decreaseRate}% 감소`)}${svgText(180, 175, `넓이 ${areaDrop}cm² 감소`)}${solved ? `<rect x="75" y="195" width="210" height="27" rx="4" fill="#e8e8e8" stroke="#222222"/>${svgText(150, 214, "새 세로÷처음 세로 =")}${svgValue(245, 214, ratio)}` : svgText(180, 214, "새 세로의 비율은 ?")}</svg>`;
         const promptVisual = `${visual(false)}${mathBoard("새 넓이와 새 가로", row("처음 넓이", `${oldWidth}×${oldHeight}`) + row("새 가로", `${oldWidth}×${100 - decreaseRate}%`) + row("새 넓이", `처음 넓이-${areaDrop}`))}`;
         const answerVisual = `${visual(true)}${mathBoard("새 세로 구하기", row("새 가로", `${newWidth}cm`) + row("새 넓이", `${newArea}cm²`) + row("새 세로", `${newHeight}cm`) + row("답", ratioHtml))}`;
         return fixedResult(`가로가 ${oldWidth}cm, 세로가 ${oldHeight}cm인 직사각형의 가로를 ${decreaseRate}% 줄이고 세로를 얼마만큼 늘여 새로 직사각형을 만들었더니 넓이가 처음보다 ${areaDrop}cm²만큼 줄었습니다. 처음 직사각형의 세로에 대한 새로 만든 직사각형의 세로의 비율을 분수로 나타내세요.${promptVisual}`, ratio, `새 가로는 ${oldWidth}×${100 - decreaseRate}÷100=${newWidth}cm, 새 넓이는 ${oldWidth}×${oldHeight}-${areaDrop}=${newArea}cm²이므로 새 세로는 ${newArea}÷${newWidth}=${newHeight}cm입니다. 처음 직사각형의 세로에 대한 새로 만든 직사각형의 세로의 비율은 ${newHeight}÷${oldHeight}=${ratioHtml}입니다.`, promptVisual, answerVisual, values);
@@ -25699,7 +26189,7 @@
         const top = topLeft + topRight, bottom = top * 100 / topToBottomRate;
         const target = (areaRight * (topLeft + bottom) - areaLeft * topRight) / (areaLeft + areaRight);
         const leftBottom = bottom - target, scale = 260 / bottom, leftX = 50, rightX = 310, topStart = 180 - top * scale / 2, topEnd = 180 + top * scale / 2, topSplit = topStart + topLeft * scale, bottomSplit = rightX - target * scale;
-        const visual = solved => `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 250" role="img" aria-label="두 부분으로 나눈 사다리꼴" data-source61-ratio-e5-structure="trapezoid-area-ratio" data-source61-ratio-e5-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><polygon points="${leftX},185 ${topStart},55 ${topEnd},55 ${rightX},185" fill="#eef4f7" stroke="#183b56" stroke-width="2"/>${solved ? `<polygon points="${leftX},185 ${topStart},55 ${topSplit},55 ${bottomSplit},185" fill="#dcecf3"/><polygon points="${topSplit},55 ${topEnd},55 ${rightX},185 ${bottomSplit},185" fill="#f9edc5"/>` : `<polygon points="${leftX},185 ${topStart},55 ${topEnd},55 ${rightX},185" fill="#bdbdbd" stroke="#222" stroke-width="2"/><path d="M${topStart},55 Q${(topStart + topSplit) / 2},33 ${topSplit},55 M${topSplit},55 Q${(topSplit + topEnd) / 2},33 ${topEnd},55" style="fill:none;stroke:#333;stroke-width:1;stroke-dasharray:3 3"/>`}<line x1="${topSplit}" y1="55" x2="${bottomSplit}" y2="185" stroke="#183b56" stroke-width="2"/>${svgText((topStart + topSplit) / 2, solved ? 42 : 30, `${topLeft}cm`)}${svgText((topSplit + topEnd) / 2, solved ? 42 : 30, `${topRight}cm`)}${svgText((leftX + topStart + topSplit + bottomSplit) / 4, 135, "가")}${svgText((topSplit + topEnd + rightX + bottomSplit) / 4, 135, "나")}${svgText(leftX - 12, 198, "ㄴ")}${svgText(rightX + 12, 198, "ㄷ")}${svgText(topStart - 12, 57, "ㄱ")}${svgText(topEnd + 12, 57, "ㄹ")}${svgText(bottomSplit, 202, "ㅁ")}${solved ? `<line x1="${bottomSplit}" y1="214" x2="${rightX}" y2="214" stroke="#c78b00" stroke-width="3"/><line x1="${bottomSplit}" y1="208" x2="${bottomSplit}" y2="220" stroke="#c78b00"/><line x1="${rightX}" y1="208" x2="${rightX}" y2="220" stroke="#c78b00"/>${svgText((bottomSplit + rightX) / 2, 239, `${target}cm`)}` : ""}</svg>`; // 원본 Mission 3: 사다리꼴 전체 회색, 위 밑변 두 길이는 점선 호, 아랫변의 "?cm" 표시 없음
+        const visual = solved => `<svg class="geometry-diagram source61-ratio-e5-diagram" style="width:min(430px,100%);height:auto" viewBox="0 0 360 250" role="img" aria-label="두 부분으로 나눈 사다리꼴" data-source61-ratio-e5-structure="trapezoid-area-ratio" data-source61-ratio-e5-values="${values.join(",")}"${solved ? ` data-result-highlight="${values.join(",")}"` : ""}><polygon points="${leftX},185 ${topStart},55 ${topEnd},55 ${rightX},185" fill="#f3f3f3" stroke="#353535" stroke-width="2"/>${solved ? `<polygon points="${leftX},185 ${topStart},55 ${topSplit},55 ${bottomSplit},185" fill="#e9e9e9"/><polygon points="${topSplit},55 ${topEnd},55 ${rightX},185 ${bottomSplit},185" fill="#ececec"/>` : `<polygon points="${leftX},185 ${topStart},55 ${topEnd},55 ${rightX},185" fill="#bdbdbd" stroke="#222" stroke-width="2"/><path d="M${topStart},55 Q${(topStart + topSplit) / 2},33 ${topSplit},55 M${topSplit},55 Q${(topSplit + topEnd) / 2},33 ${topEnd},55" style="fill:none;stroke:#333;stroke-width:1;stroke-dasharray:3 3"/>`}<line x1="${topSplit}" y1="55" x2="${bottomSplit}" y2="185" stroke="#353535" stroke-width="2"/>${svgText((topStart + topSplit) / 2, solved ? 42 : 30, `${topLeft}cm`)}${svgText((topSplit + topEnd) / 2, solved ? 42 : 30, `${topRight}cm`)}${svgText((leftX + topStart + topSplit + bottomSplit) / 4, 135, "가")}${svgText((topSplit + topEnd + rightX + bottomSplit) / 4, 135, "나")}${svgText(leftX - 12, 198, "ㄴ")}${svgText(rightX + 12, 198, "ㄷ")}${svgText(topStart - 12, 57, "ㄱ")}${svgText(topEnd + 12, 57, "ㄹ")}${svgText(bottomSplit, 202, "ㅁ")}${solved ? `<line x1="${bottomSplit}" y1="214" x2="${rightX}" y2="214" stroke="#222222" stroke-width="3"/><line x1="${bottomSplit}" y1="208" x2="${bottomSplit}" y2="220" stroke="#222222"/><line x1="${rightX}" y1="208" x2="${rightX}" y2="220" stroke="#222222"/>${svgText((bottomSplit + rightX) / 2, 239, `${target}cm`)}` : ""}</svg>`; // 원본 Mission 3: 사다리꼴 전체 회색, 위 밑변 두 길이는 점선 호, 아랫변의 "?cm" 표시 없음
         const promptVisual = `${visual(false)}${mathBoard("평행한 두 밑변", row("위 밑변", `${topLeft}+${topRight}=${top}cm`) + row("위:아래", `${topToBottomRate}:100`) + row("넓이 가:나", `${areaLeft}:${areaRight}`))}`;
         const answerVisual = `${visual(true)}${mathBoard("같은 높이의 넓이비", row("아래 밑변", `${bottom}cm`) + row("가의 두 밑변 합", `${topLeft}+${leftBottom}`) + row("나의 두 밑변 합", `${topRight}+${target}`) + row("답", `${target}cm`))}`;
         return fixedResult(`사다리꼴 ㄱㄴㄷㄹ을 가와 나 두 부분으로 나누었습니다. 위 밑변은 ${topLeft}cm와 ${topRight}cm로 나뉘고, 아래 밑변에 대한 위 밑변 길이의 비율은 ${topToBottomRate}%입니다. 가와 나의 넓이의 비가 ${areaLeft}:${areaRight}일 때 선분 ㅁㄷ의 길이를 구하세요.${promptVisual}`, `${target}cm`, `아래 밑변은 ${bottom}cm입니다. 두 부분의 높이가 같으므로 두 밑변 길이의 합의 비가 넓이의 비와 같습니다. 이를 풀면 ㅁㄷ은 ${target}cm입니다.`, promptVisual, answerVisual, values);
@@ -25829,7 +26319,7 @@
         const geometrySvg = solved => {
           const targetPixels = 240 * (target.numerator / target.denominator) / (width.numerator / width.denominator);
           const middleX = 290 - targetPixels;
-          return `<svg class="geometry-diagram source61-area-ratio" viewBox="0 0 360 220" data-source61-visual="area-ratio" data-width="${width.numerator}/${width.denominator}" data-height="${data.height}" data-area-multiple="${data.multiple}" data-target-numerator="${target.numerator}" data-target-denominator="${target.denominator}" aria-label="직사각형을 사다리꼴과 삼각형으로 나눈 그림"><polygon class="source61-trapezoid" style="fill:#c9c9c9" points="50,35 50,170 ${middleX.toFixed(2)},170 290,35"/><polygon class="source61-triangle" style="fill:#c9c9c9" points="${middleX.toFixed(2)},170 290,170 290,35"/><rect x="50" y="35" width="240" height="135"/><line class="source61-divider" x1="${middleX.toFixed(2)}" y1="170" x2="290" y2="35"/><line class="source61-target${solved ? " is-solved" : ""}" x1="${middleX.toFixed(2)}" y1="170" x2="290" y2="170"/><path class="source61-dimension-arc" d="M50 35 Q170 6 290 35" style="fill:none;stroke:#294963;stroke-width:1;stroke-dasharray:3 3"/><path class="source61-dimension-arc" d="M290 35 Q322 102.5 290 170" style="fill:none;stroke:#294963;stroke-width:1;stroke-dasharray:3 3"/><rect x="128" y="3" width="84" height="29" style="fill:#fff;stroke:none"/><g transform="translate(170 20) scale(1.3) translate(-170 -20)">${svgMeasurementLabel({ x: 170, y: 20, value: widthLabel, unit: " cm" })}</g><text x="334" y="104" style="font-size:14px">${data.height} cm</text>${solved ? `<text class="source61-target-label" x="${((middleX + 290) / 2).toFixed(2)}" y="195">구한 길이</text>` : ""}<text class="source61-point" style="font-size:16px" x="37" y="29">ㄱ</text><text class="source61-point" style="font-size:16px" x="37" y="181">ㄴ</text><text class="source61-point" style="font-size:16px" x="${(middleX - 8).toFixed(2)}" y="183">ㅁ</text><text class="source61-point" style="font-size:16px" x="300" y="183">ㄷ</text><text class="source61-point" style="font-size:16px" x="300" y="29">ㄹ</text></svg>`;
+          return `<svg class="geometry-diagram source61-area-ratio" viewBox="0 0 360 220" data-source61-visual="area-ratio" data-width="${width.numerator}/${width.denominator}" data-height="${data.height}" data-area-multiple="${data.multiple}" data-target-numerator="${target.numerator}" data-target-denominator="${target.denominator}" aria-label="직사각형을 사다리꼴과 삼각형으로 나눈 그림"><polygon class="source61-trapezoid" style="fill:#c9c9c9" points="50,35 50,170 ${middleX.toFixed(2)},170 290,35"/><polygon class="source61-triangle" style="fill:#c9c9c9" points="${middleX.toFixed(2)},170 290,170 290,35"/><rect x="50" y="35" width="240" height="135"/><line class="source61-divider" x1="${middleX.toFixed(2)}" y1="170" x2="290" y2="35"/><line class="source61-target${solved ? " is-solved" : ""}" x1="${middleX.toFixed(2)}" y1="170" x2="290" y2="170"/><path class="source61-dimension-arc" d="M50 35 Q170 6 290 35" style="fill:none;stroke:#444444;stroke-width:1;stroke-dasharray:3 3"/><path class="source61-dimension-arc" d="M290 35 Q322 102.5 290 170" style="fill:none;stroke:#444444;stroke-width:1;stroke-dasharray:3 3"/><rect x="128" y="3" width="84" height="29" style="fill:#fff;stroke:none"/><g transform="translate(170 20) scale(1.3) translate(-170 -20)">${svgMeasurementLabel({ x: 170, y: 20, value: widthLabel, unit: " cm" })}</g><text x="334" y="104" style="font-size:14px">${data.height} cm</text>${solved ? `<text class="source61-target-label" x="${((middleX + 290) / 2).toFixed(2)}" y="195">구한 길이</text>` : ""}<text class="source61-point" style="font-size:16px" x="37" y="29">ㄱ</text><text class="source61-point" style="font-size:16px" x="37" y="181">ㄴ</text><text class="source61-point" style="font-size:16px" x="${(middleX - 8).toFixed(2)}" y="183">ㅁ</text><text class="source61-point" style="font-size:16px" x="300" y="183">ㄷ</text><text class="source61-point" style="font-size:16px" x="300" y="29">ㄹ</text></svg>`;
         };
         const promptVisual = `${geometrySvg(false)}${mathBoard("넓이 관계", row("사다리꼴 ㄱㄴㅁㄹ", `삼각형 ㄹㅁㄷ의 ${data.multiple}배`))}`;
         const answerVisual = `${geometrySvg(true)}${mathBoard("선분 ㅁㄷ", row("정답", `${fractionMarkup(target.numerator, target.denominator)} cm`))}`;
@@ -28174,8 +28664,8 @@
       const answer = `${plain(answerValue)}m`;
       // 원문 그림: 나무를 격자 모양으로 심는 방법(3×3 부분과 이어짐 표시)만 보여 주고 수치는 넣지 않습니다.
       const methodFigure = (() => {
-        const step = 40, x0 = 40, y0 = 26, ink = "#183b56";
-        const tree = (x, y) => `<g transform="translate(${x} ${y})"><line x1="0" y1="3" x2="0" y2="9" stroke="${ink}" stroke-width="1.6"/><circle cx="0" cy="0" r="5" fill="#cce8dc" stroke="${ink}" stroke-width="1.2"/></g>`;
+        const step = 40, x0 = 40, y0 = 26, ink = "#353535";
+        const tree = (x, y) => `<g transform="translate(${x} ${y})"><line x1="0" y1="3" x2="0" y2="9" stroke="${ink}" stroke-width="1.6"/><circle cx="0" cy="0" r="5" fill="#e1e1e1" stroke="${ink}" stroke-width="1.2"/></g>`;
         const lines = [0, 1, 2].map(i => `<line x1="${x0}" y1="${y0 + i * step}" x2="${x0 + 2 * step}" y2="${y0 + i * step}" stroke="${ink}" stroke-width="2"/><line x1="${x0 + i * step}" y1="${y0}" x2="${x0 + i * step}" y2="${y0 + 2 * step}" stroke="${ink}" stroke-width="2"/>`).join("");
         const trees = Array.from({ length: 9 }, (_, index) => tree(x0 + index % 3 * step, y0 + Math.floor(index / 3) * step)).join("");
         const dots = [0, 1, 2].map(i => `<circle cx="${x0 + 2 * step + 16 + i * 8}" cy="${y0 + step}" r="1.6" fill="${ink}"/><circle cx="${x0 + step}" cy="${y0 + 2 * step + 18 + i * 8}" r="1.6" fill="${ink}"/>`).join("");
@@ -29507,15 +29997,15 @@
       const row = (label, value) => `<div class="source61-math-row"><span>${label}</span><b>${value}</b></div>`;
       const mathBoard = (title, body, attributes = "") => `<div class="source61-math-board" ${attributes}><strong>${title}</strong>${body}</div>`;
       const evidence = (values, contract = "single-value") => `<span hidden data-source61-ratio-e6-kind="${kinds[variant]}" data-source-item="${sourceItemId}" data-values="${values.join(",")}" data-result-contract="${contract}" data-difficulty-design="${difficultyDesign}"></span>`;
-      const svgText = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#183b56" font-size="12" text-anchor="middle" ${extra}>${escape(value)}</text>`;
+      const svgText = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#353535" font-size="12" text-anchor="middle" ${extra}>${escape(value)}</text>`;
       const tableSvg = (title, rows, values, solved, resultText) => {
         const body = rows.map((item, index) => {
           const y = 65 + index * 25;
-          return `<line x1="28" y1="${y - 14}" x2="392" y2="${y - 14}" stroke="#183b56" stroke-width="1"/>${svgText(104, y, item[0], "font-size=\"11\"")}${svgText(270, y, solved ? item[2] : item[1], "font-size=\"11\"")}`;
+          return `<line x1="28" y1="${y - 14}" x2="392" y2="${y - 14}" stroke="#353535" stroke-width="1"/>${svgText(104, y, item[0], "font-size=\"11\"")}${svgText(270, y, solved ? item[2] : item[1], "font-size=\"11\"")}`;
         }).join("");
         const resultY = 65 + rows.length * 25;
         const viewHeight = Math.max(240, resultY + 70);
-        return `<svg class="geometry-diagram source61-ratio-e6-diagram" style="width:min(470px,100%);height:auto" viewBox="0 0 420 ${viewHeight}" role="img" aria-label="${escape(title)}" data-source61-ratio-e6-structure="${escape(title)}" data-source61-ratio-e6-values="${values.join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect x="24" y="27" width="372" height="${resultY + 18}" rx="4" fill="#f7fafc" stroke="#183b56" stroke-width="2"/>${svgText(210, 45, title, "font-size=\"13\" font-weight=\"700\"")}${body}<line x1="28" y1="${resultY + 10}" x2="392" y2="${resultY + 10}" stroke="#183b56" stroke-width="1.5"/>${solved ? `<rect class="source61-e6-result-label" x="62" y="${resultY + 19}" width="296" height="27" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/>${svgText(210, resultY + 37, resultText, "font-size=\"12\" font-weight=\"700\"")}` : svgText(210, resultY + 37, "구할 값은 ?", "font-size=\"13\"")}</svg>`;
+        return `<svg class="geometry-diagram source61-ratio-e6-diagram" style="width:min(470px,100%);height:auto" viewBox="0 0 420 ${viewHeight}" role="img" aria-label="${escape(title)}" data-source61-ratio-e6-structure="${escape(title)}" data-source61-ratio-e6-values="${values.join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect x="24" y="27" width="372" height="${resultY + 18}" rx="4" fill="#fafafa" stroke="#353535" stroke-width="2"/>${svgText(210, 45, title, "font-size=\"13\" font-weight=\"700\"")}${body}<line x1="28" y1="${resultY + 10}" x2="392" y2="${resultY + 10}" stroke="#353535" stroke-width="1.5"/>${solved ? `<rect class="source61-e6-result-label" x="62" y="${resultY + 19}" width="296" height="27" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${svgText(210, resultY + 37, resultText, "font-size=\"12\" font-weight=\"700\"")}` : svgText(210, resultY + 37, "구할 값은 ?", "font-size=\"13\"")}</svg>`;
       };
       const flowSvg = (title, stages, values, solved, resultText) => {
         const count = stages.length;
@@ -29528,15 +30018,15 @@
           const cupX = x + (width - 62) / 2;
           const detail = solved && stage.answerDetail ? stage.answerDetail : stage.problemDetail;
           const connector = index < count - 1 ? svgText(x + width + gap / 2, 111, stage.connector || "→", "font-size=\"18\" font-weight=\"700\"") : "";
-          return `${svgText(x + width / 2, 58, stage.label, "font-size=\"11\" font-weight=\"700\"")}<path d="M ${cupX} 76 L ${cupX + 7} 137 Q ${cupX + 31} 149 ${cupX + 55} 137 L ${cupX + 62} 76" fill="#ffffff" stroke="#183b56" stroke-width="2"/><path d="M ${cupX + 6} 111 L ${cupX + 10} 135 Q ${cupX + 31} 143 ${cupX + 52} 135 L ${cupX + 56} 111 Z" fill="#dff3fb" stroke="none"/>${svgText(x + width / 2, 166, stage.rate || "", "font-size=\"11\"")}${svgText(x + width / 2, 184, detail || "", "font-size=\"11\"")}${connector}`;
+          return `${svgText(x + width / 2, 58, stage.label, "font-size=\"11\" font-weight=\"700\"")}<path d="M ${cupX} 76 L ${cupX + 7} 137 Q ${cupX + 31} 149 ${cupX + 55} 137 L ${cupX + 62} 76" fill="#ffffff" stroke="#353535" stroke-width="2"/><path d="M ${cupX + 6} 111 L ${cupX + 10} 135 Q ${cupX + 31} 143 ${cupX + 52} 135 L ${cupX + 56} 111 Z" fill="#efefef" stroke="none"/>${svgText(x + width / 2, 166, stage.rate || "", "font-size=\"11\"")}${svgText(x + width / 2, 184, detail || "", "font-size=\"11\"")}${connector}`;
         }).join("");
-        return `<svg class="geometry-diagram source61-ratio-e6-diagram source61-e6-flow" style="width:min(470px,100%);height:auto" viewBox="0 0 420 245" role="img" aria-label="${escape(title)}" data-source61-ratio-e6-structure="${escape(title)}" data-source61-ratio-e6-values="${values.join(",")}" data-not-to-scale="true"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect x="18" y="24" width="384" height="199" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/>${svgText(210, 43, title, "font-size=\"13\" font-weight=\"700\"")}${body}${solved ? `<rect class="source61-e6-result-label" x="88" y="198" width="244" height="28" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/>${svgText(210, 217, resultText, "font-size=\"12\" font-weight=\"700\"")}` : ""}</svg>`;
+        return `<svg class="geometry-diagram source61-ratio-e6-diagram source61-e6-flow" style="width:min(470px,100%);height:auto" viewBox="0 0 420 245" role="img" aria-label="${escape(title)}" data-source61-ratio-e6-structure="${escape(title)}" data-source61-ratio-e6-values="${values.join(",")}" data-not-to-scale="true"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect x="18" y="24" width="384" height="199" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${svgText(210, 43, title, "font-size=\"13\" font-weight=\"700\"")}${body}${solved ? `<rect class="source61-e6-result-label" x="88" y="198" width="244" height="28" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${svgText(210, 217, resultText, "font-size=\"12\" font-weight=\"700\"")}` : ""}</svg>`;
       };
       const compactNumber = value => String(Math.round((value + Number.EPSILON) * 1000) / 1000);
       const routeSvg = (data, solved) => {
         const [totalDistance, flatSpeed, downhillRise, uphillDrop, hillMinutes, flatMinutes, downhillMetres, uphillMetres] = data;
         const resultText = `내리막 ${downhillMetres}m · 오르막 ${uphillMetres}m`;
-        return `<svg class="geometry-diagram source61-ratio-e6-diagram source61-e6-route" style="width:min(500px,100%);height:auto" viewBox="0 0 460 235" role="img" aria-label="학교에서 공원까지 평지, 내리막길, 오르막길" data-source61-ratio-e6-structure="세 구간 길" data-source61-ratio-e6-values="${data.join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect x="18" y="20" width="424" height="196" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/><path d="M 42 97 L 158 97 L 278 156 L 416 91" fill="none" stroke="#183b56" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="97" r="5" fill="#183b56"/><circle cx="416" cy="91" r="5" fill="#183b56"/>${svgText(42, 78, "학교", "font-size=\"12\" font-weight=\"700\"")}${svgText(416, 72, "공원", "font-size=\"12\" font-weight=\"700\"")}${svgText(100, 120, solved ? `평지 ${compactNumber(flatSpeed * flatMinutes / 60)}km` : `평지 ${flatMinutes}분`, "font-size=\"11\"")}${svgText(215, 115, solved ? `내리막 ${downhillMetres}m` : `내리막 +${downhillRise}%`, "font-size=\"11\"")}${svgText(350, 137, solved ? `오르막 ${uphillMetres}m` : `오르막 -${uphillDrop}%`, "font-size=\"11\"")}${svgText(230, 188, `전체 ${totalDistance}km · 평지는 한 시간에 ${flatSpeed}km · 언덕 ${hillMinutes}분`, "font-size=\"11\"")}${solved ? `<rect x="96" y="194" width="268" height="27" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/>${svgText(230, 212, resultText, "font-size=\"12\" font-weight=\"700\"")}` : ""}</svg>`;
+        return `<svg class="geometry-diagram source61-ratio-e6-diagram source61-e6-route" style="width:min(500px,100%);height:auto" viewBox="0 0 460 235" role="img" aria-label="학교에서 공원까지 평지, 내리막길, 오르막길" data-source61-ratio-e6-structure="세 구간 길" data-source61-ratio-e6-values="${data.join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect x="18" y="20" width="424" height="196" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/><path d="M 42 97 L 158 97 L 278 156 L 416 91" fill="none" stroke="#353535" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="97" r="5" fill="#353535"/><circle cx="416" cy="91" r="5" fill="#353535"/>${svgText(42, 78, "학교", "font-size=\"12\" font-weight=\"700\"")}${svgText(416, 72, "공원", "font-size=\"12\" font-weight=\"700\"")}${svgText(100, 120, solved ? `평지 ${compactNumber(flatSpeed * flatMinutes / 60)}km` : `평지 ${flatMinutes}분`, "font-size=\"11\"")}${svgText(215, 115, solved ? `내리막 ${downhillMetres}m` : `내리막 +${downhillRise}%`, "font-size=\"11\"")}${svgText(350, 137, solved ? `오르막 ${uphillMetres}m` : `오르막 -${uphillDrop}%`, "font-size=\"11\"")}${svgText(230, 188, `전체 ${totalDistance}km · 평지는 한 시간에 ${flatSpeed}km · 언덕 ${hillMinutes}분`, "font-size=\"11\"")}${solved ? `<rect x="96" y="194" width="268" height="27" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${svgText(230, 212, resultText, "font-size=\"12\" font-weight=\"700\"")}` : ""}</svg>`;
       };
       const fixedResult = (prompt, answer, solution, promptVisual, answerVisual, values, contract = "single-value") => result(`${prompt}${promptVisual}${support("그림이나 표에서 같은 기준으로 비교하는 양을 먼저 찾으세요.")}${challenge}${evidence(values, contract)}`, answer, solution, {
         answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-ratio-e6-answer" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}">${evidence(values, contract)}${answerVisual}<div class="solution-answer-caption">문제에 나온 자료를 같은 그림으로 다시 확인한 답</div></div>`,
@@ -29692,21 +30182,21 @@
       const escape = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
       const number = value => Number(value).toLocaleString("ko-KR");
       const evidence = (values, contract = "single-value") => `<span hidden data-source61-graphs-e1-kind="${kinds[variant - 3]}" data-source-item="${sourceItemId}" data-values="${values.join(",")}" data-result-contract="${contract}" data-difficulty-design="${difficultyDesign}"></span>`;
-      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#183b56" font-size="11" text-anchor="middle" ${extra}>${escape(value)}</text>`;
+      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#353535" font-size="11" text-anchor="middle" ${extra}>${escape(value)}</text>`;
       const icon = (x, y, kind, symbolValue, solved = false, shape = "person") => {
-        const fills = { xlarge: "#2f78ad", large: "#4e95c7", medium: "#e4b947", small: "#7eaa80" };
+        const fills = { xlarge: "#6c6c6c", large: "#898989", medium: "#222222", small: "#9d9d9d" };
         const sizes = { xlarge: 1.3, large: 1.15, medium: 0.88, small: 0.62 };
-        const fill = solved ? "#d18b08" : fills[kind] || fills.small;
+        const fill = solved ? "#222222" : fills[kind] || fills.small;
         const size = sizes[kind] || sizes.small;
         const shapes = {
-          bag: `<path d="M-5-5Q0-9 5-5L4-2Q8 2 6 8H-6Q-8 2-4-2Z" fill="${fill}" stroke="#183b56" stroke-width="1"/>`,
-          leaf: `<ellipse cx="0" cy="1" rx="4.6" ry="8" transform="rotate(-28)" fill="${fill}" stroke="#183b56" stroke-width="1"/><path d="M-4 7L4-6" stroke="#183b56" stroke-width="1"/>`,
-          diamond: `<rect x="-5" y="-5" width="10" height="10" transform="rotate(45)" fill="${fill}" stroke="#183b56" stroke-width="1"/>`,
-          pencil: `<g transform="rotate(-16)"><rect x="-7" y="-2.7" width="11" height="5.4" rx="1" fill="${fill}" stroke="#183b56" stroke-width="1"/><path d="M4-2.7L8 0L4 2.7Z" fill="#fff0bd" stroke="#183b56" stroke-width="1"/></g>`,
-          square: `<rect x="-5.5" y="-5.5" width="11" height="11" fill="${fill}" stroke="#183b56" stroke-width="1"/>`,
-          circle: `<circle cx="0" cy="0" r="5.5" fill="${fill}" stroke="#183b56" stroke-width="1"/>`,
-          face: `<circle cx="0" cy="0" r="6" fill="${fill}" stroke="#183b56" stroke-width="1"/><circle cx="-2" cy="-1" r=".7" fill="#183b56"/><circle cx="2" cy="-1" r=".7" fill="#183b56"/><path d="M-2 2Q0 4 2 2" fill="none" stroke="#183b56" stroke-width=".8"/>`,
-          person: `<circle cx="0" cy="-4" r="3.5" fill="${fill}" stroke="#183b56" stroke-width="1"/><path d="M-6 8Q-6 0 0 0Q6 0 6 8Z" fill="${fill}" stroke="#183b56" stroke-width="1"/>`
+          bag: `<path d="M-5-5Q0-9 5-5L4-2Q8 2 6 8H-6Q-8 2-4-2Z" fill="${fill}" stroke="#353535" stroke-width="1"/>`,
+          leaf: `<ellipse cx="0" cy="1" rx="4.6" ry="8" transform="rotate(-28)" fill="${fill}" stroke="#353535" stroke-width="1"/><path d="M-4 7L4-6" stroke="#353535" stroke-width="1"/>`,
+          diamond: `<rect x="-5" y="-5" width="10" height="10" transform="rotate(45)" fill="${fill}" stroke="#353535" stroke-width="1"/>`,
+          pencil: `<g transform="rotate(-16)"><rect x="-7" y="-2.7" width="11" height="5.4" rx="1" fill="${fill}" stroke="#353535" stroke-width="1"/><path d="M4-2.7L8 0L4 2.7Z" fill="#efefef" stroke="#353535" stroke-width="1"/></g>`,
+          square: `<rect x="-5.5" y="-5.5" width="11" height="11" fill="${fill}" stroke="#353535" stroke-width="1"/>`,
+          circle: `<circle cx="0" cy="0" r="5.5" fill="${fill}" stroke="#353535" stroke-width="1"/>`,
+          face: `<circle cx="0" cy="0" r="6" fill="${fill}" stroke="#353535" stroke-width="1"/><circle cx="-2" cy="-1" r=".7" fill="#353535"/><circle cx="2" cy="-1" r=".7" fill="#353535"/><path d="M-2 2Q0 4 2 2" fill="none" stroke="#353535" stroke-width=".8"/>`,
+          person: `<circle cx="0" cy="-4" r="3.5" fill="${fill}" stroke="#353535" stroke-width="1"/><path d="M-6 8Q-6 0 0 0Q6 0 6 8Z" fill="${fill}" stroke="#353535" stroke-width="1"/>`
         };
         return `<g class="source61-e1-symbol ${solved ? "is-solved" : ""}" data-symbol-kind="${kind}" data-symbol-shape="${shape}" data-symbol-value="${symbolValue}" transform="translate(${x} ${y}) scale(${size})">${shapes[shape] || shapes.person}</g>`;
       };
@@ -29741,11 +30231,11 @@
         // 원본 그림그래프 표: 머리글 줄(예: 지역 | 소비량)과 이름 칸 세로선이 있다. options.header가 있으면 그린다.
         const headerHeight = options.header ? 28 : 0;
         const height = 66 + headerHeight + rows.length * rowHeight + (solved ? 65 : 18);
-        const headerRow = options.header ? `<g class="source61-e1-header"><rect x="24" y="${43}" width="472" height="${headerHeight}" fill="#e6e6e6" stroke="#b5c5d1"/>${text(66, 61, options.header[0], "font-size=\"12\" font-weight=\"700\"")}${text(290, 61, options.header[1], "font-size=\"12\" font-weight=\"700\"")}</g><line x1="108" y1="43" x2="108" y2="${43 + headerHeight + rows.length * rowHeight}" stroke="#b5c5d1"/>` : "";
+        const headerRow = options.header ? `<g class="source61-e1-header"><rect x="24" y="${43}" width="472" height="${headerHeight}" fill="#e6e6e6" stroke="#c2c2c2"/>${text(66, 61, options.header[0], "font-size=\"12\" font-weight=\"700\"")}${text(290, 61, options.header[1], "font-size=\"12\" font-weight=\"700\"")}</g><line x1="108" y1="43" x2="108" y2="${43 + headerHeight + rows.length * rowHeight}" stroke="#c2c2c2"/>` : "";
         const body = rows.map((row, index) => {
           const y = 61 + headerHeight + index * rowHeight;
           const rowSolved = solved && row.solved;
-          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value === null ? "" : row.value}"><rect x="24" y="${y - 18}" width="472" height="${rowHeight}" rx="3" fill="${rowSolved ? "#fff0bd" : index % 2 ? "#f7fafc" : "#ffffff"}" stroke="#b5c5d1"/><text x="66" y="${y + 4}" fill="#183b56" font-size="12" font-weight="700">${escape(row.label)}</text>${row.note ? text(120, y + 4, row.note, "font-size=\"9\" style=\"text-anchor:start\"") : ""}${symbols(row.value, legendUnits, row.note ? 220 : 150, y, rowSolved)}${row.displayValue && solved ? text(465, y + 4, row.displayValue, "font-size=\"10\" style=\"text-anchor:end\"") : ""}</g>`;
+          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value === null ? "" : row.value}"><rect x="24" y="${y - 18}" width="472" height="${rowHeight}" rx="3" fill="${rowSolved ? "#efefef" : index % 2 ? "#fafafa" : "#ffffff"}" stroke="#c2c2c2"/><text x="66" y="${y + 4}" fill="#353535" font-size="12" font-weight="700">${escape(row.label)}</text>${row.note ? text(120, y + 4, row.note, "font-size=\"9\" style=\"text-anchor:start\"") : ""}${symbols(row.value, legendUnits, row.note ? 220 : 150, y, rowSolved)}${row.displayValue && solved ? text(465, y + 4, row.displayValue, "font-size=\"10\" style=\"text-anchor:end\"") : ""}</g>`;
         }).join("");
         const legendY = 61 + headerHeight + rows.length * rowHeight + 8;
         const legend = legendUnits.map(([unit, kind, shape], index) => {
@@ -29753,8 +30243,8 @@
           const x = xPositions[index];
           return `<g class="source61-e1-legend-item" data-legend-unit="${unit}">${icon(x, legendY - 2, kind, unit, false, shape)}${text(x + 15, legendY + 2, `${number(unit)}${keyLabel}`, "class=\"source61-e1-legend-label\" font-size=\"9\" style=\"text-anchor:start\"")}</g>`;
         }).join("");
-        const result = solved ? `<rect class="source61-e1-result-box" x="92" y="${legendY + 19}" width="336" height="28" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/>${text(260, legendY + 38, resultText, "font-size=\"12\" font-weight=\"900\"")}` : "";
-        return `<svg class="geometry-diagram source61-graphs-e1-diagram" style="width:min(520px,100%);height:auto" viewBox="0 0 520 ${height}" role="img" aria-label="${escape(title)}" data-source61-graphs-e1-structure="${escape(title)}" data-source61-graphs-e1-layout="${options.layoutKind || "row-table"}" data-source61-graphs-e1-values="${values.join(",")}" data-source61-graphs-e1-key="${key}" data-symbol-denominations="${legendUnits.map(([unit]) => unit).join(",")}" data-symbol-shapes="${legendUnits.map(([, , shape]) => shape).join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect class="source61-e1-frame" x="18" y="18" width="484" height="${height - 24}" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/>${text(260, 39, title, "font-size=\"13\" font-weight=\"900\"")}${body}${headerRow}${legend}${result}</svg>`;
+        const result = solved ? `<rect class="source61-e1-result-box" x="92" y="${legendY + 19}" width="336" height="28" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${text(260, legendY + 38, resultText, "font-size=\"12\" font-weight=\"900\"")}` : "";
+        return `<svg class="geometry-diagram source61-graphs-e1-diagram" style="width:min(520px,100%);height:auto" viewBox="0 0 520 ${height}" role="img" aria-label="${escape(title)}" data-source61-graphs-e1-structure="${escape(title)}" data-source61-graphs-e1-layout="${options.layoutKind || "row-table"}" data-source61-graphs-e1-values="${values.join(",")}" data-source61-graphs-e1-key="${key}" data-symbol-denominations="${legendUnits.map(([unit]) => unit).join(",")}" data-symbol-shapes="${legendUnits.map(([, , shape]) => shape).join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect class="source61-e1-frame" x="18" y="18" width="484" height="${height - 24}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${text(260, 39, title, "font-size=\"13\" font-weight=\"900\"")}${body}${headerRow}${legend}${result}</svg>`;
       };
       const customPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, layoutKind, legendY, drawBody, options = {}) => {
         const legendUnits = denominationSpecs(denominationValues, options.symbolShapes || []);
@@ -29764,8 +30254,8 @@
           const x = xPositions[index];
           return `<g class="source61-e1-legend-item" data-legend-unit="${unit}">${icon(x, legendY, kind, unit, false, shape)}${text(x + 15, legendY + 4, `${number(unit)}${keyLabel}`, "class=\"source61-e1-legend-label\" font-size=\"9\" style=\"text-anchor:start\"")}</g>`;
         }).join("");
-        const result = solved ? `<rect class="source61-e1-result-box" x="92" y="${legendY + 22}" width="336" height="28" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/>${text(260, legendY + 41, resultText, "font-size=\"12\" font-weight=\"900\"")}` : "";
-        return `<svg class="geometry-diagram source61-graphs-e1-diagram" style="width:min(520px,100%);height:auto" viewBox="0 0 520 ${height}" role="img" aria-label="${escape(title)}" data-source61-graphs-e1-structure="${escape(title)}" data-source61-graphs-e1-layout="${layoutKind}" data-source61-graphs-e1-values="${values.join(",")}" data-symbol-denominations="${legendUnits.map(([unit]) => unit).join(",")}" data-symbol-shapes="${legendUnits.map(([, , shape]) => shape).join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect class="source61-e1-frame" x="18" y="18" width="484" height="${height - 24}" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/>${text(260, 39, title, "font-size=\"13\" font-weight=\"900\"")}${drawBody(legendUnits, rows)}${legend}${result}</svg>`;
+        const result = solved ? `<rect class="source61-e1-result-box" x="92" y="${legendY + 22}" width="336" height="28" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${text(260, legendY + 41, resultText, "font-size=\"12\" font-weight=\"900\"")}` : "";
+        return `<svg class="geometry-diagram source61-graphs-e1-diagram" style="width:min(520px,100%);height:auto" viewBox="0 0 520 ${height}" role="img" aria-label="${escape(title)}" data-source61-graphs-e1-structure="${escape(title)}" data-source61-graphs-e1-layout="${layoutKind}" data-source61-graphs-e1-values="${values.join(",")}" data-symbol-denominations="${legendUnits.map(([unit]) => unit).join(",")}" data-symbol-shapes="${legendUnits.map(([, , shape]) => shape).join(",")}"${solved ? ` data-result-highlight="${escape(resultText)}"` : ""}><rect class="source61-e1-frame" x="18" y="18" width="484" height="${height - 24}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${text(260, 39, title, "font-size=\"13\" font-weight=\"900\"")}${drawBody(legendUnits, rows)}${legend}${result}</svg>`;
       };
       const areaPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "four-area", 236, (legendUnits, areaRows) => {
         const placements = [[65, 114, 72, 82], [280, 114, 448, 82], [280, 184, 448, 204], [65, 184, 72, 204]];
@@ -29773,7 +30263,7 @@
           const [symbolX, symbolY, labelX, labelY] = placements[index];
           return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}">${text(labelX, labelY, row.label, "font-size=\"12\" font-weight=\"900\"")}${symbols(row.value, legendUnits, symbolX, symbolY, solved && row.solved)}</g>`;
         }).join("");
-        return `<ellipse cx="260" cy="145" rx="218" ry="82" fill="#edf6fb" stroke="#183b56" stroke-width="2"/><path d="M260 63V227M42 145H478" fill="none" stroke="#7891a5" stroke-width="1.7"/>${content}`;
+        return `<ellipse cx="260" cy="145" rx="218" ry="82" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><path d="M260 63V227M42 145H478" fill="none" stroke="#8d8d8d" stroke-width="1.7"/>${content}`;
       }, options);
       const villagePictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "three-region", 247, (legendUnits, villageRows) => {
         const placements = [[74, 126, 78, 83], [308, 126, 442, 83], [188, 202, 260, 174]];
@@ -29781,7 +30271,7 @@
           const [symbolX, symbolY, labelX, labelY] = placements[index];
           return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}">${text(labelX, labelY, row.label, "font-size=\"12\" font-weight=\"900\"")}${symbols(row.value, legendUnits, symbolX, symbolY, solved && row.solved)}</g>`;
         }).join("");
-        return `<rect x="38" y="62" width="444" height="168" rx="38" fill="#edf6fb" stroke="#183b56" stroke-width="2"/><path d="M260 62V152M260 152L70 230M260 152L450 230" fill="none" stroke="#7891a5" stroke-width="1.7"/>${content}`;
+        return `<rect x="38" y="62" width="444" height="168" rx="38" fill="#f4f4f4" stroke="#353535" stroke-width="2"/><path d="M260 62V152M260 152L70 230M260 152L450 230" fill="none" stroke="#8d8d8d" stroke-width="1.7"/>${content}`;
       }, options);
       const pairedGradePictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "paired-grade", 239, (legendUnits, gradeRows) => {
         const cells = gradeRows.map((row, index) => {
@@ -29791,7 +30281,7 @@
           const top = 58 + rowIndex * 54;
           const symbolX = left + 75;
           const symbolY = top + 20;
-          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value === null ? "" : row.value}"><rect x="${left}" y="${top}" width="222" height="54" fill="${row.solved && solved ? "#fff0bd" : rowIndex % 2 ? "#f8fbfd" : "#edf6fb"}" stroke="#7891a5" stroke-width="1"/>${text(left + 28, top + 29, row.label, "font-size=\"10\" font-weight=\"900\"")}${symbols(row.value, legendUnits, symbolX, symbolY, solved && row.solved, { maxPerRow: 8, spacing: 13, rowGap: 16 })}</g>`;
+          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value === null ? "" : row.value}"><rect x="${left}" y="${top}" width="222" height="54" fill="${row.solved && solved ? "#efefef" : rowIndex % 2 ? "#fbfbfb" : "#f4f4f4"}" stroke="#8d8d8d" stroke-width="1"/>${text(left + 28, top + 29, row.label, "font-size=\"10\" font-weight=\"900\"")}${symbols(row.value, legendUnits, symbolX, symbolY, solved && row.solved, { maxPerRow: 8, spacing: 13, rowGap: 16 })}</g>`;
         }).join("");
         return cells;
       }, options);
@@ -29799,7 +30289,7 @@
         const columns = factoryRows.map((row, index) => {
           const left = 30 + index * 92;
           const symbolY = 108;
-          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}"><rect x="${left}" y="58" width="92" height="146" fill="${index % 2 ? "#f8fbfd" : "#edf6fb"}" stroke="#7891a5" stroke-width="1"/>${text(left + 46, 78, row.label, "font-size=\"11\" font-weight=\"900\"")}${row.note ? text(left + 46, 94, row.note, "font-size=\"8\"") : ""}${symbols(row.value, legendUnits, left + 20, symbolY, solved && row.solved, { maxPerRow: 4, spacing: 17, rowGap: 19 })}${row.displayValue ? text(left + 46, 190, row.displayValue, "font-size=\"7.5\"") : ""}</g>`;
+          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}"><rect x="${left}" y="58" width="92" height="146" fill="${index % 2 ? "#fbfbfb" : "#f4f4f4"}" stroke="#8d8d8d" stroke-width="1"/>${text(left + 46, 78, row.label, "font-size=\"11\" font-weight=\"900\"")}${row.note ? text(left + 46, 94, row.note, "font-size=\"8\"") : ""}${symbols(row.value, legendUnits, left + 20, symbolY, solved && row.solved, { maxPerRow: 4, spacing: 17, rowGap: 19 })}${row.displayValue ? text(left + 46, 190, row.displayValue, "font-size=\"7.5\"") : ""}</g>`;
         }).join("");
         return columns;
       }, options);
@@ -29812,7 +30302,7 @@
         ];
         return regions.map((region, index) => {
           const row = districtRows[index];
-          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}"><polygon points="${region.points}" fill="${index % 2 ? "#f8fbfd" : "#e8f3fa"}" stroke="#183b56" stroke-width="1.8"/>${text(region.label[0], region.label[1], row.label, "font-size=\"10\" font-weight=\"900\"")}${symbols(row.value, legendUnits, region.symbols[0], region.symbols[1], solved && row.solved)}</g>`;
+          return `<g class="source61-e1-row" data-row-label="${escape(row.label)}" data-row-value="${row.value}"><polygon points="${region.points}" fill="${index % 2 ? "#fbfbfb" : "#f1f1f1"}" stroke="#353535" stroke-width="1.8"/>${text(region.label[0], region.label[1], row.label, "font-size=\"10\" font-weight=\"900\"")}${symbols(row.value, legendUnits, region.symbols[0], region.symbols[1], solved && row.solved)}</g>`;
         }).join("");
       }, options);
       const inlineSymbolPictograph = (title, rows, denominationValues, keyLabel, values, solved, resultText, options = {}) => customPictograph(title, rows, denominationValues, keyLabel, values, solved, resultText, "inline-symbols", 184, (legendUnits, inlineRows) => inlineRows.map((row, index) => {
@@ -29948,9 +30438,9 @@
         sourceItemId
       });
       const svg = (body, aria, attributes = "") => `<svg class="geometry-diagram source61-e2-diagram" viewBox="0 0 360 220" style="width:min(330px,100%);height:auto" role="img" aria-label="${escape(aria)}" ${attributes}>${body}</svg>`;
-      const line = (x1, y1, x2, y2, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#183b56" stroke-width="3" fill="none" ${extra}/>`;
+      const line = (x1, y1, x2, y2, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#353535" stroke-width="3" fill="none" ${extra}/>`;
       // 공용 CSS(.geometry-diagram text 11px)가 font-size 속성을 덮어 글자가 너무 작아지므로 style로 크기를 준다.
-      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#183b56" text-anchor="middle" style="font-size:${(extra.match(/font-size="(\d+)"/) || [0, 15])[1]}px" ${extra}>${escape(value)}</text>`;
+      const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#353535" text-anchor="middle" style="font-size:${(extra.match(/font-size="(\d+)"/) || [0, 15])[1]}px" ${extra}>${escape(value)}</text>`;
       const measure = args => `<g transform="translate(${args.x} ${args.y}) scale(1.35) translate(${-args.x} ${-args.y})">${svgMeasurementLabel(args)}</g>`;
 
       if (variant === 0) {
@@ -29974,8 +30464,8 @@
         const target = rationalOperation(smallPerimeter, rationalValue(5, 3), "×");
         const squareSvg = solved => {
           const left = 70, top = 20, side = 160, width = side / 5;
-          const parts = Array.from({ length: 5 }, (_, index) => `<rect x="${left + index * width}" y="${top}" width="${width}" height="${side}" fill="${solved ? "#edf6fb" : "#ffffff"}" stroke="#183b56" stroke-width="2"/>`).join("");
-          return svg(`${parts}<rect x="${left}" y="${top}" width="${side}" height="${side}" fill="none" stroke="${solved ? "#d14b4b" : "#183b56"}" stroke-width="${solved ? 6 : 3}"/>${solved ? text(180, 205, "정사각형의 둘레", "font-size=\"13\"") : ""}`, "같은 세로 직사각형 5개로 만든 정사각형");
+          const parts = Array.from({ length: 5 }, (_, index) => `<rect x="${left + index * width}" y="${top}" width="${width}" height="${side}" fill="${solved ? "#f4f4f4" : "#ffffff"}" stroke="#353535" stroke-width="2"/>`).join("");
+          return svg(`${parts}<rect x="${left}" y="${top}" width="${side}" height="${side}" fill="none" stroke="${solved ? "#222222" : "#353535"}" stroke-width="${solved ? 6 : 3}"/>${solved ? text(180, 205, "정사각형의 둘레", "font-size=\"13\"") : ""}`, "같은 세로 직사각형 5개로 만든 정사각형");
         };
         const promptVisual = `${squareSvg(false)}${mathBoard("주어진 작은 직사각형", row("작은 직사각형 1개의 둘레", `${fractionText(smallPerimeter)} cm`) + row("세로와 가로", "5 : 1"))}`;
         const answerVisual = `${squareSvg(true)}${mathBoard("정사각형의 둘레", row("계산", `${fractionText(smallPerimeter)} × ${fractionMarkup(5, 3)}`) + row("정답", `${fractionText(target)} cm`))}`;
@@ -30009,10 +30499,10 @@
           const marks = points.map(point => {
             const isTarget = point.label === "ㅁ";
             const classes = isTarget ? " class=\"source61-e2-target-point" + (solved ? " is-solved" : "") + "\"" : "";
-            return line(px(point.value), 97, px(point.value), 113, "stroke-width=\"2\"") + (isTarget && solved ? "<circle" + classes + " cx=\"" + px(point.value).toFixed(2) + "\" cy=\"105\" r=\"7\" fill=\"#d14b4b\"/>" : "") + text(px(point.value), 136, point.label, "font-size=\"18\"");
+            return line(px(point.value), 97, px(point.value), 113, "stroke-width=\"2\"") + (isTarget && solved ? "<circle" + classes + " cx=\"" + px(point.value).toFixed(2) + "\" cy=\"105\" r=\"7\" fill=\"#222222\"/>" : "") + text(px(point.value), 136, point.label, "font-size=\"18\"");
           }).join("");
           const coordinateLabels = `${measure({ x: px(data.g), y: 80, value: mixedFraction(data.g.numerator, data.g.denominator), unit: "" })}${measure({ x: px(r), y: 80, value: mixedFraction(r.numerator, r.denominator), unit: "" })}${solved ? measure({ x: px(m), y: 80, value: mixedFraction(m.numerator, m.denominator), unit: "" }) : ""}`;
-          return svg(`${line(14, 105, 346, 105, "stroke-width=\"2\"")}<polygon points="8,105 18,100 18,110" fill="#183b56"/><polygon points="352,105 342,100 342,110" fill="#183b56"/>${marks}${coordinateLabels}${solved ? text(180, 175, "ㅁ의 위치", "font-size=\"13\"") : ""}`, "다섯 점이 놓인 수직선", `data-geometry-kind="number-line" data-point-order="ㄱ,ㄴ,ㄷ,ㄹ,ㅁ" data-target-point="ㅁ"`).replace('viewBox="0 0 360 220"', 'viewBox="0 52 360 128"');
+          return svg(`${line(14, 105, 346, 105, "stroke-width=\"2\"")}<polygon points="8,105 18,100 18,110" fill="#353535"/><polygon points="352,105 342,100 342,110" fill="#353535"/>${marks}${coordinateLabels}${solved ? text(180, 175, "ㅁ의 위치", "font-size=\"13\"") : ""}`, "다섯 점이 놓인 수직선", `data-geometry-kind="number-line" data-point-order="ㄱ,ㄴ,ㄷ,ㄹ,ㅁ" data-target-point="ㅁ"`).replace('viewBox="0 0 360 220"', 'viewBox="0 52 360 128"');
         };
         const promptVisual = `${pointSvg(false)}${mathBoard("점 사이의 관계", row("ㄹ-ㄷ", `4 × (ㄱ-ㄴ)`) + row("ㄹ-ㄷ", `3 × (ㄷ-ㄴ)`) + row("ㅁ-ㄹ", `${fractionMarkup(3, 2)} × (ㄹ-ㄷ)`), `data-source61-visual="number-line-relations"`)}`;
         const answerVisual = `${pointSvg(true)}${mathBoard("계산한 점 ㅁ", row("ㄱ", fractionText(data.g)) + row("ㄹ", fractionText(r)) + row("ㅁ", fractionText(m)))}`;
@@ -30033,7 +30523,7 @@
           const amount = value => 96 * numberValue(value) / numberValue(data.total);
           const water = (x, value, color) => `<rect x="${x}" y="${146 - amount(value).toFixed(2)}" width="82" height="${amount(value).toFixed(2)}" fill="${color}" stroke="none"/>`;
           const marker = `e2-water-arrow-${poolIndex}-${solved ? "answer" : "problem"}`;
-          return svg(`<defs><marker id="${marker}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#d14b4b"/></marker></defs><rect x="48" y="50" width="82" height="96" fill="#eef7fb" stroke="#183b56" stroke-width="3"/><rect x="230" y="50" width="82" height="96" fill="#eef7fb" stroke="#183b56" stroke-width="3"/>${solved ? water(48, a, "#c9e8f8") + water(230, b, "#c9e8f8") : ""}${text(89, 35, "A 물통", "font-size=\"13\" font-weight=\"700\"")}${text(271, 35, "B 물통", "font-size=\"13\" font-weight=\"700\"")}${line(130, 82, 230, 82, `stroke=\"#d14b4b\" marker-end=\"url(#${marker})\"`)}${line(230, 114, 130, 114, `stroke=\"#d14b4b\" marker-end=\"url(#${marker})\"`)}${text(180, 72, "A → B", "font-size=\"12\"")}${text(180, 136, "B → A", "font-size=\"12\"")}${solved ? svgMeasurementLabel({ x: 89, y: 166, value: mixedFraction(a.numerator, a.denominator), unit: "L" }) + svgMeasurementLabel({ x: 271, y: 166, value: mixedFraction(b.numerator, b.denominator), unit: "L" }) : ""}`, "두 물통 사이로 물을 옮기는 그림");
+          return svg(`<defs><marker id="${marker}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#222222"/></marker></defs><rect x="48" y="50" width="82" height="96" fill="#f5f5f5" stroke="#353535" stroke-width="3"/><rect x="230" y="50" width="82" height="96" fill="#f5f5f5" stroke="#353535" stroke-width="3"/>${solved ? water(48, a, "#e2e2e2") + water(230, b, "#e2e2e2") : ""}${text(89, 35, "A 물통", "font-size=\"13\" font-weight=\"700\"")}${text(271, 35, "B 물통", "font-size=\"13\" font-weight=\"700\"")}${line(130, 82, 230, 82, `stroke=\"#222222\" marker-end=\"url(#${marker})\"`)}${line(230, 114, 130, 114, `stroke=\"#222222\" marker-end=\"url(#${marker})\"`)}${text(180, 72, "A → B", "font-size=\"12\"")}${text(180, 136, "B → A", "font-size=\"12\"")}${solved ? svgMeasurementLabel({ x: 89, y: 166, value: mixedFraction(a.numerator, a.denominator), unit: "L" }) + svgMeasurementLabel({ x: 271, y: 166, value: mixedFraction(b.numerator, b.denominator), unit: "L" }) : ""}`, "두 물통 사이로 물을 옮기는 그림");
         };
         const promptVisual = `${waterSvg(false)}${mathBoard("옮긴 물의 양", row("A → B", `${fractionText(data.forward)} L`) + row("B → A", `${fractionText(data.backward)} L`) + row("마지막", "두 물통의 양이 같음"))}`;
         const answerVisual = `${waterSvg(true)}${mathBoard("처음 물의 양", row("A", `${fractionText(a)} L`) + row("B", `${fractionText(b)} L`) + row("확인", `${fractionText(a)}-${fractionText(data.forward)}+${fractionText(data.backward)} = ${fractionText(b)}+${fractionText(data.forward)}-${fractionText(data.backward)}`))}`;
@@ -30077,12 +30567,12 @@
           const points = { "ㄱ": [nX, gY], "ㄴ": [nX, baseY], "ㄷ": [dX, baseY], "ㄹ": [dX, rY], "ㅁ": [mX, baseY] };
           const cross = (() => { const a1 = (baseY - gY) / (dX - nX), a2 = (rY - baseY) / (dX - mX); const px = ((baseY - a2 * mX) - (gY - a1 * nX)) / (a1 - a2); return [px, gY + a1 * (px - nX)]; })();
           const pt = ([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`;
-          const arc = (x1, y1, x2, y2, bend) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, len = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / len, ny = (x2 - x1) / len; return `<path d="M${x1.toFixed(2)} ${y1.toFixed(2)} Q${(mx + nx * bend).toFixed(2)} ${(my + ny * bend).toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="#183b56" stroke-width="1" stroke-dasharray="3 3"/>`; };
+          const arc = (x1, y1, x2, y2, bend) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, len = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / len, ny = (x2 - x1) / len; return `<path d="M${x1.toFixed(2)} ${y1.toFixed(2)} Q${(mx + nx * bend).toFixed(2)} ${(my + ny * bend).toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="#353535" stroke-width="1" stroke-dasharray="3 3"/>`; };
           const pointLabels = Object.entries(points).map(([label, [x, y]]) => text(x + (label === "ㄹ" ? 12 : label === "ㄷ" ? 12 : label === "ㄴ" ? -12 : 0), y + (label === "ㄱ" || label === "ㄹ" ? -9 : 17), label, "font-size=\"18\"")).join("");
           const measures = `${arc(nX, baseY, mX, baseY, -14)}${arc(mX, baseY, dX, baseY, -14)}${arc(nX, gY, nX, baseY, 16)}${measure({ x: (nX + mX) / 2, y: 208, value: mixedFraction(data.leftBase.numerator, data.leftBase.denominator), unit: "cm" })}${measure({ x: (mX + dX) / 2, y: 208, value: mixedFraction(data.rightBase.numerator, data.rightBase.denominator), unit: "cm" })}${measure({ x: nX - 34, y: (gY + baseY) / 2, value: mixedFraction(data.height1.numerator, data.height1.denominator), unit: "cm" })}`;
           const targetMeasure = solved ? measure({ x: dX + 26, y: (rY + baseY) / 2, value: mixedFraction(height2.numerator, height2.denominator), unit: "cm" }) : "";
           const targetLine = "<line class=\"source61-e2-target" + (solved ? " is-solved" : "") + "\" x1=\"" + dX + "\" y1=\"" + rY + "\" x2=\"" + dX + "\" y2=\"" + baseY + "\"/>";
-          const rightMark = (x, sx) => `<path d="M${x + sx * 9} ${baseY} V${baseY - 9} H${x}" fill="none" stroke="#183b56" stroke-width="1.2"/>`;
+          const rightMark = (x, sx) => `<path d="M${x + sx * 9} ${baseY} V${baseY - 9} H${x}" fill="none" stroke="#353535" stroke-width="1.2"/>`;
           const gaCenter = [(nX + mX + cross[0]) / 3 - 4, (gY + baseY * 2) / 3 + 6], naCenter = [(dX * 2 + cross[0]) / 3, (rY + cross[1] + baseY) / 3 - 6];
           const regionLabel = ([x, y], value) => text(x, y + 6, value, "font-size=\"16\"");
           return svg(`<polygon points="${pt(points["ㄱ"])} ${pt(points["ㄴ"])} ${pt(points["ㅁ"])} ${pt(cross)}" fill="#c9c9c9" stroke="none"/><polygon points="${pt(points["ㄹ"])} ${pt(cross)} ${pt(points["ㄷ"])}" fill="#c9c9c9" stroke="none"/>${line(nX, baseY, dX, baseY)}${line(nX, gY, nX, baseY)}${targetLine}${line(nX, gY, dX, baseY)}${line(mX, baseY, dX, rY)}${rightMark(nX, 1)}${rightMark(dX, -1)}${regionLabel(gaCenter, "㉮")}${regionLabel(naCenter, "㉯")}${pointLabels}${measures}${targetMeasure}`, "공통 바닥을 함께 쓰는 두 삼각형", `data-geometry-kind="overlap-triangles" data-point-order="ㄱ,ㄴ,ㄷ,ㄹ,ㅁ" data-base-segments="ㄴ-ㅁ;ㅁ-ㄷ" data-target-segment="ㄹ-ㄷ"`);
@@ -30105,7 +30595,7 @@
         const s = rationalOperation(data.total, j, "-");
         const tapeSvg = solved => {
           const left = 35, width = 290, totalValue = numberValue(data.total), sWidth = width * numberValue(s) / totalValue;
-          return svg(`<rect x="${left}" y="55" width="${width}" height="38" fill="#edf5fa" stroke="#183b56" stroke-width="3"/><rect x="${left}" y="55" width="${sWidth.toFixed(2)}" height="38" fill="${solved ? "#f9dede" : "#dceffd"}" stroke="none"/><line x1="${(left + sWidth).toFixed(2)}" y1="55" x2="${(left + sWidth).toFixed(2)}" y2="93" stroke="#183b56" stroke-width="2"/>${text(left + sWidth / 2, 78, "선우", "font-size=\"13\" font-weight=\"700\"")}${text(left + sWidth + (width - sWidth) / 2, 78, "지민", "font-size=\"13\" font-weight=\"700\"")}${solved ? svgMeasurementLabel({ x: left + sWidth / 2, y: 125, value: mixedFraction(s.numerator, s.denominator), unit: "m" }) + svgMeasurementLabel({ x: left + sWidth + (width - sWidth) / 2, y: 125, value: mixedFraction(j.numerator, j.denominator), unit: "m" }) : text(180, 130, "전체 길이", "font-size=\"12\"")}`, "선우와 지민의 테이프 길이를 나타낸 그림", `data-target="선우"`);
+          return svg(`<rect x="${left}" y="55" width="${width}" height="38" fill="#f4f4f4" stroke="#353535" stroke-width="3"/><rect x="${left}" y="55" width="${sWidth.toFixed(2)}" height="38" fill="${solved ? "#e3e3e3" : "#ebebeb"}" stroke="none"/><line x1="${(left + sWidth).toFixed(2)}" y1="55" x2="${(left + sWidth).toFixed(2)}" y2="93" stroke="#353535" stroke-width="2"/>${text(left + sWidth / 2, 78, "선우", "font-size=\"13\" font-weight=\"700\"")}${text(left + sWidth + (width - sWidth) / 2, 78, "지민", "font-size=\"13\" font-weight=\"700\"")}${solved ? svgMeasurementLabel({ x: left + sWidth / 2, y: 125, value: mixedFraction(s.numerator, s.denominator), unit: "m" }) + svgMeasurementLabel({ x: left + sWidth + (width - sWidth) / 2, y: 125, value: mixedFraction(j.numerator, j.denominator), unit: "m" }) : text(180, 130, "전체 길이", "font-size=\"12\"")}`, "선우와 지민의 테이프 길이를 나타낸 그림", `data-target="선우"`);
         };
         const answerVisual = `${tapeSvg(true)}${mathBoard("테이프 길이로 확인", row("선우 S", `${fractionText(s)} m`) + row("지민 J", `${fractionText(j)} m`) + row("관계", `${fractionText(s)}=2×${fractionText(j)}-${fractionText(data.gap)}`))}`;
         const promptVisual = `${tapeSvg(false)}${mathBoard("두 테이프의 관계", row("합", `${fractionText(data.total)} m`) + row("선우 S", `2×지민 J-${fractionText(data.gap)} m`))}`;
@@ -30133,8 +30623,8 @@
           const fastWidth = totalWidth - slowWidth;
           const phaseLabels = solved
             ? `${svgMeasurementLabel({ x: 38 + slowWidth / 2, y: 130, value: mixedFraction(slowDuration.numerator, slowDuration.denominator), unit: "분" })}${svgMeasurementLabel({ x: 38 + slowWidth + fastWidth / 2, y: 130, value: mixedFraction(fastDuration.numerator, fastDuration.denominator), unit: "분" })}`
-            : `${text(38 + slowWidth / 2, 130, "처음", "font-size=\"12\"")}${text(38 + slowWidth + fastWidth / 2, 130, "?분", "font-size=\"12\" fill=\"#d14b4b\"")}`;
-          return svg(`${line(38, 100, 38 + slowWidth, 100, "stroke-width=\"8\"")}${line(38 + slowWidth, 100, 38 + totalWidth, 100, `stroke="${solved ? "#d14b4b" : "#183b56"}" stroke-width="8"`)}${text(38 + slowWidth / 2, 75, "느린 속도", "font-size=\"12\"")}${text(38 + slowWidth + fastWidth / 2, 75, "빠른 속도", `font-size=\"12\" fill=\"${solved ? "#d14b4b" : "#183b56"}\"`)}${phaseLabels}${text(168, 178, `전체 ${data.actualTotalMinutes}분`, "font-size=\"13\" font-weight=\"700\"")}`, "느린 속도에서 빠른 속도로 바꾸는 시간표", `data-fast-target="fast-segment" data-total-minutes="${data.actualTotalMinutes}" data-slow-duration="${slowDuration.numerator}/${slowDuration.denominator}" data-fast-duration="${fastDuration.numerator}/${fastDuration.denominator}"`);
+            : `${text(38 + slowWidth / 2, 130, "처음", "font-size=\"12\"")}${text(38 + slowWidth + fastWidth / 2, 130, "?분", "font-size=\"12\" fill=\"#222222\"")}`;
+          return svg(`${line(38, 100, 38 + slowWidth, 100, "stroke-width=\"8\"")}${line(38 + slowWidth, 100, 38 + totalWidth, 100, `stroke="${solved ? "#222222" : "#353535"}" stroke-width="8"`)}${text(38 + slowWidth / 2, 75, "느린 속도", "font-size=\"12\"")}${text(38 + slowWidth + fastWidth / 2, 75, "빠른 속도", `font-size=\"12\" fill=\"${solved ? "#222222" : "#353535"}\"`)}${phaseLabels}${text(168, 178, `전체 ${data.actualTotalMinutes}분`, "font-size=\"13\" font-weight=\"700\"")}`, "느린 속도에서 빠른 속도로 바꾸는 시간표", `data-fast-target="fast-segment" data-total-minutes="${data.actualTotalMinutes}" data-slow-duration="${slowDuration.numerator}/${slowDuration.denominator}" data-fast-duration="${fastDuration.numerator}/${fastDuration.denominator}"`);
         };
         const rateIncrease = rationalOperation(data.fastRate, data.slowRate, "-");
         const answerVisual = `${timelineSvg(true)}${mathBoard("빠른 속도로 넣은 시간", row("물통 용량", `${fractionText(capacity)} L`) + row(`느린 속도로만 ${data.actualTotalMinutes}분 넣었다면`, `${fractionText(slowBaseline)} L`) + row("더 채워야 할 양", `${fractionText(extraAmount)} L`) + row("빠른 구간", `${fractionText(fastDuration)}분 = ${answer}`))}`;
@@ -30182,8 +30672,8 @@
       const evidence = (values, phase = "problem", resultContract = "single-value") => `<span hidden data-source61-graphs-e2-kind="${layoutKind}" data-source-item="${sourceItemId}" data-values="${values.join(",")}" data-layout="${layoutKind}" data-phase="${phase}" data-result-contract="${resultContract}" data-visibility-contract="${esc(visibilityContracts[variant])}" data-answer-contract="${esc(answerContracts[variant])}" data-difficulty-design="${difficultyDesign}"></span>`;
       const support = message => level === 0 ? `<p class="question-step" data-step-evidence="guided">먼저 ${message}</p>` : "";
       const challenge = level === 2 ? `<p class="question-step source61-challenge" data-step-evidence="independent-reasoning">자료의 기준을 확인하고, 백분율을 실제 수 또는 길이로 바꾸어 식을 세워 보세요.</p>` : "";
-      const svgText = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#183b56" font-size="11" text-anchor="middle" ${extra}>${esc(value)}</text>`;
-      const colors = ["#dcecf5", "#ffe3a3", "#cce8dc", "#e5dcf5", "#f5d4dc", "#d8e0e7"];
+      const svgText = (x, y, value, extra = "") => `<text x="${x}" y="${y}" fill="#353535" font-size="11" text-anchor="middle" ${extra}>${esc(value)}</text>`;
+      const colors = ["#e9e9e9", "#e4e4e4", "#e1e1e1", "#dfdfdf", "#dbdbdb", "#dfdfdf"];
       const pctTotal = segments => {
         const total = segments.reduce((sum, segment) => sum + segment.percent, 0);
         if (Math.abs(total - 100) > 1e-8) throw new Error(`${sourceItemId}: 백분율 합이 100이 아닙니다: ${total}`);
@@ -30210,9 +30700,9 @@
           const isHighlight = solved && highlight.includes(index);
           const labelInside = segment.displayValue && w >= 70 ? segment.displayValue : (segment.showPercent === false || w < 38 ? "" : `${segment.percent}%`);
           const inside = book ? bookLabel(segment, x, w, y) : labelInside ? svgText(x + w / 2, y + 21, labelInside, `font-size="${w >= 34 ? 8 : 8}"`) : "";
-          return `<rect class="source61-e2-segment${isHighlight ? " is-solved" : ""}" data-segment-index="${index}" data-segment-label="${esc(segment.label)}" data-segment-percent="${segment.percent}" x="${x.toFixed(2)}" y="${y}" width="${w.toFixed(2)}" height="${height}" fill="${isHighlight ? "#ffd86b" : colors[index % colors.length]}" stroke="#183b56" stroke-width="1"/>${inside}`;
+          return `<rect class="source61-e2-segment${isHighlight ? " is-solved" : ""}" data-segment-index="${index}" data-segment-label="${esc(segment.label)}" data-segment-percent="${segment.percent}" x="${x.toFixed(2)}" y="${y}" width="${w.toFixed(2)}" height="${height}" fill="${isHighlight ? "#d8d8d8" : colors[index % colors.length]}" stroke="#353535" stroke-width="1"/>${inside}`;
         }).join("");
-        const metaMarkup = meta ? `<text class="source61-e2-row-meta" data-row-meta="${esc(meta)}" x="496" y="${y + 51}" text-anchor="end" fill="#526b7d" font-size="8">${esc(meta)}</text>` : "";
+        const metaMarkup = meta ? `<text class="source61-e2-row-meta" data-row-meta="${esc(meta)}" x="496" y="${y + 51}" text-anchor="end" fill="#666666" font-size="8">${esc(meta)}</text>` : "";
         const annotationMarkup = annotations.map(annotation => svgText(annotation.x ?? 496, y + (annotation.yOffset ?? 51), annotation.text, `font-size="${annotation.fontSize ?? 8}" style="text-anchor:${annotation.anchor || "end"}"`)).join("");
         const dimensionMarkup = dimensions.map(dimension => {
           const start = left + width * dimension.startPercent / 100;
@@ -30239,17 +30729,17 @@
           return `<line class="source61-e2-grid" x1="${x}" y1="61" x2="${x}" y2="${top + rows.length * rowHeight - 18}"/><text class="source61-e2-tick" x="${x}" y="51">${index * 20}</text>`;
         }).join("");
         const rowsMarkup = rows.map((row, index) => stripRow({ y: top + index * rowHeight, label: row.label, segments: row.segments, solved, highlight: highlights[index] || [], meta: row.meta, annotations: row.annotations, dimensions: row.dimensions, book })).join("");
-        const legend = showLegend ? legendSegments.map((segment, index) => `<g><rect x="${34 + (index % 3) * 168}" y="${legendTop + Math.floor(index / 3) * 18}" width="9" height="9" fill="${colors[index % colors.length]}" stroke="#183b56" stroke-width=".6"/>${svgText(48 + (index % 3) * 168, legendTop + 8 + Math.floor(index / 3) * 18, segment.legendValue || `${segment.label}${segment.showPercent === false ? "" : ` ${segment.percent}%`}`, "font-size=\"8\" style=\"text-anchor:start\"")}</g>`).join("") : "";
+        const legend = showLegend ? legendSegments.map((segment, index) => `<g><rect x="${34 + (index % 3) * 168}" y="${legendTop + Math.floor(index / 3) * 18}" width="9" height="9" fill="${colors[index % colors.length]}" stroke="#353535" stroke-width=".6"/>${svgText(48 + (index % 3) * 168, legendTop + 8 + Math.floor(index / 3) * 18, segment.legendValue || `${segment.label}${segment.showPercent === false ? "" : ` ${segment.percent}%`}`, "font-size=\"8\" style=\"text-anchor:start\"")}</g>`).join("") : "";
         let extraLine = Math.ceil(legendSegments.length / 3);
         const extraLegendMarkup = showLegend ? extraLegends.map(row => {
           const headY = legendTop + extraLine * 18 + 8;
-          const items = row.segments.map((segment, index) => `<g><rect x="${34 + (index % 3) * 168}" y="${legendTop + (extraLine + 1 + Math.floor(index / 3)) * 18}" width="9" height="9" fill="${colors[index % colors.length]}" stroke="#183b56" stroke-width=".6"/>${svgText(48 + (index % 3) * 168, legendTop + 8 + (extraLine + 1 + Math.floor(index / 3)) * 18, segment.label, "font-size=\"8\" style=\"text-anchor:start\"")}</g>`).join("");
+          const items = row.segments.map((segment, index) => `<g><rect x="${34 + (index % 3) * 168}" y="${legendTop + (extraLine + 1 + Math.floor(index / 3)) * 18}" width="9" height="9" fill="${colors[index % colors.length]}" stroke="#353535" stroke-width=".6"/>${svgText(48 + (index % 3) * 168, legendTop + 8 + (extraLine + 1 + Math.floor(index / 3)) * 18, segment.label, "font-size=\"8\" style=\"text-anchor:start\"")}</g>`).join("");
           const markup = `<g class="source61-e2-extra-legend">${svgText(34, headY, row.label, "font-size=\"8\" font-weight=\"900\" style=\"text-anchor:start\"")}${items}</g>`;
           extraLine += 1 + Math.ceil(row.segments.length / 3);
           return markup;
         }).join("") : "";
-        const resultMarkup = solved && resultText ? `<rect class="source61-e2-result-box" data-final-answer="${esc(resultText)}" x="32" y="${resultTop}" width="476" height="28" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/>${svgText(270, resultTop + 18, `답: ${resultText}`, "font-size=\"9\" font-weight=\"900\"")}` : "";
-        return `<svg class="geometry-diagram source61-graphs-e2-diagram" style="width:min(560px,100%);height:auto" viewBox="0 0 540 ${height}" role="img" aria-label="${esc(title)}" data-source61-graphs-e2-structure="${esc(title)}" data-source61-graphs-e2-layout="${layoutKind}" data-source61-graphs-e2-values="${values.join(",")}" data-source61-graphs-e2-segment-order="${rows.map(row => row.segments.map(segment => segment.label).join("|")).join(";")}"${emptyStrip ? ` data-source61-e2-empty-strip="true"` : ""}${solved ? ` data-result-highlight="${esc(rows.flatMap((row, rowIndex) => row.segments.filter((_, index) => (highlights[rowIndex] || []).includes(index)).map(segment => segment.label).join(",")))}" data-final-answer="${esc(resultText)}"` : ""}><rect class="source61-e2-frame" x="18" y="15" width="504" height="${height - 20}" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/>${svgText(270, 31, title, "font-size=\"13\" font-weight=\"900\"")}${ticks}${book && !scale ? "" : svgText(166, 70, "백분율(%)", "font-size=\"9\" style=\"text-anchor:start\"")}${rowsMarkup}${legend}${extraLegendMarkup}${resultMarkup}</svg>`;
+        const resultMarkup = solved && resultText ? `<rect class="source61-e2-result-box" data-final-answer="${esc(resultText)}" x="32" y="${resultTop}" width="476" height="28" rx="4" fill="#e8e8e8" stroke="#222222" stroke-width="2"/>${svgText(270, resultTop + 18, `답: ${resultText}`, "font-size=\"9\" font-weight=\"900\"")}` : "";
+        return `<svg class="geometry-diagram source61-graphs-e2-diagram" style="width:min(560px,100%);height:auto" viewBox="0 0 540 ${height}" role="img" aria-label="${esc(title)}" data-source61-graphs-e2-structure="${esc(title)}" data-source61-graphs-e2-layout="${layoutKind}" data-source61-graphs-e2-values="${values.join(",")}" data-source61-graphs-e2-segment-order="${rows.map(row => row.segments.map(segment => segment.label).join("|")).join(";")}"${emptyStrip ? ` data-source61-e2-empty-strip="true"` : ""}${solved ? ` data-result-highlight="${esc(rows.flatMap((row, rowIndex) => row.segments.filter((_, index) => (highlights[rowIndex] || []).includes(index)).map(segment => segment.label).join(",")))}" data-final-answer="${esc(resultText)}"` : ""}><rect class="source61-e2-frame" x="18" y="15" width="504" height="${height - 20}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${svgText(270, 31, title, "font-size=\"13\" font-weight=\"900\"")}${ticks}${book && !scale ? "" : svgText(166, 70, "백분율(%)", "font-size=\"9\" style=\"text-anchor:start\"")}${rowsMarkup}${legend}${extraLegendMarkup}${resultMarkup}</svg>`;
       };
       const facePictograph = ({ title, labels, values, solved = false }) => {
         const cellWidth = 226, cellHeight = 92, startX = 28, startY = 56, gapX = 14, gapY = 12;
@@ -30258,15 +30748,15 @@
           return Array.from({ length: count }, (_, index) => {
             const big = index < Math.floor(value / 10), col = index % 10, row = Math.floor(index / 10);
             const cx = x + 16 + col * 20, cy = y + 36 + row * 17, radius = big ? 7 : 4;
-            return `<g class="source61-e2-face" data-face-kind="${big ? "large" : "small"}"><circle cx="${cx}" cy="${cy}" r="${radius}" fill="${solved ? "#ffd86b" : big ? "#dcecf5" : "#ffe3a3"}" stroke="#183b56"/><circle cx="${cx - radius * .32}" cy="${cy - radius * .18}" r="${big ? 1 : .6}" fill="#183b56"/><circle cx="${cx + radius * .32}" cy="${cy - radius * .18}" r="${big ? 1 : .6}" fill="#183b56"/></g>`;
+            return `<g class="source61-e2-face" data-face-kind="${big ? "large" : "small"}"><circle cx="${cx}" cy="${cy}" r="${radius}" fill="${solved ? "#d8d8d8" : big ? "#e9e9e9" : "#e4e4e4"}" stroke="#353535"/><circle cx="${cx - radius * .32}" cy="${cy - radius * .18}" r="${big ? 1 : .6}" fill="#353535"/><circle cx="${cx + radius * .32}" cy="${cy - radius * .18}" r="${big ? 1 : .6}" fill="#353535"/></g>`;
           }).join("");
         };
         const cells = labels.map((label, index) => {
           const col = index % 2, row = Math.floor(index / 2), x = startX + col * (cellWidth + gapX), y = startY + row * (cellHeight + gapY);
-          return `<g class="source61-e2-pictograph-quadrant" data-quadrant="${index}" data-row-label="${esc(label)}" data-row-value="${values[index]}"><rect x="${x}" y="${y}" width="${cellWidth}" height="${cellHeight}" fill="${index % 2 ? "#f8fbfd" : "#fff"}" stroke="#b5c5d1"/><text x="${x + cellWidth / 2}" y="${y + 17}" fill="#183b56" font-size="11" font-weight="900" text-anchor="middle">${esc(label)}</text>${faces(values[index], x, y)}${solved ? svgText(x + cellWidth - 10, y + cellHeight - 10, `${values[index]}명`, "font-size=\"9\" style=\"text-anchor:end\"") : ""}</g>`;
+          return `<g class="source61-e2-pictograph-quadrant" data-quadrant="${index}" data-row-label="${esc(label)}" data-row-value="${values[index]}"><rect x="${x}" y="${y}" width="${cellWidth}" height="${cellHeight}" fill="${index % 2 ? "#fbfbfb" : "#fff"}" stroke="#c2c2c2"/><text x="${x + cellWidth / 2}" y="${y + 17}" fill="#353535" font-size="11" font-weight="900" text-anchor="middle">${esc(label)}</text>${faces(values[index], x, y)}${solved ? svgText(x + cellWidth - 10, y + cellHeight - 10, `${values[index]}명`, "font-size=\"9\" style=\"text-anchor:end\"") : ""}</g>`;
         }).join("");
         const height = startY + 2 * cellHeight + gapY + 54;
-        return `<svg class="geometry-diagram source61-graphs-e2-pictograph" style="width:min(560px,100%);height:auto" viewBox="0 0 540 ${height}" role="img" aria-label="${esc(title)}" data-source61-graphs-e2-layout="pictograph-table-strip" data-source61-graphs-e2-pictograph-quadrants="2x2" data-source61-graphs-e2-values="${values.join(",")}" data-source61-graphs-e2-symbols="10,1"${solved ? ` data-result-highlight="꽃별 학생 수"` : ""}><rect class="source61-e2-frame" x="18" y="15" width="504" height="${height - 30}" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/>${svgText(270, 37, title, "font-size=\"13\" font-weight=\"900\"")}${cells}${svgText(160, height - 25, "큰 얼굴 그림 10명", "font-size=\"9\"")}${svgText(380, height - 25, "작은 얼굴 그림 1명", "font-size=\"9\"")}</svg>`;
+        return `<svg class="geometry-diagram source61-graphs-e2-pictograph" style="width:min(560px,100%);height:auto" viewBox="0 0 540 ${height}" role="img" aria-label="${esc(title)}" data-source61-graphs-e2-layout="pictograph-table-strip" data-source61-graphs-e2-pictograph-quadrants="2x2" data-source61-graphs-e2-values="${values.join(",")}" data-source61-graphs-e2-symbols="10,1"${solved ? ` data-result-highlight="꽃별 학생 수"` : ""}><rect class="source61-e2-frame" x="18" y="15" width="504" height="${height - 30}" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${svgText(270, 37, title, "font-size=\"13\" font-weight=\"900\"")}${cells}${svgText(160, height - 25, "큰 얼굴 그림 10명", "font-size=\"9\"")}${svgText(380, height - 25, "작은 얼굴 그림 1명", "font-size=\"9\"")}</svg>`;
       };
       const table = (headers, rows, className = "") => {
         const normalizedRows = Array.isArray(rows[0]) ? rows : [rows];
@@ -30428,7 +30918,7 @@
           const blocks = pools.percents.map((percent, index) => {
             const segmentWidth = width * percent / 100, start = x + width * cumulative / 100;
             cumulative += percent;
-            const fill = solved && index === 3 ? "#ffd86b" : colors[index]; return "<rect class=\"source61-e2-rect-segment" + (solved && index === 3 ? " is-solved" : "") + "\" data-segment-index=\"" + index + "\" data-segment-percent=\"" + percent + "\" x=\"" + start.toFixed(2) + "\" y=\"" + y + "\" width=\"" + segmentWidth.toFixed(2) + "\" height=\"" + height + "\" fill=\"" + fill + "\" stroke=\"#183b56\"/><text x=\"" + (start + segmentWidth / 2).toFixed(2) + "\" y=\"" + (y + height / 2 + 4) + "\" font-size=\"9\" text-anchor=\"middle\" fill=\"#183b56\">" + percent + "%</text>";
+            const fill = solved && index === 3 ? "#d8d8d8" : colors[index]; return "<rect class=\"source61-e2-rect-segment" + (solved && index === 3 ? " is-solved" : "") + "\" data-segment-index=\"" + index + "\" data-segment-percent=\"" + percent + "\" x=\"" + start.toFixed(2) + "\" y=\"" + y + "\" width=\"" + segmentWidth.toFixed(2) + "\" height=\"" + height + "\" fill=\"" + fill + "\" stroke=\"#353535\"/><text x=\"" + (start + segmentWidth / 2).toFixed(2) + "\" y=\"" + (y + height / 2 + 4) + "\" font-size=\"9\" text-anchor=\"middle\" fill=\"#353535\">" + percent + "%</text>";
           }).join("");
           return svgText(x + width / 2, y - 9, title, "font-size=\"10\" font-weight=\"900\"") + blocks;
         };
@@ -30436,13 +30926,13 @@
         const cells = "<th>학생 수(명)</th>" + pools.counts.map(value => "<td>" + value + "</td>").join("") + "<td>" + total + "</td>";
         const tableMarkup = "<foreignObject x=\"32\" y=\"52\" width=\"476\" height=\"84\"><table class=\"problem-table source61-e2-table\"><thead><tr>" + headers + "</tr></thead><tbody><tr>" + cells + "</tr></tbody></table></foreignObject>";
         // 원문 문제에는 표만 있고, 띠그래프와 비율은 학생이 구합니다.
-        if (tableOnly) return `<svg class="geometry-diagram source61-graphs-e2-diagram" style="width:min(560px,100%);height:auto" viewBox="0 0 540 150" role="img" aria-label="수학 경시대회에 참가한 학년별 학생 수 표" data-source61-graphs-e2-structure="수학 경시대회에 참가한 학년별 학생 수 표" data-source61-graphs-e2-layout="${layoutKind}" data-source61-graphs-e2-values="${[...pools.counts, ...pools.dimensions, ...pools.percents].join(",")}" data-source61-graphs-e2-segment-order="${gradeLabels.join("|")}" data-source61-e2-student-table="visible"><rect class="source61-e2-frame" x="18" y="15" width="504" height="125" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/>${svgText(270, 37, "수학 경시대회에 참가한 학년별 학생 수", 'font-size="13" font-weight="900"')}${tableMarkup}</svg>`;
+        if (tableOnly) return `<svg class="geometry-diagram source61-graphs-e2-diagram" style="width:min(560px,100%);height:auto" viewBox="0 0 540 150" role="img" aria-label="수학 경시대회에 참가한 학년별 학생 수 표" data-source61-graphs-e2-structure="수학 경시대회에 참가한 학년별 학생 수 표" data-source61-graphs-e2-layout="${layoutKind}" data-source61-graphs-e2-values="${[...pools.counts, ...pools.dimensions, ...pools.percents].join(",")}" data-source61-graphs-e2-segment-order="${gradeLabels.join("|")}" data-source61-e2-student-table="visible"><rect class="source61-e2-frame" x="18" y="15" width="504" height="125" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/>${svgText(270, 37, "수학 경시대회에 참가한 학년별 학생 수", 'font-size="13" font-weight="900"')}${tableMarkup}</svg>`;
         const firstRectMarkup = rect(64, 160, 412, 46, String(pools.dimensions[0]) + "cm × " + pools.dimensions[1] + "cm");
         const secondRectMarkup = rect(64, 235, 412, 46, String(pools.dimensions[2]) + "cm × " + pools.dimensions[3] + "cm");
         const resultLabel = svgText(270, 307, "6학년 구간 넓이 차: " + answer + "cm²", "font-size=\"10\" font-weight=\"900\"");
-        const resultMarkup = solved ? "<rect class=\"source61-e2-result-box\" x=\"126\" y=\"291\" width=\"288\" height=\"24\" rx=\"4\" fill=\"#ffe9a8\" stroke=\"#c78b00\" stroke-width=\"2\"/>" + resultLabel : "";
+        const resultMarkup = solved ? "<rect class=\"source61-e2-result-box\" x=\"126\" y=\"291\" width=\"288\" height=\"24\" rx=\"4\" fill=\"#e8e8e8\" stroke=\"#222222\" stroke-width=\"2\"/>" + resultLabel : "";
         const solvedAttrs = solved ? " data-result-highlight=\"6학년 구간\" data-final-answer=\"" + answer + "cm²\"" : "";
-        return "<svg class=\"geometry-diagram source61-graphs-e2-diagram\" style=\"width:min(560px,100%);height:auto\" viewBox=\"0 0 540 330\" role=\"img\" aria-label=\"학년별 학생 비율과 두 띠그래프의 넓이\" data-source61-graphs-e2-structure=\"학년별 학생 수와 두 직사각형 띠그래프\" data-source61-graphs-e2-layout=\"" + layoutKind + "\" data-source61-graphs-e2-values=\"" + [...pools.counts, ...pools.dimensions, ...pools.percents].join(",") + "\" data-source61-graphs-e2-segment-order=\"" + gradeLabels.join("|") + "\" data-source61-e2-student-table=\"visible\"" + solvedAttrs + ">" + "<rect class=\"source61-e2-frame\" x=\"18\" y=\"15\" width=\"504\" height=\"300\" rx=\"6\" fill=\"#f7fafc\" stroke=\"#183b56\" stroke-width=\"2\"/>" + svgText(270, 37, "학년별 학생 수와 두 띠그래프", "font-size=\"13\" font-weight=\"900\"") + tableMarkup + firstRectMarkup + secondRectMarkup + resultMarkup + "</svg>";
+        return "<svg class=\"geometry-diagram source61-graphs-e2-diagram\" style=\"width:min(560px,100%);height:auto\" viewBox=\"0 0 540 330\" role=\"img\" aria-label=\"학년별 학생 비율과 두 띠그래프의 넓이\" data-source61-graphs-e2-structure=\"학년별 학생 수와 두 직사각형 띠그래프\" data-source61-graphs-e2-layout=\"" + layoutKind + "\" data-source61-graphs-e2-values=\"" + [...pools.counts, ...pools.dimensions, ...pools.percents].join(",") + "\" data-source61-graphs-e2-segment-order=\"" + gradeLabels.join("|") + "\" data-source61-e2-student-table=\"visible\"" + solvedAttrs + ">" + "<rect class=\"source61-e2-frame\" x=\"18\" y=\"15\" width=\"504\" height=\"300\" rx=\"6\" fill=\"#fafafa\" stroke=\"#353535\" stroke-width=\"2\"/>" + svgText(270, 37, "학년별 학생 수와 두 띠그래프", "font-size=\"13\" font-weight=\"900\"") + tableMarkup + firstRectMarkup + secondRectMarkup + resultMarkup + "</svg>";
       };
       const [w1, h1, w2, h2] = pools.dimensions;
       const m6Solution = `6학년은 전체의 ${pools.counts[3]}÷${total}×100=${pools.percents[3]}%입니다. 두 띠그래프의 넓이는 ${w1}×${h1}=${w1 * h1}cm², ${w2}×${h2}=${w2 * h2}cm²이므로 6학년이 차지하는 넓이의 차는 (${w1 * h1}−${w2 * h2})×${pools.percents[3]}÷100=${answer}cm²입니다.`;
@@ -30483,7 +30973,7 @@
       const difficultyDesign = ["guided", "source", "independent-reasoning"][level];
       const esc = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
       const num = value => Number(value).toLocaleString("ko-KR");
-      const colors = ["#dcecf5", "#ffe3a3", "#cce8dc", "#e5dcf5", "#f5d4dc", "#d8e0e7"];
+      const colors = ["#e9e9e9", "#e4e4e4", "#e1e1e1", "#dfdfdf", "#dbdbdb", "#dfdfdf"];
       const evidence = (values, phase = "problem", resultContract = "single-value") => `<span hidden data-source61-graphs-e3-kind="${layoutKind}" data-source-item="${sourceItemId}" data-values="${phase === "answer" ? values.join(",") : ""}" data-layout="${layoutKind}" data-phase="${phase}" data-result-contract="${resultContract}" data-visibility-contract="${esc(visibilityContracts[variant])}" data-answer-contract="${esc(answerContracts[variant])}" data-difficulty-design="${difficultyDesign}"></span>`;
       const support = message => level === 0 ? `<p class="question-step" data-step-evidence="guided">먼저 ${message}</p>` : "";
       const challenge = level === 2 ? `<p class="question-step source61-challenge" data-step-evidence="independent-reasoning">원그래프에 적힌 수가 백분율인지 중심각인지 확인하고 실제 수로 바꾸어 보세요.</p>` : "";
@@ -30527,8 +31017,8 @@
           const geom = drawn.geoms[segmentIndex];
           const highlight = solved && segment.highlight;
           const degree = segmentDegree(segment, solved);
-          const degreeMarkup = slices[segmentIndex].degree ? `<path class="source61-e3-angle-arc" data-angle-owner="${esc(segment.label)}" data-angle-value="${degree}" data-angle-start="${geom.start}" data-angle-end="${geom.start + segment.angle}" d="${geom.arcD}" style="fill:none;stroke:#183b56;stroke-width:.8px"/>${book.text(geom.degreeX, geom.degreeY, `${degree}°`, size, { cls: "source61-e3-angle-label" })}` : "";
-          return `<g class="source61-e3-sector${highlight ? " is-solved" : ""}" data-chart-index="${chartIndex}" data-segment-index="${segmentIndex}" data-segment-label="${esc(segment.label)}" data-segment-angle="${solved ? segment.angle : ""}" data-segment-start="${solved ? geom.start : ""}" data-segment-end="${solved ? geom.start + segment.angle : ""}"><path d="${geom.d}" fill="${highlight ? "#ffd86b" : colors[segmentIndex % colors.length]}" style="stroke:#183b56;stroke-width:1px"/>${degreeMarkup}</g>`;
+          const degreeMarkup = slices[segmentIndex].degree ? `<path class="source61-e3-angle-arc" data-angle-owner="${esc(segment.label)}" data-angle-value="${degree}" data-angle-start="${geom.start}" data-angle-end="${geom.start + segment.angle}" d="${geom.arcD}" style="fill:none;stroke:#353535;stroke-width:.8px"/>${book.text(geom.degreeX, geom.degreeY, `${degree}°`, size, { cls: "source61-e3-angle-label" })}` : "";
+          return `<g class="source61-e3-sector${highlight ? " is-solved" : ""}" data-chart-index="${chartIndex}" data-segment-index="${segmentIndex}" data-segment-label="${esc(segment.label)}" data-segment-angle="${solved ? segment.angle : ""}" data-segment-start="${solved ? geom.start : ""}" data-segment-end="${solved ? geom.start + segment.angle : ""}"><path d="${geom.d}" fill="${highlight ? "#d8d8d8" : colors[segmentIndex % colors.length]}" style="stroke:#353535;stroke-width:1px"/>${degreeMarkup}</g>`;
         }).join("");
         return { body: `<g class="source61-e3-chart" data-chart-title="${esc(chart.title)}" data-angle-signature="${solved ? chart.segments.map(segment => segment.angle).join(",") : ""}">${sectors}${drawn.markup}</g>`, bbox: drawn.bbox };
       };
@@ -30554,7 +31044,7 @@
           const label = `답: ${resultText}`;
           const boxWidth = book.textWidth(label, size) + 16, y = bottom + 18;
           const left = width / 2 - boxWidth / 2;
-          final = `<rect class="source61-e3-result-box" data-final-answer="${esc(resultText)}" x="${book.fx(left)}" y="${book.fx(y - 10)}" width="${book.fx(boxWidth)}" height="20" rx="3" style="fill:#ffe9a8;stroke:#c78b00;stroke-width:1px"/>${book.text(width / 2, y, label, size, { weight: 700 })}`;
+          final = `<rect class="source61-e3-result-box" data-final-answer="${esc(resultText)}" x="${book.fx(left)}" y="${book.fx(y - 10)}" width="${book.fx(boxWidth)}" height="20" rx="3" style="fill:#e8e8e8;stroke:#222222;stroke-width:1px"/>${book.text(width / 2, y, label, size, { weight: 700 })}`;
           bottom = y + 10;
           right = Math.max(width, left + boxWidth);
           if (left < 0) cursor = 0;
@@ -30574,8 +31064,8 @@
           { label: "50", x: cx, y: cy + radius, tx: cx, ty: cy + radius + 17 },
           { label: "75", x: cx - radius, y: cy, tx: cx - radius - 18, ty: cy + 4 }
         ];
-        const guides = ticks.map((tick, index) => `<line data-empty-circle-tick="${index}" x1="${cx}" y1="${cy}" x2="${tick.x}" y2="${tick.y}" stroke="#8296a6" stroke-width="1" stroke-dasharray="3 3"/><text x="${tick.tx}" y="${tick.ty}" text-anchor="middle" fill="#526b7d" font-size="10" font-weight="800">${tick.label}</text>`).join("");
-        return `<svg class="geometry-diagram source61-graphs-e3-diagram source61-e3-empty-chart" style="width:min(620px,100%);height:auto" viewBox="0 0 540 275" role="img" aria-label="0·25·50·75 눈금의 빈 원그래프" data-source61-graphs-e3-structure="empty-circle-grid" data-source61-graphs-e3-layout="${layoutKind}" data-source61-graphs-e3-values="" data-phase="problem"><rect x="10" y="10" width="520" height="247" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/><text x="270" y="32" text-anchor="middle" fill="#183b56" font-size="13" font-weight="900">0·25·50·75 눈금의 빈 원그래프</text><g data-empty-circle="true"><circle class="source61-e3-empty-circle-outline" cx="${cx}" cy="${cy}" r="${radius}" fill="#fff" stroke="#183b56" stroke-width="2"/>${guides}<circle cx="${cx}" cy="${cy}" r="3" fill="#183b56"/></g></svg>`;
+        const guides = ticks.map((tick, index) => `<line data-empty-circle-tick="${index}" x1="${cx}" y1="${cy}" x2="${tick.x}" y2="${tick.y}" stroke="#929292" stroke-width="1" stroke-dasharray="3 3"/><text x="${tick.tx}" y="${tick.ty}" text-anchor="middle" fill="#666666" font-size="10" font-weight="800">${tick.label}</text>`).join("");
+        return `<svg class="geometry-diagram source61-graphs-e3-diagram source61-e3-empty-chart" style="width:min(620px,100%);height:auto" viewBox="0 0 540 275" role="img" aria-label="0·25·50·75 눈금의 빈 원그래프" data-source61-graphs-e3-structure="empty-circle-grid" data-source61-graphs-e3-layout="${layoutKind}" data-source61-graphs-e3-values="" data-phase="problem"><rect x="10" y="10" width="520" height="247" rx="6" fill="#fafafa" stroke="#353535" stroke-width="2"/><text x="270" y="32" text-anchor="middle" fill="#353535" font-size="13" font-weight="900">0·25·50·75 눈금의 빈 원그래프</text><g data-empty-circle="true"><circle class="source61-e3-empty-circle-outline" cx="${cx}" cy="${cy}" r="${radius}" fill="#fff" stroke="#353535" stroke-width="2"/>${guides}<circle cx="${cx}" cy="${cy}" r="3" fill="#353535"/></g></svg>`;
       };
       const fixed = (prompt, answer, solution, promptVisual, answerVisual, values, resultContract = "single-value") => result(`${prompt}${promptVisual}${support("원그래프의 전체를 360° 또는 100%로 보고, 같은 항목끼리 연결하세요.")}${challenge}${evidence(values, "problem", resultContract)}`, answer, solution, { answerVisual: `<div class="verified-answer-diagram source61-answer-diagram source61-graphs-e3-answer" style="width:100%;justify-items:center" data-answer-source="${sourceItemId}" data-verified-pool-index="${poolIndex}" data-source61-e3-visibility-contract="${esc(visibilityContracts[variant])}" data-source61-e3-answer-contract="${esc(answerContracts[variant])}" data-final-answer="${esc(answer)}">${evidence(values, "answer", resultContract)}${answerVisual}</div>`, generationMode: "fixed-verified-pool", verifiedPoolIndex: poolIndex, verifiedVariantCount: 3, sourceItemId, resultContract });
       const segment = (label, percent, problemText = "", answerText = problemText, options = {}) => ({ label, angle: percent * 3.6, problemText, answerText, ...options });
@@ -30587,7 +31077,7 @@
         const labels = ["강아지", "고양이", "햄스터", "토끼"];
         const petIcon = (kind, x) => {
           const ears = kind === 1 ? `<path d="M ${x - 18} 59 L ${x - 8} 38 L ${x - 2} 60 M ${x + 18} 59 L ${x + 8} 38 L ${x + 2} 60"/>` : kind === 3 ? `<ellipse cx="${x - 9}" cy="43" rx="6" ry="20"/><ellipse cx="${x + 9}" cy="43" rx="6" ry="20"/>` : kind === 0 ? `<ellipse cx="${x - 22}" cy="62" rx="8" ry="18"/><ellipse cx="${x + 22}" cy="62" rx="8" ry="18"/>` : `<circle cx="${x - 18}" cy="52" r="8"/><circle cx="${x + 18}" cy="52" r="8"/>`;
-          return `<g class="source61-e3-pet-icon" data-pet="${labels[kind]}" fill="#dcecf5" stroke="#183b56" stroke-width="2">${ears}<circle cx="${x}" cy="68" r="26"/><circle cx="${x - 9}" cy="64" r="2" fill="#183b56"/><circle cx="${x + 9}" cy="64" r="2" fill="#183b56"/><path d="M ${x - 7} 78 Q ${x} 84 ${x + 7} 78" fill="none"/></g><text x="${x}" y="108" text-anchor="middle" fill="#183b56" font-size="10" font-weight="900">${labels[kind]} ${counts[kind]}명</text>`;
+          return `<g class="source61-e3-pet-icon" data-pet="${labels[kind]}" fill="#e9e9e9" stroke="#353535" stroke-width="2">${ears}<circle cx="${x}" cy="68" r="26"/><circle cx="${x - 9}" cy="64" r="2" fill="#353535"/><circle cx="${x + 9}" cy="64" r="2" fill="#353535"/><path d="M ${x - 7} 78 Q ${x} 84 ${x + 7} 78" fill="none"/></g><text x="${x}" y="108" text-anchor="middle" fill="#353535" font-size="10" font-weight="900">${labels[kind]} ${counts[kind]}명</text>`;
         };
         const pets = `<svg class="geometry-diagram source61-e3-pets" style="width:min(620px,100%);height:auto" viewBox="0 0 540 125" role="img" aria-label="반려동물별 학생 수" data-source61-e3-pet-grid="4">${[75, 205, 335, 465].map((x, index) => petIcon(index, x)).join("")}</svg>`;
         const charts = [{ title: "키우는 반려동물별 학생 수", ticks: true, segments: labels.map((label, index) => segment(label, percents[index], "", `${percents[index]}%`, { highlight: true })) }];
@@ -31870,7 +32360,7 @@
       const esc = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
       const num = value => Number(value).toLocaleString("ko-KR");
       const formatPercent = value => `${Number(Number(value).toFixed(2))}%`;
-      const colors = ["#dcecf5", "#ffe3a3", "#cce8dc", "#e5dcf5", "#f5d4dc", "#d8e0e7"];
+      const colors = ["#e9e9e9", "#e4e4e4", "#e1e1e1", "#dfdfdf", "#dbdbdb", "#dfdfdf"];
       const evidence = values => `<span hidden data-source61-graphs-e4-kind="${layoutKind}" data-source-item="${sourceItemId}" data-values="${values.join(",")}" data-layout="${layoutKind}" data-phase="answer" data-difficulty-design="${difficultyDesign}"></span>`;
       const problemEvidence = `<span hidden data-source61-graphs-e4-kind="${layoutKind}" data-source-item="${sourceItemId}" data-values="" data-layout="${layoutKind}" data-phase="problem" data-difficulty-design="${difficultyDesign}"></span>`;
       const hard = level === 2;
@@ -31902,8 +32392,8 @@
           return { angle: segment.percent * 3.6, lines: [segment.label, ...(value ? [value] : [])], side: segment.side, forceOutside: Boolean(segment.forceOutside) };
         });
         const drawn = book.pie({ r: 78, size: 11, slices, order, ticks, title: heading ?? title, titleBox: headingBox, cls: TEXT });
-        const sectors = segments.map((segment, index) => `<path class="source61-e4-sector${solved && segment.highlight ? " is-solved" : ""}" data-segment-label="${esc(segment.label)}" data-segment-percent="${segment.percent}" data-segment-angle="${segment.percent * 3.6}" d="${drawn.geoms[index].d}" fill="${solved && segment.highlight ? "#ffd86b" : colors[index % colors.length]}" style="stroke:#183b56;stroke-width:1px"/>`).join("");
-        const degrees = slices.map((slice, index) => slice.degree ? `<path class="source61-e4-angle-arc" d="${drawn.geoms[index].arcD}" style="fill:none;stroke:#183b56;stroke-width:.8px"/>${book.text(drawn.geoms[index].degreeX, drawn.geoms[index].degreeY, slice.degree, 11, { cls: `${TEXT} ${slice.degreeClass}` })}` : "").join("");
+        const sectors = segments.map((segment, index) => `<path class="source61-e4-sector${solved && segment.highlight ? " is-solved" : ""}" data-segment-label="${esc(segment.label)}" data-segment-percent="${segment.percent}" data-segment-angle="${segment.percent * 3.6}" d="${drawn.geoms[index].d}" fill="${solved && segment.highlight ? "#d8d8d8" : colors[index % colors.length]}" style="stroke:#353535;stroke-width:1px"/>`).join("");
+        const degrees = slices.map((slice, index) => slice.degree ? `<path class="source61-e4-angle-arc" d="${drawn.geoms[index].arcD}" style="fill:none;stroke:#353535;stroke-width:.8px"/>${book.text(drawn.geoms[index].degreeX, drawn.geoms[index].degreeY, slice.degree, 11, { cls: `${TEXT} ${slice.degreeClass}` })}` : "").join("");
         const final = answerLine(solved ? resultText : "", drawn.bbox, 0);
         return book.svg({ cls: "source61-graphs-e4-diagram", bbox: final.bbox, label: title, attrs: graphAttrs(title, segments.map(segment => segment.percent), solved, resultText), body: `<g class="source61-e4-pie" data-chart-title="${esc(title)}">${sectors}</g>${degrees}${drawn.markup}${final.markup}` });
       };
@@ -31916,10 +32406,10 @@
         });
         const drawn = book.strip({ width, height, size: 11, segments: parts, axis, title: heading ?? title, cls: TEXT });
         const cells = blank
-          ? `<rect class="source61-e4-strip-blank" x="0" y="0" width="${width}" height="${height}" fill="#ffffff" style="stroke:#183b56;stroke-width:1px"/>`
+          ? `<rect class="source61-e4-strip-blank" x="0" y="0" width="${width}" height="${height}" fill="#ffffff" style="stroke:#353535;stroke-width:1px"/>`
           : segments.map((segment, index) => {
             const geom = drawn.geoms[index];
-            return `<rect class="source61-e4-strip-segment${solved && segment.highlight ? " is-solved" : ""}" data-strip-label="${esc(segment.label)}" data-strip-percent="${segment.percent}" x="${book.fx(geom.x)}" y="0" width="${book.fx(geom.w)}" height="${height}" fill="${solved && segment.highlight ? "#ffd86b" : colors[index % colors.length]}" style="stroke:#183b56;stroke-width:1px"/>`;
+            return `<rect class="source61-e4-strip-segment${solved && segment.highlight ? " is-solved" : ""}" data-strip-label="${esc(segment.label)}" data-strip-percent="${segment.percent}" x="${book.fx(geom.x)}" y="0" width="${book.fx(geom.w)}" height="${height}" fill="${solved && segment.highlight ? "#d8d8d8" : colors[index % colors.length]}" style="stroke:#353535;stroke-width:1px"/>`;
           }).join("");
         const final = answerLine(solved ? resultText : "", drawn.bbox, width / 2);
         return book.svg({ cls: "source61-graphs-e4-diagram", bbox: final.bbox, label: title, attrs: graphAttrs(title, segments.map(segment => segment.percent), solved, resultText), body: `${cells}${drawn.markup}${final.markup}` });
@@ -32287,12 +32777,19 @@
     };
   }
 
+  // 2026-12-02: 4-2 꺾은선그래프·다각형에서 시드·난이도와 상관없이 늘 같은 문제를 내던 원문 분기(curriculum.js에서
+  // generationMode "fixed-verified-pool"로 표시한 유형)는 고정 3문항으로 낸다. pool 0은 원문 그대로, pool 1·2는 같은 구조에서
+  // 수·그림만 바꾼 문항이다. 문항 번호는 넘겨받은 variant(앱이 고정 풀에 주는 시도 번호, 미리보기는 0)를 3으로 나눈 나머지다.
+  const source42PooledGenerators = new Set(["lineGraphUnderstanding", "lineGraphApplication", "polygonDiagonals", "regularPolygonApplication", "tessellationCover"]);
   function generate(type, _levelRank, difficultyOffset, seed, variant = 0) {
     const key = generatorKey(type);
     if (!key) return null;
     const level = Math.max(0, Math.min(2, 1 + difficultyOffset));
     const resolvedVariant = Number.isInteger(type?.variant) ? type.variant : variant;
-    return { ...generators[key]({ rng: mulberry32(seed), level, variant: resolvedVariant }), generator: key };
+    const pooled = type?.generationMode === "fixed-verified-pool" && source42PooledGenerators.has(key);
+    const pool = pooled ? (((Number(variant) | 0) % 3) + 3) % 3 : 0;
+    const output = generators[key]({ rng: mulberry32(seed), level, variant: resolvedVariant, pool });
+    return { ...output, ...(pooled ? { generationMode: "fixed-verified-pool", verifiedPoolIndex: pool, verifiedVariantCount: 3, verifiedVariantTarget: 3, sourceItemId: type.sourceItemId } : {}), generator: key };
   }
 
   const polycubes = Object.freeze({ rotationTransforms: Object.freeze([...rotationTransforms]), normalizedCellsKey, canonicalPolycube, addedCubeShapeCount });

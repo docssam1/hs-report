@@ -28,8 +28,26 @@
     sameForAllDifficulties: true, automaticGrading: true, answerVisualRequired: false,
     answerVisualStatus: "not-required", independentAnswerVerified: true
   };
+  /* 원본 96쪽 77번: □는 왼쪽 꼭짓점의 각 안에 있다. 좌표는 각의 크기대로 계산한 값. */
+  const figure = () => {
+    const K = window.HSE_FIGURE_KIT, D2R = Math.PI / 180;
+    const round = v => Math.round(v * 10) / 10;
+    const go = (p, deg, len) => [round(p[0] + len * Math.cos(deg * D2R)), round(p[1] - len * Math.sin(deg * D2R))];
+    const meet = (p, a, q, b) => { const u = [Math.cos(a * D2R), -Math.sin(a * D2R)], v = [Math.cos(b * D2R), -Math.sin(b * D2R)], t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / (u[0] * v[1] - u[1] * v[0]); return [round(p[0] + t * u[0]), round(p[1] + t * u[1])]; };
+    const o = [16, 118], a = go(o, 20, 236), b = go(o, -20, 255), x = meet(a, -40, b, 50);
+    const c = [round(x[0] + 66), round(x[1] - 66 * Math.tan(50 * D2R))], d = [c[0], round(x[1] + 66 * Math.tan(40 * D2R))];
+    const ea = go(a, 20, 62), eb = go(b, -20, 62);
+    const line = list => `<path d="${list.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join("")}" fill="none" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/>`;
+    return `<svg viewBox="0 0 ${Math.ceil(c[0] + 16)} 232" role="img" aria-label="왼쪽 꼭짓점의 각이 □인 사각형과 오른쪽 삼각형이 맞닿은 그림. 두 연장선의 각은 60도와 70도, 오른쪽 삼각형의 두 각은 40도와 50도" style="display:block;width:min(100%,${Math.ceil(c[0] + 16)}px);height:auto;margin:8px auto">${line([ea, o, eb])}${line([a, d, c, b])}`
+      + K.angleMark({ v: a, from: 320, to: 380, label: "60°", font: 13, r: 17 })
+      + K.angleMark({ v: b, from: 340, to: 410, label: "70°", font: 13, r: 17 })
+      + K.angleMark({ v: c, from: 230, to: 270, label: "40°", font: 12, r: 33, mode: "inside" })
+      + K.angleMark({ v: d, from: 90, to: 140, label: "50°", font: 12, r: 31, mode: "inside" })
+      + K.angleMark({ v: o, from: 340, to: 380, label: "□", font: 19, r: 38 })
+      + `</svg>`;
+  };
   const original = {
-    prompt: `다음 그림에서 □ 안의 값은 몇 도인가?<br><svg width="410" height="245" viewBox="0 0 410 245" role="img" aria-label="왼쪽 꼭짓점에서 시작하는 사각형의 위쪽과 아래쪽 꼭짓점에 바깥각 60도와 70도가 표시되어 있다. 오른쪽에서 두 대각선이 교차하며, 교차각의 맞꼭지각인 작은 삼각형 두 각은 40도와 50도이다." style="display:block;width:min(100%,410px);height:auto;margin:8px auto"><path d="M34 132L236 76L300 130L236 206Z" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/><path d="M236 76L300 130L380 35M236 206L300 130L380 197M380 35L380 197" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/><path d="M236 76L260 69M236 206L260 213" fill="none" stroke="#222" stroke-width="1.4"/><path d="M247 72A22 22 0 0 0 257 86" fill="none" stroke="#222" stroke-width="1.2"/><text x="261" y="83" font-size="13" fill="#222">60°</text><path d="M247 210A22 22 0 0 1 257 196" fill="none" stroke="#222" stroke-width="1.2"/><text x="261" y="207" font-size="13" fill="#222">70°</text><path d="M380 60.7A25.7 25.7 0 0 1 363.4 54.7M367.4 186.4A16.5 16.5 0 0 1 380 180.5" fill="none" stroke="#222" stroke-width="1.2"/><text x="367.6" y="73.3" text-anchor="middle" font-size="12" fill="#222">40°</text><text x="368.1" y="175.7" text-anchor="middle" font-size="12" fill="#222">50°</text><path d="M40 132A22 22 0 0 1 45 124" fill="none" stroke="#222" stroke-width="1.2"/><text x="10" y="138" font-size="16" fill="#222">□</text></svg>`,
+    prompt: `다음 그림에서 □ 안의 값은 몇 도인가?<br>${figure()}`,
     answer: "40°",
     solution: "오른쪽 삼각형의 세 각의 합은 180°이므로 두 사선이 이루는 각은 180°−40°−50°=90°입니다. 사각형에서 위쪽 표시각 60°와 이루는 안쪽각은 180°−60°=120°, 아래쪽 안쪽각은 180°−70°=110°입니다. 사각형의 내각의 합은 360°이므로 □=360°−120°−90°−110°=40°입니다."
   };

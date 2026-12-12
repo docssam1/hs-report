@@ -8,32 +8,26 @@
   const id="4-1s-u2-practice-79-original";
   if(!group||!engine||group.types.some(x=>x.id===id))return;
 
-  const angle=(o,p)=>Math.atan2(p[1]-o[1],p[0]-o[0]);
-  const point=(o,a,r)=>[o[0]+r*Math.cos(a),o[1]+r*Math.sin(a)];
-  const intersect=(a,da,b,db)=>{
-    const u=[Math.cos(da),Math.sin(da)],v=[Math.cos(db),Math.sin(db)],cross=(p,q)=>p[0]*q[1]-p[1]*q[0],d=[b[0]-a[0],b[1]-a[1]],t=cross(d,v)/cross(u,v);
-    return [a[0]+t*u[0],a[1]+t*u[1]];
-  };
-  const mark=(o,a,b,r,label,labelR=r+13)=>{
-    let sweep=(b-a+Math.PI*2)%(Math.PI*2);
-    if(sweep>Math.PI){[a,b]=[b,a];sweep=Math.PI*2-sweep;}
-    const mid=(a+b)/2,sx=o[0]+r*Math.cos(a),sy=o[1]+r*Math.sin(a),ex=o[0]+r*Math.cos(b),ey=o[1]+r*Math.sin(b),tx=o[0]+labelR*Math.cos(mid),ty=o[1]+labelR*Math.sin(mid);
-    return `<path d="M${sx} ${sy}A${r} ${r} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.2"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
-  };
+  const D2R=Math.PI/180;
+  /* 계산은 수학 좌표(위쪽이 +), 그릴 때만 화면 좌표로 바꾼다 */
+  const go=(p,deg,len)=>[p[0]+len*Math.cos(deg*D2R),p[1]+len*Math.sin(deg*D2R)];
+  const meet=(p,a,q,b)=>{const u=[Math.cos(a*D2R),Math.sin(a*D2R)],v=[Math.cos(b*D2R),Math.sin(b*D2R)],t=((q[0]-p[0])*v[1]-(q[1]-p[1])*v[0])/(u[0]*v[1]-u[1]*v[0]);return [p[0]+t*u[0],p[1]+t*u[1]];};
+  const frame=(named,width,pad)=>{const list=Object.values(named),xs=list.map(p=>p[0]),ys=list.map(p=>p[1]),[l,t,r,b]=pad,k=(width-l-r)/(Math.max(...xs)-Math.min(...xs)),out={};for(const [key,p] of Object.entries(named))out[key]=[Math.round((l+(p[0]-Math.min(...xs))*k)*10)/10,Math.round((t+(Math.max(...ys)-p[1])*k)*10)/10];out.height=Math.ceil(t+(Math.max(...ys)-Math.min(...ys))*k+b);return out;};
+  const dirOf=(p,q)=>(Math.atan2(p[1]-q[1],q[0]-p[0])/D2R+360)%360;
+  const ln=(...pts)=>`<path d="${pts.map((p,i)=>`${i?"L":"M"}${p[0]} ${p[1]}`).join("")}" fill="none" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/>`;
+  const mark=(v,from,to,label,o={})=>window.HSE_FIGURE_KIT.angleMark({v,from,to,label,font:13,...o});
   const make=({top,left,right,bottom})=>{
-    // 교차점 X를 기준으로 주어진 각을 만족하는 흑백 도식을 계산해 그린다.
-    const P=[45,38],Q=[45,164];
-    const X=intersect(P,(90-top)*Math.PI/180,Q,(-90+left)*Math.PI/180);
-    const rayPX=angle(P,X),rayQX=angle(Q,X),D=point(X,rayPX,105),A=point(X,rayQX,105);
-    const rayDC=angle(D,X)+Math.PI+bottom*Math.PI/180;
-    const rayCA=rayDC+Math.PI+right*Math.PI/180;
-    const C=intersect(A,rayCA+Math.PI,D,rayDC);
-    const segments=`<path d="M${P} L${X} L${D} M${Q} L${X} L${A} M${A} L${C} L${D} M${P} L${Q}" fill="none" stroke="#222" stroke-width="1.7" stroke-linejoin="round"/>`;
-    const marks=mark(P,angle(P,Q),angle(P,X),13,`${top}°`,27)+mark(Q,angle(Q,P),angle(Q,X),13,`${left}°`,27)+mark(A,angle(A,X),angle(A,C),15,"㉠",29)+mark(C,angle(C,A),angle(C,D),13,`${right}°`,27)+mark(D,angle(D,C),angle(D,X),14,`${bottom}°`,27);
-    const svg=`<svg viewBox="0 0 360 215" role="img" aria-label="두 직선이 교차하는 그림에서 왼쪽 삼각형의 각 ${top}도와 ${left}도, 오른쪽 사각형의 각 ${right}도와 ${bottom}도 및 ㉠을 표시한 흑백 도형" style="display:block;width:min(100%,340px);height:auto;margin:8px auto">${segments}${marks}</svg>`;
-    const vertical=180-top-left;
-    const answer=180+top+left-right-bottom;
-    return {prompt:`다음 그림에서 각 ㉠의 크기를 구하여라. 그림의 모양은 각도의 크기를 나타내지 않는다.<br>${svg}`,answer:`${answer}°`,solution:`왼쪽 삼각형의 교차점 각은 180°−${top}°−${left}°=${vertical}°입니다. 이 각과 오른쪽 사각형의 교차점 각은 맞꼭지각이므로 ${vertical}°입니다. 사각형의 내각의 합은 360°이므로 ㉠=360°−${vertical}°−${right}°−${bottom}°=${answer}°입니다.`};
+    /* 원본 96쪽 79번: 두 선분이 X 모양으로 만나 왼쪽은 삼각형, 오른쪽은 사각형. 아래 꼭짓점은 직각 표시(숫자 없음). */
+    const vertical=180-top-left,answer=360-vertical-right-bottom,X0=[0,0],down=-31.7,up=down+vertical;
+    const P0=go(X0,down+180,335),Q0=go(X0,up+180,335*Math.sin(top*D2R)/Math.sin(left*D2R));
+    const D0=go(X0,down,466),A0=go(X0,up,360),C0=meet(D0,down+180-bottom,A0,up+180+answer);
+    const f=frame({P:P0,Q:Q0,D:D0,A:A0,C:C0},340,[12,12,12,12]),{P,Q,D,A,C}=f;
+    const segments=ln(P,Q,A,C,D,P);
+    const marks=mark(P,dirOf(P,Q),dirOf(P,D),`${top}°`,{r:22})+mark(Q,dirOf(Q,A),dirOf(Q,P),`${left}°`,{r:22})
+      +mark(A,dirOf(A,Q),dirOf(A,C),"㉠",{r:19})+mark(C,dirOf(C,A),dirOf(C,D),`${right}°`,{r:19})
+      +window.HSE_FIGURE_KIT.rightMark({v:D,a:dirOf(D,C),b:dirOf(D,P),size:11});
+    const svg=`<svg viewBox="0 0 340 ${f.height}" role="img" aria-label="두 선분이 만나 왼쪽에 삼각형, 오른쪽에 사각형을 만든 도형. ${top}도와 ${left}도, ${right}도, 직각과 ㉠을 표시했다." style="display:block;width:min(100%,340px);height:auto;margin:8px auto">${segments}${marks}</svg>`;
+    return {prompt:`다음 그림에서 ㉠의 크기를 구하여라.<br>${svg}`,answer:`${answer}°`,solution:`왼쪽 삼각형에서 두 선분이 만나는 곳의 각은 180°−${top}°−${left}°=${vertical}°입니다. 이 각과 마주 보는 사각형의 안쪽 각도 ${vertical}°입니다. 사각형의 네 각의 합은 360°이므로 ㉠=360°−${vertical}°−${right}°−${bottom}°=${answer}°입니다.`};
   };
   const variants=[{top:65,left:60,right:85,bottom:90},{top:60,left:55,right:80,bottom:90},{top:70,left:50,right:85,bottom:90},{top:64,left:58,right:82,bottom:90}];
   const pools=variants.map(make);

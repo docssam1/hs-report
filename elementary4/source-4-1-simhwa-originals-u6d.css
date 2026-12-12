@@ -1,0 +1,155 @@
+@font-face {
+  font-family: "Noto Serif KR";
+  src: url("../../fields-classic/question-bank/assets/fonts/noto-serif-kr-korean-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7AF;
+}
+
+@font-face {
+  font-family: "Noto Serif KR";
+  src: url("../../fields-classic/question-bank/assets/fonts/noto-serif-kr-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+2070-218F;
+}
+
+.simhwa-u6d-original {
+  color: #222;
+  font-family: inherit;
+}
+
+.simhwa-u6d-original p {
+  margin: 0 0 8px;
+  line-height: 1.65;
+}
+
+.simhwa-u6d-original .u6d-concept-box {
+  max-width: 780px;
+  margin: 4px auto;
+  border: 1px solid #555;
+}
+
+.simhwa-u6d-original .u6d-concept-head {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  border-bottom: 1px solid #777;
+}
+
+.simhwa-u6d-original .u6d-concept-head > b {
+  padding: 4px 7px;
+  font-weight: 600;
+}
+
+.simhwa-u6d-original .u6d-concept-head > b:first-child {
+  background: #e6e6e6;
+}
+
+.simhwa-u6d-original .u6d-concept-body {
+  padding: 8px 10px;
+}
+
+.simhwa-u6d-original .u6d-figure {
+  max-width: 100%;
+  overflow: visible;
+}
+
+.simhwa-u6d-original svg text {
+  font-family: inherit;
+}
+
+.simhwa-u6d-original .u6d-frame {
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 8px auto;
+  padding: 8px 12px;
+  border: 1px solid #777;
+}
+
+.simhwa-u6d-original .u6d-example42-table {
+  border-radius: 8px;
+  padding: 8px 18px;
+}
+
+.simhwa-u6d-original .u6d-op-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(100px, 1fr));
+  gap: 3px 22px;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.7;
+}
+
+.simhwa-u6d-original .u6d-example42-list {
+  display: grid;
+  gap: 3px;
+  justify-content: center;
+  text-align: left;
+  white-space: nowrap;
+  line-height: 1.55;
+}
+
+.simhwa-u6d-original .u6d-mission1-grid {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  justify-content: space-between;
+  gap: 5px 14px;
+  max-width: 700px;
+  margin: 16px auto 0;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+@media (max-width: 560px) {
+  .simhwa-u6d-original .u6d-mission1-grid {
+    grid-template-columns: repeat(2, max-content);
+    justify-content: space-around;
+  }
+}
+
+/* 이 단원의 생성 유사문제도 문제 그림은 원문과 같은 흑백 계열로 출력한다. */
+.question-item[data-type-id^="4-1-u6-t4"] :is(.source-rule-table, .source-rule-examples, .source-l-shape, .source-corner-board, .source-branch-rule, .source-shape-flow, .source-triangle-rule) {
+  color: #222 !important;
+}
+
+.question-item[data-type-id^="4-1-u6-t4"] .source-rule-table {
+  border-color: #555 !important;
+  background: #fff !important;
+}
+
+.question-item[data-type-id^="4-1-u6-t4"] .source-rule-table div,
+.question-item[data-type-id^="4-1-u6-t4"] .source-l-shape {
+  color: #222 !important;
+}
+
+.question-item[data-type-id^="4-1-u6-t4"] :is(.source-l-shape span, .source-corner-board span, .source-corner-board strong, .source-branch-rule span, .source-branch-rule strong, .source-branch-rule b, .source-shape-flow span, .source-triangle-rule span, .source-triangle-rule strong) {
+  border-color: #555 !important;
+  background: #fff !important;
+  color: #222 !important;
+}
+
+@media print {
+  .print-page .question-prompt .simhwa-u6d-original {
+    color: #191511;
+    font-family: "Noto Serif KR", "Batang", serif;
+    font-size: 10.5pt;
+    font-weight: 400;
+  }
+
+  .print-page .question-prompt .simhwa-u6d-original p {
+    margin: 0 0 5pt;
+    line-height: 1.55;
+  }
+
+  .print-page .question-prompt .simhwa-u6d-original svg text {
+    font-family: "Noto Serif KR", "Batang", serif;
+  }
+
+  .print-page .question-prompt .simhwa-u6d-original .u6d-concept-head {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+}

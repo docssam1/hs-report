@@ -37,12 +37,15 @@
 
   function allowedTransforms(raw) {
     if (NEVER.test(raw)) return [];
+    const turning = /(왼쪽|오른쪽|시계|반시계)\s*(방향)?(으로|쪽으로)?\s*(돌|회전)/.test(String(raw));
     const text = String(raw).replace(PLACEMENT, " ");
     return TRANSFORMS.filter(t =>
       !(WORDS.leftRight.test(text) && t.leftRight)
       && !(WORDS.upDown.test(text) && t.upDown)
       && !(WORDS.axes.test(text) && t.quarter)
-      && !(WORDS.clock.test(text) && t.mirror));
+      && !(WORDS.clock.test(text) && t.mirror)
+      // "왼쪽으로 돌려"처럼 돌리는 방향이 문제 글에 있으면 뒤집기(좌우·상하)는 쓰지 않는다 — 그림 속 돌림 방향이 반대로 보인다.
+      && !(turning && t.mirror));
   }
 
   function parseViewBox(svg) {
@@ -163,10 +166,11 @@
           if (svg.parentElement && svg.parentElement.closest("svg")) continue;
           const frame = svg.getBoundingClientRect();
           const boxes = [...svg.querySelectorAll("text")].filter(node => node.textContent.trim()).map(node => node.getBoundingClientRect()).filter(box => box.width);
-          for (const box of boxes) if (box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1) count += 1;
+          for (const box of boxes) if (box.left < frame.left + 1 || box.right > frame.right - 1 || box.top < frame.top + 1 || box.bottom > frame.bottom - 1) count += 1;
           for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length; j += 1) {
             const one = boxes[i], two = boxes[j];
-            if (Math.min(one.right, two.right) - Math.max(one.left, two.left) > 0.5 && Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top) > 0.5) count += 1;
+            // 웹폰트가 아직 다 불러와지기 전에는 글자가 더 좁게 재지므로, 2px 안으로 닿은 글자도 겹침으로 본다.
+            if (Math.min(one.right, two.right) - Math.max(one.left, two.left) > -2 && Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top) > -2) count += 1;
           }
         }
       } finally {
@@ -185,7 +189,10 @@
     if (!options.length) return question;
     // 문항마다 정해진 순서로 허용된 변형을 차례로 시도해, 원래 그림보다 글자 문제가 늘지 않는 첫 변형을 쓴다.
     const start = hash(`${type.id}|${seed}|${difficulty}|${variant}|${question.verifiedPoolIndex ?? ""}`) % options.length;
+    // 원래 그림에서 이미 글자가 맞닿거나 겹쳐 있으면(예: 4-2-u6-t3-6 "4cm"와 "➡") 뒤집었을 때 글자 크기 차이로
+    // 겹침이 커질 수 있으므로 그 그림은 바꾸지 않는다.
     const baseline = textProblems(question.prompt);
+    if (baseline > 0) return question;
     for (let step = 0; step < options.length; step += 1) {
       const transform = options[(start + step) % options.length];
       const prompt = applyToMarkup(question.prompt, transform, null);

@@ -8,39 +8,42 @@
   const id="4-1s-u2-practice-78-original";
   if(!group||!engine||group.types.some(x=>x.id===id))return;
 
-  const angle=(o,p)=>Math.atan2(p[1]-o[1],p[0]-o[0]);
-  const intersect=(a,da,b,db)=>{
-    const u=[Math.cos(da),Math.sin(da)],v=[Math.cos(db),Math.sin(db)],cross=(p,q)=>p[0]*q[1]-p[1]*q[0],d=[b[0]-a[0],b[1]-a[1]],t=cross(d,v)/cross(u,v);
-    return [a[0]+t*u[0],a[1]+t*u[1]];
-  };
-  const mark=(o,a,b,r,label,labelR=r+13)=>{
-    let sweep=(b-a+Math.PI*2)%(Math.PI*2);
-    if(sweep>Math.PI){[a,b]=[b,a];sweep=Math.PI*2-sweep;}
-    const mid=a+sweep/2,tw=[...String(label)].reduce((n,ch)=>n+(/[0-9]/.test(ch)?0.56:ch==="°"?0.42:1),0)*12,th=10.3;
-    const fit=label?Math.max(...[a,b].map(t=>tw/2*Math.abs(Math.sin(t))+th/2*Math.abs(Math.cos(t))+2))/Math.sin(sweep/2):0;
-    const ext=tw/2*Math.abs(Math.cos(mid))+th/2*Math.abs(Math.sin(mid));
-    const dist=Math.max(labelR,fit),rr=Math.max(r,dist-ext-2.5);
-    const sx=o[0]+rr*Math.cos(a),sy=o[1]+rr*Math.sin(a),ex=o[0]+rr*Math.cos(b),ey=o[1]+rr*Math.sin(b),tx=o[0]+dist*Math.cos(mid),ty=o[1]+dist*Math.sin(mid);
-    return `<path d="M${sx} ${sy}A${rr} ${rr} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.2"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
+  const D2R=Math.PI/180;
+  /* 계산은 수학 좌표(위쪽이 +), 그릴 때만 화면 좌표로 바꾼다 */
+  const go=(p,deg,len)=>[p[0]+len*Math.cos(deg*D2R),p[1]+len*Math.sin(deg*D2R)];
+  const meet=(p,a,q,b)=>{const u=[Math.cos(a*D2R),Math.sin(a*D2R)],v=[Math.cos(b*D2R),Math.sin(b*D2R)],t=((q[0]-p[0])*v[1]-(q[1]-p[1])*v[0])/(u[0]*v[1]-u[1]*v[0]);return [p[0]+t*u[0],p[1]+t*u[1]];};
+  const frame=(named,width,pad)=>{const list=Object.values(named),xs=list.map(p=>p[0]),ys=list.map(p=>p[1]),[l,t,r,b]=pad,k=(width-l-r)/(Math.max(...xs)-Math.min(...xs)),out={};for(const [key,p] of Object.entries(named))out[key]=[Math.round((l+(p[0]-Math.min(...xs))*k)*10)/10,Math.round((t+(Math.max(...ys)-p[1])*k)*10)/10];out.height=Math.ceil(t+(Math.max(...ys)-Math.min(...ys))*k+b);return out;};
+  const dirOf=(p,q)=>(Math.atan2(p[1]-q[1],q[0]-p[0])/D2R+360)%360;
+  const ln=(...pts)=>`<path d="${pts.map((p,i)=>`${i?"L":"M"}${p[0]} ${p[1]}`).join("")}" fill="none" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/>`;
+  const mark=(v,from,to,label,o={})=>window.HSE_FIGURE_KIT.angleMark({v,from,to,label,font:13,...o});
+  /* 원본의 화살표 이음선: 각 밖의 숫자에서 호까지 굽은 선을 긋고 끝에 화살촉을 단다 */
+  const pointer=(from,bend,to)=>{
+    const a=Math.atan2(to[1]-bend[1],to[0]-bend[0]),wing=d=>`${(to[0]-4.6*Math.cos(a+d)).toFixed(1)} ${(to[1]-4.6*Math.sin(a+d)).toFixed(1)}`;
+    return `<path d="M${from[0].toFixed(1)} ${from[1].toFixed(1)}Q${bend[0].toFixed(1)} ${bend[1].toFixed(1)} ${to[0].toFixed(1)} ${to[1].toFixed(1)}M${wing(.45)}L${to[0].toFixed(1)} ${to[1].toFixed(1)}L${wing(-.45)}" fill="none" stroke="#222" stroke-width=".7" stroke-linecap="round"/>`;
   };
   const make=({topLeft,topRight,bottomLeft,bottomRight})=>{
-    // 두 위쪽 변은 한 직선이다. 네 주어진 각으로 두 아래 꼭짓점을 교차해 그린다.
-    const A=[100,48],B=[190,48],C=[280,48];
-    const a=topLeft*Math.PI/180,c=topRight*Math.PI/180;
-    const leftB=180-topLeft-bottomRight,rightB=180-topRight-bottomLeft;
-    const D=intersect(B,rightB*Math.PI/180,C,(180-topRight)*Math.PI/180);
-    const E=intersect(A,a,B,(180-leftB)*Math.PI/180);
-    const lines=`<path d="M${A} L${C} M${A} L${E} M${C} L${D} M${B} L${D} M${B} L${E}" fill="none" stroke="#222" stroke-width="1.7" stroke-linejoin="round"/>`;
-    const marks=mark(A,angle(A,B),angle(A,E),14,`${topLeft}°`,27)
-      +mark(C,angle(C,B),angle(C,D),14,`${topRight}°`,27)
-      +mark(D,angle(D,B),angle(D,C),13,`${bottomLeft}°`,25)
-      +mark(E,angle(E,A),angle(E,B),13,`${bottomRight}°`,25)
-      +mark(B,angle(B,D),angle(B,E),14,"㉠",28);
-    const svg=`<svg viewBox="0 0 380 330" role="img" aria-label="한 직선 위의 세 점에서 아래로 두 삼각형을 만든 흑백 도형. 왼쪽 위 ${topLeft}도, 오른쪽 위 ${topRight}도, 아래 왼쪽 ${bottomLeft}도, 아래 오른쪽 ${bottomRight}도와 가운데 각 ㉠을 표시했다." style="display:block;width:min(100%,350px);height:auto;margin:8px auto">${lines}${marks}</svg>`;
+    /* 원본 96쪽 78번: 위 직선 위의 점에서 두 선분이 내려가고, 46°·44°·13°·18°는 각 밖에 쓰고 화살표로 가리킨다. */
+    const TL0=[0,0],M0=[227,0],TR0=[473,0];
+    const BL0=meet(TR0,180+topRight,M0,180+topRight+bottomLeft),BR0=meet(TL0,-topLeft,M0,-(topLeft+bottomRight));
+    const f=frame({a:TL0,m:M0,b:TR0,q:BL0,p:BR0,ta:[-14,-122],tb:[462,-138],tq:[BL0[0]+262,BL0[1]+112],tp:[BR0[0]-172,BR0[1]+62]},320,[22,28,16,12]);
+    const {a,m,b,q,p,ta,tb,tq,tp}=f;
+    const onArc=(v,deg,r)=>[v[0]+(r+1)*Math.cos(deg*D2R),v[1]-(r+1)*Math.sin(deg*D2R)];
+    const lines=ln(a,b)+ln(a,p)+ln(b,q)+ln(m,q)+ln(m,p);
+    const given=(v,from,to,r,label,at,start,bend)=>mark(v,from,to,label,{r,labelAt:at})+pointer(start,bend,onArc(v,(from+to)/2,r));
+    const mid=(u,w,dx,dy)=>[(u[0]+w[0])/2+dx,(u[1]+w[1])/2+dy];
+    const eTL=onArc(a,360-topLeft/2,31),eTR=onArc(b,180+topRight/2,31);
+    const qMid=(dirOf(q,b)+dirOf(q,m))/2,pMid=(dirOf(p,m)+dirOf(p,a))/2,eBL=onArc(q,qMid,54),eBR=onArc(p,pMid,46);
+    const sTA=[ta[0]+15,ta[1]-2],sTB=[tb[0]-13,tb[1]-3],sTQ=[tq[0]-15,tq[1]-2],sTP=[tp[0]-6,tp[1]-10];
+    const marks=given(a,360-topLeft,360,31,`${topLeft}°`,ta,sTA,mid(sTA,eTL,8,6))
+      +given(b,180,180+topRight,31,`${topRight}°`,tb,sTB,mid(sTB,eTR,-8,4))
+      +given(q,dirOf(q,b),dirOf(q,m),54,`${bottomLeft}°`,tq,sTQ,mid(sTQ,eBL,0,-11))
+      +given(p,dirOf(p,m),dirOf(p,a),46,`${bottomRight}°`,tp,sTP,mid(sTP,eBR,-4,-12))
+      +mark(m,dirOf(m,q),dirOf(m,p),"㉮",{r:27});
+    const svg=`<svg viewBox="0 0 320 ${f.height}" role="img" aria-label="위 직선 위의 점에서 내려간 두 선분과 양 끝에서 내려간 두 선분이 만든 도형. 왼쪽 위 ${topLeft}도, 오른쪽 위 ${topRight}도, 아래 왼쪽 ${bottomLeft}도, 아래 오른쪽 ${bottomRight}도와 위 가운데 각 ㉮를 표시했다." style="display:block;width:min(100%,320px);height:auto;margin:8px auto">${lines}${marks}</svg>`;
     const leftAtB=180-topLeft-bottomRight;
     const rightAtB=180-topRight-bottomLeft;
     const answer=leftAtB+rightAtB-180;
-    return {prompt:`다음 도형에서 ㉠는 몇 도인지 구하여라.<br>${svg}`,answer:`${answer}°`,solution:`왼쪽 삼각형의 꼭짓점 각은 180°−${topLeft}°−${bottomRight}°=${leftAtB}°입니다. 오른쪽 삼각형의 꼭짓점 각은 180°−${topRight}°−${bottomLeft}°=${rightAtB}°입니다. 위쪽 점들을 잇는 선은 일직선이므로 두 꼭짓점 각의 합에서 180°를 빼면 가운데 각 ㉠입니다. 따라서 ㉠=${leftAtB}°+${rightAtB}°−180°=${answer}°입니다.`};
+    return {prompt:`다음 도형에서 ㉮는 몇 도인지 구하여라.<br>${svg}`,answer:`${answer}°`,solution:`${topLeft}°와 ${bottomRight}°가 있는 삼각형의 위쪽 각은 180°−${topLeft}°−${bottomRight}°=${leftAtB}°입니다. ${topRight}°와 ${bottomLeft}°가 있는 삼각형의 위쪽 각은 180°−${topRight}°−${bottomLeft}°=${rightAtB}°입니다. 위의 선은 곧은 선이므로 두 위쪽 각을 더한 값에서 180°를 빼면 ㉮=${leftAtB}°+${rightAtB}°−180°=${answer}°입니다.`};
   };
   const variants=[
     {topLeft:46,topRight:44,bottomLeft:13,bottomRight:18},
@@ -57,7 +60,7 @@
     sourceMeta:{answerPdfPage:31,questionNumber:78,matchBasis:"실력 본책 PDF p.96의 46°·44°·13°·18° 두 삼각형 도형 및 답지 PDF p.31의 59° 직접 대조"},
     generatorKey:"silryeok41U4Practice78",generationMode:"fixed-verified-pool",
     implementationStatus:"fixed-verified-pool",reviewLocked:false,
-    reviewReason:"왼쪽 삼각형의 B각은 180°−46°−18°=116°, 오른쪽 삼각형의 B각은 180°−44°−13°=123°입니다. 직선 위 두 각의 합 관계로 ㉠=116°+123°−180°=59°입니다.",
+    reviewReason:"왼쪽 삼각형의 위쪽 각은 180°−46°−18°=116°, 오른쪽 삼각형의 위쪽 각은 180°−44°−13°=123°입니다. 직선 위 두 각의 합 관계로 ㉮=116°+123°−180°=59°입니다.",
     difficultyBand:0,verifiedVariantCount:pools.length,verifiedVariantTarget:pools.length,
     sameForAllDifficulties:true,automaticGrading:true,answerVisualRequired:false,
     answerVisualStatus:"not-required",independentAnswerVerified:true

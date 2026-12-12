@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f3f5f4">
   <title>4학년 유사문제 | G-FIELD 편입·승급 자료실</title>
-  <link rel="stylesheet" href="./styles.css?v=20261208-ilpum">
+  <link rel="stylesheet" href="./styles.css?v=20261210-worksheet-composition">
   <link rel="stylesheet" href="./worksheet-tools.css?v=bank-20261015j">
   <link rel="stylesheet" href="./typography.css?v=bank-20260924a">
-  <link rel="stylesheet" href="./four-up-print.css?v=20261208-ilpum">
+  <link rel="stylesheet" href="./four-up-print.css?v=20261203-fixed">
+  <link rel="stylesheet" href="./source-4-1-simhwa-originals-u6a.css?v=20261209-u6a1">
+  <link rel="stylesheet" href="./source-4-1-simhwa-originals-u6b.css?v=20261209-u6b1">
+  <link rel="stylesheet" href="./source-4-1-simhwa-originals-u6c.css?v=20261209-u6c1">
+  <link rel="stylesheet" href="./source-4-1-simhwa-originals-u6d.css?v=20261209-u6d1">
+  <link rel="stylesheet" href="./source-4-1-simhwa-originals-u6e.css?v=20261209-u6e1">
+  <link rel="stylesheet" href="./source-4-1-simhwa-originals-u6f.css?v=20261209-u6f1">
   <link rel="stylesheet" href="../testbank/testbank.css?v=20261202-fold">
   <script src="../data.js"></script>
   <script src="../student-access-policy.js"></script>
@@ -27,7 +33,6 @@
         <li><b>2</b><span>문제 검토</span></li>
       </ol>
     </header>
-
     <main class="bank-layout" id="bankLayout" aria-label="황소 초등 문제은행">
       <section class="selection-panel" aria-label="학습지 종류와 범위 선택">
         <header class="selection-head">
@@ -37,7 +42,6 @@
           </div>
           <p id="bankIntro">원본 심화 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.</p>
         </header>
-
         <div class="semester-filter">
           <div class="filter-caption">학년</div>
           <div class="segmented grade-segments" id="gradeFilter" role="group" aria-label="학년 필터">
@@ -57,7 +61,6 @@
           <div class="filter-caption">함께 고르기</div>
           <div class="semester-chips" id="semesterPicker" role="group" aria-label="여러 학년·학기를 함께 보기"></div>
         </div>
-
         <div class="selector-layout">
           <section class="tree-pane" id="catalogPanel" aria-label="학년·학기, 대단원, 소단원, 유형 목록">
             <header class="tree-pane-head">
@@ -65,8 +68,8 @@
                 <h3>단원과 세부 유형</h3>
               </div>
               <label class="tree-search" for="typeSearchInput">
-                <span class="sr-only">소단원과 유형 검색</span>
-                <input id="typeSearchInput" class="input-text" type="search" placeholder="소단원·유형 검색">
+                <span class="sr-only">문항 번호 또는 유형명 검색. 여러 번호는 쉼표로 구분</span>
+                <input id="typeSearchInput" class="input-text" type="search" placeholder="번호·유형명 (예 7, 12, 18)">
               </label>
             </header>
             <div class="tree-tools">
@@ -81,69 +84,45 @@
             <div class="type-tree" id="typeList" aria-live="polite"></div>
             <div class="catalog-empty" id="catalogEmpty" hidden>조건에 맞는 유형이 없습니다.</div>
           </section>
-
-          <aside class="composition-pane" id="workspacePanel" aria-label="문제 구성 설정">
+          <aside class="composition-pane" id="workspacePanel" aria-label="학습지 구성 설정">
             <header class="composition-head">
-              <span class="panel-kicker">문제 구성</span>
-              <h3>선택한 유형</h3>
+              <span class="panel-kicker">학습지 만들기</span>
+              <h3>학습지 구성</h3>
             </header>
+            <div class="composition-config" aria-label="학습지 문항 구성">
+              <p class="composition-sentence"><span class="composition-step">1)</span><span>대상 문제의 원본 문제</span><label class="sr-only" for="compositionOriginalCount">원본 문제 개수</label><select id="compositionOriginalCount" class="input-select"><option value="1" selected>1</option><option value="0">0</option></select><span>개와</span></p>
+              <p class="composition-sentence"><span class="composition-step">2)</span><span>유사문제</span><label class="sr-only" for="compositionSimilarCount">유사문제 개수</label><select id="compositionSimilarCount" class="input-select"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="100">100</option><option value="150">150</option></select><span>개로 학습지를 만듭니다.</span></p>
+              <p class="composition-sentence"><span class="composition-step">3)</span><span>유사문제 난이도는</span><label class="sr-only" for="compositionDifficulty">유사문제 난이도</label><select id="compositionDifficulty" class="input-select"><option value="-1">더 쉽게</option><option value="0" selected>그대로</option><option value="1">더 어렵게</option></select><span>출제합니다.</span></p>
+            </div>
+            <p id="compositionNotice" class="composition-notice" role="status" aria-live="polite" hidden></p>
+            <details class="difficulty-support-details" id="difficultySupportDetails">
+              <summary>난이도 변경 지원 현황</summary>
+              <p>생성기가 실제로 바꾸는 유형만 지원으로 셉니다. 지원하지 않는 유형은 그대로 출제합니다.</p>
+              <div id="difficultySupportStats" aria-live="polite">학년·학기·책별 지원 현황을 확인하려면 여기를 여세요.</div>
+            </details>
             <div class="selection-metrics" aria-label="선택 요약">
-              <div><span>유형</span><strong id="selectedTypeSummary">0개</strong></div>
-              <div><span>문항</span><strong id="selectedQuestionSummary">0문항</strong></div>
+              <div><span>선택한 유형</span><strong id="selectedTypeSummary">0개</strong></div>
+              <div><span>예상 문항</span><strong id="selectedQuestionSummary">0문항</strong></div>
             </div>
-
-            <div class="field-group count-field">
-              <div class="field-label">문항 수</div>
-              <div class="count-control">
-                <div class="count-presets" role="group" aria-label="문항 수 빠른 선택">
-                  <button type="button" data-count="8">8</button>
-                  <button type="button" data-count="12" class="is-active">12</button>
-                  <button type="button" data-count="20">20</button>
-                  <button type="button" data-count="25">25</button>
-                  <button type="button" data-count="30">30</button>
-                  <button type="button" data-count="40">40</button>
-                  <button type="button" data-count="50">50</button>
-                  <button type="button" data-count="75">75</button>
-                  <button type="button" data-count="100">100</button>
-                </div>
-                <label class="count-range" for="questionCountRange"><span class="sr-only">문항 수 슬라이더</span><input id="questionCountRange" type="range" min="1" max="150" step="1" value="12"><span class="count-range-scale" aria-hidden="true"><i>1</i><i>150</i></span></label>
-                <label class="count-input" for="questionCountInput"><span>직접 입력</span><input id="questionCountInput" class="input-number" type="number" min="1" max="150" step="1" value="12"></label>
-              </div>
-            </div>
-
-            <div class="field-group">
-              <span class="field-label">심화 문제 변형 단계</span>
-              <div class="segmented" id="difficultyFilter" role="group" aria-label="심화 문제 변형 단계">
-                <button type="button" class="segment" data-difficulty="-1">심화 쉬움</button>
-                <button type="button" class="segment is-active" data-difficulty="0">심화 기준</button>
-                <button type="button" class="segment" data-difficulty="1">심화 어려움</button>
-              </div>
-              <label class="mix-toggle" for="difficultyMixToggle"><input id="difficultyMixToggle" type="checkbox"><span>여러 난이도 섞기</span></label>
-            </div>
-
             <label class="field-group" for="studentNameInput">
               <span class="field-label">학생 이름</span>
               <input id="studentNameInput" class="input-text" type="text" maxlength="20" placeholder="로그인 이름 자동 입력" readonly aria-readonly="true">
             </label>
-
             <label class="switch-row" for="watermarkToggle">
               <span>이름 워터마크</span>
               <input id="watermarkToggle" type="checkbox" checked>
             </label>
-
             <div class="selected-types" id="selectedTypeList"></div>
           </aside>
         </div>
-
         <footer class="selection-footer">
-          <div class="selection-total"><span>선택한 유형</span><strong id="selectedTypeCount">0개</strong><i></i><span>생성 문항</span><strong id="selectedQuestionCount">0문항</strong></div>
+          <div class="selection-total"><span>선택한 유형</span><strong id="selectedTypeCount">0개</strong><i></i><span>예상 문항</span><strong id="selectedQuestionCount">0문항</strong></div>
           <p id="selectionCapacityNotice" class="selection-capacity-notice" role="status" aria-live="polite" hidden></p>
           <button id="mobileSettingsButton" class="mobile-settings-button" type="button">문제 설정</button>
           <button id="generateButton" class="primary-button generate-button" type="button">문제 구성하기 →</button>
         </footer>
       </section>
     </main>
-
     <section class="worksheet" id="worksheet" hidden>
       <div class="worksheet-toolbar">
         <button id="backButton" class="secondary-button" type="button">← 유형 다시 선택</button>
@@ -168,7 +147,7 @@
       <div class="review-layout">
         <aside class="review-sidebar" aria-label="선택한 문제 목록">
           <header class="worksheet-head">
-            <div><span>G-FIELD 편입·승급</span><h2 id="worksheetTitle">맞춤 유사문제</h2><p id="worksheetMeta"></p></div>
+            <div><span>G-FIELD 편입·승급</span><h2 id="worksheetTitle">맞춤 유사문제</h2><p id="worksheetMeta"></p><p id="worksheetCompositionNotice" class="worksheet-composition-notice" role="status" aria-live="polite" hidden></p></div>
             <dl><div><dt>이름</dt><dd id="worksheetStudent"></dd></div></dl>
           </header>
           <section class="review-selected">
@@ -185,7 +164,6 @@
         </section>
       </div>
     </section>
-
     <section id="solutionViewer" class="solution-viewer" hidden aria-labelledby="solutionViewerTitle">
       <div class="solution-viewer-backdrop" data-solution-viewer-close></div>
       <div class="solution-viewer-dialog" role="dialog" aria-modal="true" aria-labelledby="solutionViewerTitle" tabindex="-1">
@@ -208,22 +186,22 @@
       </div>
     </section>
   </div>
-
-  <script defer src="./source-inventory-4-1.js?v=20261208-ilpum"></script>
+  <script defer src="./source-inventory-4-1.js?v=20261208-sim5"></script>
   <script defer src="./source-inventory-4-2-quadrilateral.js?v=bank-20260922d"></script>
-  <script defer src="./curriculum.js?v=20261128-hw45"></script>
-  <script defer src="./source-lower-release-20261122-registry.js?v=20261122b"></script>
+  <script defer src="./curriculum.js?v=20261203-parallel"></script>
+  <script defer src="./source-lower-release-20261122-registry.js?v=20261208-u5e24"></script>
   <script defer src="./source-lower-release-20261122.js?v=20261122b"></script>
   <script defer src="./source-lock-reasons-20261122.js?v=20261122b"></script>
-  <script defer src="./generators.js?v=20261208-ilpum"></script>
+  <script defer src="./generators.js?v=20261210-solid1"></script>
   <script defer src="./source-4-2-perpendicular-parallel.js?v=20261202-silryeok"></script>
   <script defer src="./source-4-2-parallel-angle.js?v=bank-20260924a"></script>
   <script defer src="./source-4-2-parallel-angle-chain-one.js?v=20261124-label-clear"></script>
   <script defer src="./source-4-2-parallel-angle-chain-two-mission3.js?v=bank-20260924a"></script>
+  <link rel="stylesheet" href="./source-difficulty-r02.css?v=20261203-r02-geometry">
   <link rel="stylesheet" href="./print-typography.css?v=20261126-print-serif4">
   <script defer src="./source-4-2-u3-original.js?v=20261122i"></script>
   <script defer src="./source-4-2-u4-b-original.js?v=20261202-silryeok"></script>
-  <script defer src="./source-4-1-original.js?v=20261122b"></script>
+  <script defer src="./source-4-1-original.js?v=20261208-u5e24"></script>
   <script defer src="./source-4-2-u4-c-original.js?v=20261202-silryeok"></script>
   <script defer src="./source-4-2-u4-a-original.js?v=20261122b"></script>
   <script defer src="./source-4-2-a-original.js?v=20261202-silryeok"></script>
@@ -234,8 +212,9 @@
   <script defer src="./grade4-only.js?v=20261202-fold"></script>
   <script defer src="./bank-access-open.js?v=20261129-sync"></script>
   <script defer src="./math-notation.js?v=20261202-silryeok"></script>
-  <script defer src="./identity.js?v=identity-20260824a"></script>
+  <script defer src="./math-render.js?v=20261207-shared"></script>
   <script defer src="./figure-kit.js?v=20261208-ilpum"></script>
+  <script defer src="./identity.js?v=identity-20260824a"></script>
   <script defer src="./source-4-1-silryeok-pool-u1.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-silryeok-pool-u2a.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-silryeok-pool-u2b.js?v=20261208-ilpum"></script>
@@ -243,6 +222,10 @@
   <script defer src="./source-4-1-silryeok-pool-u4.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-silryeok-pool-u5.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-silryeok-pool-u6.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-originals-u1.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-originals-u3.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-originals-u6.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-originals-u245.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-2-silryeok-pool-u1.js?v=20261202-silryeok"></script>
   <script defer src="./source-4-2-silryeok-pool-u2.js?v=20261202-silryeok"></script>
   <script defer src="./source-4-2-silryeok-pool-u3.js?v=20261202-silryeok"></script>
@@ -250,48 +233,55 @@
   <script defer src="./source-4-2-silryeok-pool-u4b.js?v=20261202-silryeok"></script>
   <script defer src="./source-4-2-silryeok-pool-u5.js?v=20261202-silryeok"></script>
   <script defer src="./source-4-2-silryeok-pool-u6.js?v=20261202-silryeok"></script>
-  <script defer src="./source-4-1-silryeok-originals-u1.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-originals-u3.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-originals-u6.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-originals-u245.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-2-silryeok-data.js?v=20261202-silryeok"></script>
   <script defer src="./source-4-1-silryeok-data.js?v=20261208-ilpum"></script>
   <script defer src="./source-silryeok-pool-confirmed.js?v=20261202-silryeok"></script>
   <script defer src="./source-silryeok-pool-reconstructed-b.js?v=20261202-silryeok"></script>
   <script defer src="./source-4-1-silryeok.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-u6-simhwa-pool-e3.js?v=20261202-silryeok"></script>
-  <script defer src="./source-4-1-u6-simhwa-pool-e5.js?v=20261202-silryeok"></script>
+  <script defer src="./source-4-1-u6-simhwa-pool-e5.js?v=20261210-hid1"></script>
   <script defer src="./source-4-1-u6-simhwa.js?v=20261202-silryeok"></script>
+  <script defer src="./source-4-1-simhwa-originals.js?v=20261208-simorig"></script>
+  <script defer src="./source-4-1-simhwa-originals-u1a.js?v=20261209-u1a1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u1b.js?v=20261209-u1b1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u1c.js?v=20261209-u1c1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u1d.js?v=20261209-u1d1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u1e.js?v=20261209-u1e1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u1f.js?v=20261209-u1f1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u2a.js?v=20261208-simorig"></script>
+  <script defer src="./source-4-1-simhwa-originals-u2b.js?v=20261208-simorig"></script>
+  <script defer src="./source-4-1-simhwa-originals-u3a.js?v=20261208-u3b"></script>
+  <script defer src="./source-4-1-simhwa-originals-u3b.js?v=20261208-u3"></script>
+  <script defer src="./source-4-1-simhwa-originals-u4a.js?v=20261208-u4c"></script>
+  <script defer src="./source-4-1-simhwa-originals-u4b.js?v=20261209-fix1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u5.js?v=20261208-u5"></script>
   <script defer src="./number-josa.js?v=20261128-josa3"></script>
-  <script defer src="./source-figure-variety.js?v=20261202-silryeok"></script>
-  <script defer src="./source-4-1-silryeok-practice.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u2-practice.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u3-practice.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q66.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q67.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q69.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q75.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q78.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q79.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q80.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q70.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q71.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-u4-practice-q77.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-mul-practice-a.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-mul-practice-b.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-move-practice-a.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-move-practice-b.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-silryeok-hold-practice.js?v=20261208-ilpum"></script>
+  <!-- 난이도별 쉬움·어려움 묶음: 데이터 파일(source-difficulty-*.js)은 이 줄 위에, 장치는 그림 변형보다 먼저 -->
+  <script defer src="./source-difficulty-job01.js?v=20261202-j01"></script>
+  <script defer src="./source-difficulty-job02.js?v=20261202-d02"></script>
+  <script defer src="./source-difficulty-job04.js?v=20261210-hid1"></script>
+  <script defer src="./source-difficulty-job03.js?v=20261208-sol41"></script>
+  <script defer src="./source-difficulty-job05.js?v=20261202-j05"></script>
+  <script defer src="./source-difficulty-job06.js?v=20261202-j06"></script>
+  <script defer src="./source-difficulty-job07.js?v=20261202-j07"></script>
+  <script defer src="./source-difficulty-job08.js?v=20261202-j08"></script>
+  <script defer src="./source-difficulty-r01.js?v=20261203-r01"></script>
+  <script defer src="./source-difficulty-r02.js?v=20261203-r02-graphs"></script>
+  <script defer src="./source-difficulty-r02-geometry.js?v=20261203-r02-geometry"></script>
+  <script defer src="./source-difficulty-r03-parallel.js?v=20261203-r03-parallel"></script>
+  <script defer src="./source-difficulty-r03-quadrilaterals.js?v=20261203-r03-quadrilaterals"></script>
+  <script defer src="./source-difficulty-r07.js?v=20261203-r07"></script>
+  <script defer src="./source-difficulty-pools.js?v=20261203-single"></script>
+  <script defer src="./source-figure-variety.js?v=20261202-tight2"></script>
   <script defer src="./source-4-1-ilpum-data.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-fixed.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-solved.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-additional.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-ilpum-additional.js?v=20261208-sifix"></script>
   <script defer src="./source-4-1-ilpum-practice-u2.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-practice-u2-w1.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-practice-u2-w2.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-practice-u2-w3.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-practice-u2-w4.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-w2.js?v=20261208-sifix"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-w3.js?v=20261208-sifix2"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-w4.js?v=20261208-sifix2"></script>
   <script defer src="./source-4-1-ilpum-practice-u2-w5.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-practice-u2-w6.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-practice-u2-hold.js?v=20261208-ilpum"></script>
@@ -299,12 +289,8 @@
   <script defer src="./source-4-1-ilpum-practice-u3-w2.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-practice-u34-w3.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-practice-u4-w4.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-practice-u4-w5.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-practice-u4-w6.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-practice-u34-w7.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-practice-u5-w8.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-practice-u6-w9.js?v=20261208-ilpum"></script>
-  <script defer src="./source-4-1-ilpum-practice-u6-w10.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-ilpum-practice-u4-w5.js?v=20261209-fix1"></script>
+  <script defer src="./source-4-1-ilpum-practice-u4-w6.js?v=20261208-ilpum"></script><script defer src="./source-4-1-ilpum-practice-u34-w7.js?v=20261208-sifix"></script><script defer src="./source-4-1-ilpum-practice-u5-w8.js?v=20261208-ilpum"></script><script defer src="./source-4-1-ilpum-practice-u6-w9.js?v=20261208-ilpum"></script><script defer src="./source-4-1-ilpum-practice-u6-w10.js?v=20261208-sifix"></script>
   <script defer src="./source-4-1-ilpum-practice-u6-fix.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-body-u2.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-body-u35.js?v=20261208-ilpum"></script>
@@ -316,7 +302,46 @@
   <script defer src="./source-4-1-ilpum-angle-draw-similar.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum-flip-draw-similar.js?v=20261208-ilpum"></script>
   <script defer src="./source-4-1-ilpum.js?v=20261208-ilpum"></script>
-  <script defer src="./app.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-practice.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-u2-practice.js?v=20261208-s1fix"></script>
+  <script defer src="./source-4-1-silryeok-u3-practice.js?v=20261208-s2fix2"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q66.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q67.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q69.js?v=20261208-s2fix"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q75.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q78.js?v=20261208-s2fix2"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q79.js?v=20261208-s2fix2"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q80.js?v=20261208-s2fix"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q70.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q71.js?v=20261208-s2fix"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q77.js?v=20261208-s2fix"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q17.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q20.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q24.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q30.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q53.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q59.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q63.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q64.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q68.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q72.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q73.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q74.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q76.js?v=20261208-add13"></script>
+  <script defer src="./source-4-1-silryeok-mul-practice-a.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-mul-practice-b.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-move-practice-a.js?v=20261209-fix2"></script>
+  <script defer src="./source-4-1-silryeok-move-practice-b.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-silryeok-hold-practice.js?v=20261208-ilpum"></script>
+  <script defer src="./source-4-1-simhwa-originals-u6a.js?v=20261209-u6a1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u6b.js?v=20261210-u6b2"></script>
+  <script defer src="./source-4-1-simhwa-originals-u6c.js?v=20261209-u6c1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u6d.js?v=20261209-u6d1"></script>
+  <script defer src="./source-4-1-simhwa-originals-u6e.js?v=20261210-u6e3"></script>
+  <script defer src="./source-4-1-simhwa-originals-u6f.js?v=20261209-u6f1"></script>
+  <script defer src="./source-4-1-simhwa-u6f-generator.js?v=20261209-u6f1"></script>
+  <script defer src="./app.js?v=20261212-sync1"></script>
   <script defer src="../hs-auth.js?v=20261201-saved"></script>
   <script defer src="../bank-saved-store.js?v=20261208-mock"></script>
   <script defer src="./saved.js?v=20261201-saved"></script>

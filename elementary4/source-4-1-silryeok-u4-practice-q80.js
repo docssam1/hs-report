@@ -1,4 +1,4 @@
-// 4-1 실력 4단원 확인학습 80번: 오각형과 삼각형의 표시각 합.
+// 4-1 실력 4단원 확인학습 80번: 본책 96쪽 원문(세 삼각형의 표시각 ㉠~㉥).
 (() => {
   "use strict";
   const semester=window.HSE_CURRICULUM?.semesters.find(x=>x.id==="4-1");
@@ -8,38 +8,38 @@
   const id="4-1s-u2-practice-80-original";
   if(!group||!engine||group.types.some(x=>x.id===id))return;
 
-  const angle=(o,p)=>Math.atan2(p[1]-o[1],p[0]-o[0]);
-  const marked=(points,index,label,segments)=>{
-    const p=points[index],before=points[(index+points.length-1)%points.length],after=points[(index+1)%points.length];
-    const a=angle(p,before),b=angle(p,after),clockwise=(b-a+Math.PI*2)%(Math.PI*2);
-    const center=points.reduce((sum,q)=>[sum[0]+q[0]/points.length,sum[1]+q[1]/points.length],[0,0]);
-    const midClockwise=a+clockwise/2,midCounterclockwise=a-(Math.PI*2-clockwise)/2;
-    const score=mid=>Math.cos(mid)*(center[0]-p[0])+Math.sin(mid)*(center[1]-p[1]);
-    const useClockwise=score(midClockwise)>=score(midCounterclockwise),startAngle=useClockwise?a:b,endAngle=useClockwise?b:a,mid=useClockwise?midClockwise:midCounterclockwise;
-    const r=13,start=[p[0]+r*Math.cos(startAngle),p[1]+r*Math.sin(startAngle)],end=[p[0]+r*Math.cos(endAngle),p[1]+r*Math.sin(endAngle)];
-    const gap=(x,y,s)=>{const [ax,ay]=s[0],[bx,by]=s[1],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-ax-t*dx,y-ay-t*dy);};
-    let dist=36;
-    for(let d=28;d<=60;d+=2){const x=p[0]+d*Math.cos(mid),y=p[1]+d*Math.sin(mid);if(segments.every(s=>gap(x,y,s)>=13)){dist=d;break;}}
-    const lx=p[0]+dist*Math.cos(mid),ly=p[1]+dist*Math.sin(mid);
-    return `<path d="M${start[0]} ${start[1]} A${r} ${r} 0 0 1 ${end[0]} ${end[1]}" fill="none" stroke="#222" stroke-width="1.4"/><circle cx="${lx}" cy="${ly}" r="10" fill="#fff" stroke="#222" stroke-width="1"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#222">${label}</text>`;
+  /* 본책 그림을 그대로 옮긴 좌표. 세 직선이 가운데 삼각형을 만들고, 끝마다 선분으로 닫혀 작은 삼각형 셋이 된다.
+     k1·k2 위 삼각형, k3·k4 오른쪽 삼각형, k5·k6 왼쪽 아래 삼각형(각 이름 ㉠~㉥의 꼭짓점). */
+  const figure=()=>{
+    const K=window.HSE_FIGURE_KIT,D2R=Math.PI/180,sc=p=>[Math.round((p[0]*.4+6)*10)/10,Math.round((p[1]*.4+4)*10)/10];
+    const [k2,k1,k4,k3,k5,k6]=[[250,40],[522,120],[793,355],[793,635],[45,682],[290,682]].map(sc);
+    const dir=(p,q)=>(Math.atan2(p[1]-q[1],q[0]-p[0])/D2R+360)%360,at=(p,deg,len)=>K.point(p,len,deg).map(v=>Math.round(v*10)/10);
+    const line=(a,b)=>`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" fill="none" stroke="#222" stroke-width="1.3" stroke-linecap="round"/>`;
+    const inner=(v,from,to,label,r)=>K.angleMark({v,from,to,label,font:14,r});
+    const outer=(v,from,to,label,labelAt,r)=>{
+      const sweep=K.norm(to-from),e=at(v,from+sweep/2,r),dx=e[0]-labelAt[0],dy=e[1]-labelAt[1],len=Math.hypot(dx,dy);
+      return K.angleMark({v,from,to,label,font:14,r,labelAt})+`<path d="M${(labelAt[0]+dx/len*9).toFixed(1)} ${(labelAt[1]+dy/len*9).toFixed(1)}L${e[0]} ${e[1]}" fill="none" stroke="#222" stroke-width=".7"/>`;
+    };
+    return `<svg viewBox="0 0 332 286" role="img" aria-label="세 직선이 가운데 삼각형을 만들고 끝을 선분으로 이어 생긴 작은 삼각형 세 개. 여섯 각 ㉠, ㉡, ㉢, ㉣, ㉤, ㉥을 표시한 흑백 그림" style="display:block;width:min(100%,332px);height:auto;margin:8px auto">`
+      +line(k2,k3)+line(k1,k6)+line(k5,k4)+line(k2,k1)+line(k3,k4)+line(k5,k6)
+      +inner(k1,dir(k1,k2),dir(k1,k6),"㉠",15)
+      +outer(k2,dir(k2,k3),dir(k2,k1),"㉡",[k2[0]-6,k2[1]+48],22)
+      +inner(k3,dir(k3,k4),dir(k3,k2),"㉢",21)
+      +inner(k4,dir(k4,k5),dir(k4,k3),"㉣",16)
+      +outer(k5,dir(k5,k6),dir(k5,k4),"㉤",[k5[0]+8,k5[1]-38],24)
+      +outer(k6,dir(k6,k1),dir(k6,k5),"㉥",[k6[0]+36,k6[1]-28],15)
+      +`</svg>`;
   };
-  const pentagon=[[80,46],[195,28],[270,105],[226,218],[92,190]];
-  const triangle=[[105,258],[175,78],[356,188]];
-  const path=points=>`M${points.map(p=>p.join(" ")).join(" L")} Z`;
-  const segmentsOf=points=>points.map((p,i)=>[p,points[(i+1)%points.length]]);
-  const segments=[...segmentsOf(pentagon),...segmentsOf(triangle)];
-  const marks=[...pentagon.map((_,i)=>marked(pentagon,i,["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ"][i],segments)),...triangle.map((_,i)=>marked(triangle,i,["ㅂ","ㅅ","ㅇ"][i],segments))].join("");
-  const svg=`<svg viewBox="0 0 420 300" role="img" aria-label="오각형의 다섯 내각과 삼각형의 세 내각, 모두 여덟 각을 표시한 흑백 도형" style="display:block;width:min(100%,380px);height:auto;margin:8px auto"><rect x="0" y="0" width="420" height="300" fill="#fff"/><path d="${path(pentagon)}" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/><path d="${path(triangle)}" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>${marks}</svg>`;
-  const result={prompt:`다음 그림과 같은 도형에서 각 ㄱ, 각 ㄴ, 각 ㄷ, 각 ㄹ, 각 ㅁ, 각 ㅂ, 각 ㅅ, 각 ㅇ의 크기의 합은 몇 도인가?<br>${svg}`,answer:"720°",solution:"표시된 각 가운데 다섯 각은 오각형의 내각이므로 그 합은 (5−2)×180°=540°입니다. 나머지 세 각은 삼각형의 내각이므로 그 합은 180°입니다. 따라서 여덟 각의 합은 540°+180°=720°입니다."};
+  const result={prompt:`다음 그림과 같은 도형에서 각 ㉠, 각 ㉡, 각 ㉢, 각 ㉣, 각 ㉤, 각 ㉥의 크기의 합은 몇 도인가?<br>${figure()}`,answer:"360°",solution:"세 직선이 만나 가운데에 삼각형이 생깁니다. 작은 삼각형 하나에서 표시한 두 각의 합은 180°에서 나머지 한 각을 뺀 크기이고, 나머지 한 각은 가운데 삼각형의 한 각과 마주 보는 각(맞꼭지각)이라 크기가 같습니다. 작은 삼각형 세 개의 각의 합은 180°×3=540°이고, 마주 보는 세 각의 합은 가운데 삼각형의 세 각의 합 180°입니다. 따라서 ㉠+㉡+㉢+㉣+㉤+㉥=540°−180°=360°입니다."};
   const type={
     id,number:80,typeNumber:80,book:"silryeok",sourceTier:"silryeok",
-    name:"오각형과 삼각형의 표시각 합",label:"오각형과 삼각형의 표시각 합",
+    name:"세 삼각형의 표시각 합",label:"세 삼각형의 표시각 합",
     sourceItemId:id,sourceItemLabel:"확인학습 80번",sourceSection:"practice",
-    sourcePdfPage:96,sourcePrintedPage:96,sourceVerified:true,publisherKeyVerified:true,
-    sourceMeta:{answerPdfPage:31,questionNumber:80,matchBasis:"실력 본책 PDF p.96의 문제 교체 후 도형·여덟 표시각 및 답지 PDF p.31의 720° 직접 대조"},
+    sourcePdfPage:96,sourcePrintedPage:96,sourceVerified:true,publisherKeyVerified:false,
+    sourceMeta:{answerPdfPage:31,questionNumber:80,matchBasis:"실력 본책 PDF p.96의 ㉠~㉥ 원문 대조(답지 PDF p.31은 「문제 교체」된 다른 문제라 답 대조 불가)"},
     generatorKey:"silryeok41U4Practice80",generationMode:"fixed-verified-pool",
     implementationStatus:"fixed-verified-pool",reviewLocked:false,
-    reviewReason:"표시된 여덟 각을 오각형의 다섯 내각과 삼각형의 세 내각으로 나누면 (5−2)×180°+180°=720°입니다.",
+    reviewReason:"본책 p.96의 80번은 각 ㉠~㉥의 합을 묻습니다. 답지 PDF p.31의 80번은 ‘문제 교체’ 표시가 있는 여덟 각 문제(720°)라 본책 원문에는 적용하지 않았습니다. 본책 기준으로 독립 계산한 360°(같은 문제인 일품 31쪽 Mission 2의 답과 같음)로 연결하고 출판사 답 확인은 false로 남깁니다.",
     difficultyBand:0,verifiedVariantCount:1,verifiedVariantTarget:1,
     sameForAllDifficulties:true,automaticGrading:true,answerVisualRequired:false,
     answerVisualStatus:"not-required",independentAnswerVerified:true
@@ -48,6 +48,6 @@
   const oldKey=engine.generatorKey.bind(engine),oldGenerate=engine.generate.bind(engine);
   engine.generatorKey=candidate=>candidate?.id===id?type.generatorKey:oldKey(candidate);
   engine.generate=(candidate,...args)=>candidate?.id===id?{...result,typeId:id,sourceItemId:id,sourceExact:true,
-    publisherAnswerVerified:true,officialAnswerVerified:true,independentAnswerVerified:true,
+    publisherAnswerVerified:false,officialAnswerVerified:false,independentAnswerVerified:true,
     generationMode:"fixed-verified-pool",verifiedPoolIndex:0,verifiedVariantCount:1,verifiedVariantTarget:1}:oldGenerate(candidate,...args);
 })();

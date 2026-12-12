@@ -127,6 +127,9 @@
       };
     } });
 
+  /* 본책처럼 「오른쪽 모양」은 지문 오른쪽에 둔다 */
+  const beside = (text, fig, w) => `<div style='display:flex;align-items:flex-start;justify-content:space-between;gap:14px'><span>${text}</span><span style='flex:0 0 ${w}px'>${fig}</span></div>`;
+
   /* ===== 9 ===== */
   const opWord = (dir, deg, cnt) => `${dir === "cw" ? "시계" : "시계 반대"} 방향으로 ${deg}°만큼 ${cnt}번 돌리기`;
   data.push({ n: 9, name: "돌려서 처음 모양과 같아지는 방법 찾기", page: 117, keyPage: 62,
@@ -141,7 +144,7 @@
       const lines = opts.map((o, i) => `${KI[i]} ${opWord(...o)}`);
       const detail = opts.map((o, i) => `${KI[i]}은 ${o[0] === "cw" ? "시계" : "시계 반대"} 방향으로 ${o[1]}°×${o[2]}=${o[1] * o[2]}°${o[1] * o[2] % 360 === 0 ? "로 한 바퀴의 배수입니다" : "만큼 돌린 것입니다"}.`);
       return {
-        prompt: `오른쪽 모양을 움직여서 처음 모양과 같게 만들 수 있는 방법을 찾아 기호를 써라.<br>${svgL}${boxOpt(lines)}`,
+        prompt: `${beside("오른쪽 모양을 움직여서 처음 모양과 같게 만들 수 있는 방법을 찾아 기호를 써라.", svgL, 86)}${boxOpt(lines)}`,
         answer: KI[ans],
         solution: `처음 모양과 같게 되는 방법을 찾습니다. 돌린 각도가 360°의 배수이면 처음 모양과 같아집니다. ${detail.join(" ")} 한 바퀴(360°)의 배수만큼 돌린 것은 ${KI[same.indexOf(true)]}뿐입니다. 따라서 답은 ${KI[ans]}입니다.`
       };
@@ -158,12 +161,13 @@
         const Lp = [[0, 0], [4, 0], [4, 2], [2, 2], [2, 4], [0, 4]], notch = [[2, 2], [4, 2], [4, 4], [2, 4]];
         return `<polygon points='${f(Lp)}' fill='${SHADE}' stroke='${INK}' stroke-width='1.6' stroke-linejoin='round'/><polygon points='${f(notch)}' fill='#fff' stroke='${INK}' stroke-width='1.6' stroke-linejoin='round'/><polygon points='${f(T10[t])}' fill='#fff' stroke='${INK}' stroke-width='1.4' stroke-linejoin='round'/>`;
       };
-      let b = shape("", 8, 14, 104);
-      ops.forEach((op, i) => { const col = i % 3, row = Math.floor(i / 3), x = 168 + col * 96, y = 8 + row * 84; b += txt(x - 22, y + 36, CIRCLED[i], { s: 16 }) + shape(op, x, y, 64); });
+      const base = mk(110, 110, "기준 모양", shape("", 3, 3, 104));
+      let b = "";
+      ops.forEach((op, i) => { const col = i % 3, row = Math.floor(i / 3), x = 36 + col * 96, y = 8 + row * 84; b += txt(x - 22, y + 36, CIRCLED[i], { s: 16 }) + shape(op, x, y, 64); });
       const mirror = ops.findIndex(o => o === "H" || o === "V");
       const parts = ops.map((o, i) => `${CIRCLED[i]}은 ${OPNAME[o]}입니다.`);
       return {
-        prompt: `다음 중 오른쪽 모양을 돌리기 하여 나올 수 있는 모양이 아닌 것은 어느 것인가?<br>${mk(470, 178, "왼쪽에 기준 모양이 있고 오른쪽에 번호가 붙은 다섯 개의 모양이 있는 그림", b)}`,
+        prompt: `${beside("다음 중 오른쪽 모양을 돌리기 하여 나올 수 있는 모양이 아닌 것은 어느 것인가?", base, 110)}${mk(300, 178, "번호가 붙은 다섯 개의 모양", b).replace("<svg ", "<svg data-board-target ")}`,
         answer: CIRCLED[mirror],
         solution: `돌리기 하여 나올 수 없는 모양을 찾습니다. 돌리기를 하면 모양의 크기와 안쪽 배치는 그대로이고 방향만 달라집니다. ${parts.join(" ")} 뒤집은 모양은 돌리기로 만들 수 없습니다. 따라서 답은 ${CIRCLED[mirror]}입니다.`
       };

@@ -1,0 +1,77 @@
+[data-r02-graph-figure] .graph-scale-note {
+  color: #222;
+}
+
+.line-chart[data-r02-graph] text {
+  fill: #222;
+}
+
+.line-chart[data-r02-graph] .chart-grid {
+  stroke: #d7d7d7;
+}
+
+.line-chart[data-r02-graph] .chart-axis {
+  stroke: #555;
+}
+
+.line-chart[data-r02-graph] .chart-line-0 {
+  stroke: #242424;
+}
+
+.line-chart[data-r02-graph] .chart-line-1,
+.line-chart[data-r02-graph] .chart-line-weight-thin {
+  stroke: #626262;
+}
+
+.line-chart[data-r02-graph] .chart-line.chart-line-1:not(.chart-line-weight-thick, .chart-line-weight-thin) {
+  stroke-dasharray: 5 3;
+}
+
+.line-chart[data-r02-graph] .chart-line-2 {
+  stroke: #3b3b3b;
+}
+
+.line-chart[data-r02-graph] .chart-line.chart-line-2 {
+  stroke-dasharray: 6 2 1 2;
+}
+
+.line-chart[data-r02-graph] .chart-point {
+  stroke: #fff;
+}
+
+.line-chart[data-r02-graph] .chart-point.chart-line-0 {
+  fill: #242424;
+}
+
+.line-chart[data-r02-graph] .chart-point.chart-line-1,
+.line-chart[data-r02-graph] .chart-point.chart-line-weight-thin {
+  fill: #626262;
+}
+
+.line-chart[data-r02-graph] .chart-point.chart-line-2 {
+  fill: #3b3b3b;
+}
+
+.line-chart[data-r02-graph] .chart-line-weight-thick {
+  stroke: #242424;
+}
+
+.line-chart[data-r02-graph] .chart-point.chart-line-weight-thick {
+  fill: #242424;
+}
+
+@media print {
+  #problemView .print-page--four-up .question-item[data-type-id] .graph-figure svg[data-r02-graph] .chart-unit {
+    transform: none;
+  }
+
+  #problemView .print-page--four-up .question-item[data-type-id="4-2-u5-t2-8"] .graph-figure svg[data-r02-graph] .chart-tick {
+    font-size: 9px;
+  }
+}
+
+@media print {
+  svg[data-r02-geometry].source42-pac1 text:is(.pa-name, .pa-value, .pa-target) {
+    font-size: 26px;
+  }
+}

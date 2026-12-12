@@ -4,6 +4,15 @@
 > 사이트: https://hs.gfieldacademy.net  
 > 레포: docssam1/hs-report (GitHub Pages, main 브랜치)
 
+> **2026-12-12 — 4학년 유사문제 은행을 lete-on 12-12판(학습지 구성 화면)으로 맞춤, 테스트 문제은행은 이전 app.js로 고정** (Claude Code / Opus 5.5, 클라우드) — 브랜치 `claude/elementary4-sync-20261212`.
+> - 원본: docssam1/lete-on `hselementary/question-bank` 6eb4fe3e1(`elementary4/.source-commit`). 이전 기준 046842c34f.
+> - 옮긴 것: 4학년·공통 파일 81개(새 57·갱신 24). 학습지 구성(원본 문제 0/1 + 유사문제 개수 + 유사문제 난이도), 난이도별 쉬움·어려움 묶음(`source-difficulty-*.js`), `math-render.js`, 4-1 심화 원문(`source-4-1-simhwa-originals*`), 실력 4단원 연습문항, 일품 연습문항 갱신. generators.js는 3자 병합(충돌 없음).
+> - elementary4/app.js는 lete-on 판에 자료실 연결만 덧붙였다: `HSE_BANK_APP`(snapshot v2·preview·restore)·`hse-bank-app-ready` 알림·시드 다시 쓰기(`pendingSeed`·`state.lastSeed`). 예전(v1) 저장본은 생성 방식이 바뀌어 같은 숫자로 다시 열 수 없고, 같은 유형으로 새 숫자를 만든다.
+> - index.html은 lete-on 판에서 5·6학년 파일·승인번호 창·`config.js`·`bank-access.*`를 빼고 자료실 부분(gate.js, grade4-only.js, bank-access-open.js, saved.js, hover.js, 「← 자료실」, G-FIELD 표시)을 넣었다.
+> - 그대로 둔 자료실 사본: `print-typography.css`(글꼴 경로), `source-silryeok-pool-confirmed.js`(6-1 항목 뺀 사본), gate.js·grade4-only.js·bank-access-open.js·saved.js·hover.js.
+> - testbank/: 새 화면에는 문항 수·난이도 버튼 칸이 없어, 이전 elementary4/app.js를 `testbank/bank-app.js`로 고정해 bank.js가 그것을 불러온다. 공유 파일(styles.css·four-up-print.css·generators.js·source-inventory-4-1.js) 토큰만 올렸다.
+> - 아직 안 고친 것: `qa/elementary4-browser-validate.js`·`qa/bank-saved-worksheets-browser-validate.js`는 예전 문항 수 칸(`#questionCountInput`)을 써서 elementary4 쪽은 새 화면에 맞게 고쳐야 한다.
+
 > **2026-12-02 — 4학년 유사문제 은행에 실력 교재 추가(심화·실력 고르기), 초등 문제은행 12-01판으로 맞춤** (Claude Code / Fable 5.2, Mac) — 로컬 작성·실행 검증까지. 커밋·게시 여부는 git log로 확인.
 > - 원본: docssam1/lete-on `hselementary/question-bank` 046842c34f(`elementary4/.source-commit`). 이전 기준 74520d176.
 > - 옮긴 것: 교재 고르기 칸(심화/실력)과 실력 유형(4-1 329개, 4-2 308개: `source-4-*-silryeok-pool-u*.js`·`-data.js`·`source-4-1-silryeok.js`·`source-silryeok-pool-confirmed.js`·`-reconstructed-b.js`), 심화 4-1 6단원 개념탐구 3·5 원문 바로잡기(`source-4-1-u6-simhwa*.js`), 4학년 그림 원본 대조 수정(generators.js·4-2 원문 생성기 4개·styles.css·problem-hint-policy.js), 비슷한 문항 그림 돌리기·뒤집기(`source-figure-variety.js`).

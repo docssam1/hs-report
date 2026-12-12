@@ -1,0 +1,158 @@
+@font-face {
+  font-family: "Noto Serif KR";
+  src: url("../../fields-classic/question-bank/assets/fonts/noto-serif-kr-korean-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7AF;
+}
+
+@font-face {
+  font-family: "Noto Serif KR";
+  src: url("../../fields-classic/question-bank/assets/fonts/noto-serif-kr-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+2070-218F;
+}
+
+.simhwa-u6f-original {
+  color: #222;
+  font-family: inherit;
+}
+
+.simhwa-u6f-original .u6f-p {
+  margin: 0 0 8px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.simhwa-u6f-original .u6f-concept-box {
+  max-width: 780px;
+  margin: 4px auto;
+  border: 1px solid #555;
+}
+
+.simhwa-u6f-original .u6f-concept-head {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  border-bottom: 1px solid #777;
+}
+
+.simhwa-u6f-original .u6f-concept-head > b {
+  padding: 4px 7px;
+  font-weight: 600;
+}
+
+.simhwa-u6f-original .u6f-concept-head > b:first-child {
+  background: #e6e6e6;
+}
+
+.simhwa-u6f-original .u6f-concept-body {
+  padding: 8px 10px;
+}
+
+.simhwa-u6f-original .u6f-figure {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 8px auto;
+  overflow: visible;
+}
+
+.simhwa-u6f-original .u6f-card {
+  fill: #fff;
+  stroke: #555;
+  stroke-width: 1.25;
+}
+
+.simhwa-u6f-original .u6f-card-inner {
+  fill: none;
+  stroke: #777;
+  stroke-width: .8;
+  stroke-dasharray: 2 2;
+}
+
+.simhwa-u6f-original .u6f-card-label {
+  fill: #222;
+  font-size: 18px;
+}
+
+.simhwa-u6f-original .u6f-card-dot {
+  fill: #222;
+  font-size: 23px;
+}
+
+.simhwa-u6f-original .u6f-inline-cards {
+  white-space: nowrap;
+}
+
+.simhwa-u6f-original .u6f-inline-card {
+  display: inline-block;
+  width: 1.08em;
+  height: 1.28em;
+  margin: 0 .035em;
+  vertical-align: -.28em;
+}
+
+.simhwa-u6f-original .u6f-inline-outer {
+  fill: #fff;
+  stroke: #555;
+  stroke-width: 1.2;
+}
+
+.simhwa-u6f-original .u6f-inline-inner {
+  fill: none;
+  stroke: #777;
+  stroke-width: .8;
+  stroke-dasharray: 2 2;
+}
+
+.simhwa-u6f-original .u6f-inline-label {
+  fill: #222;
+  font-size: 25px;
+}
+
+.simhwa-u6f-original .u6f-seq-box {
+  fill: #fff;
+  stroke: #444;
+  stroke-width: .9;
+}
+
+.simhwa-u6f-original .u6f-seq-digit,
+.simhwa-u6f-original .u6f-seq-mark {
+  fill: #222;
+  font-size: 16px;
+}
+
+@media print {
+  .print-page .question-prompt .simhwa-u6f-original {
+    color: #191511;
+    font-family: "Noto Serif KR", "Batang", serif;
+    font-size: 10.5pt;
+    font-weight: 400;
+  }
+
+  .print-page .question-prompt .simhwa-u6f-original .u6f-p {
+    margin: 0 0 5pt;
+    line-height: 1.55;
+  }
+
+  .print-page .question-prompt .simhwa-u6f-original .u6f-inline-card {
+    display: inline-block !important;
+    width: 1.08em !important;
+    height: 1.28em !important;
+    max-width: none !important;
+    max-height: none !important;
+    vertical-align: -.28em !important;
+  }
+
+  .print-page .question-prompt .simhwa-u6f-original svg text {
+    font-family: "Noto Serif KR", "Batang", serif;
+  }
+
+  .print-page .question-prompt .simhwa-u6f-original .u6f-concept-head {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+}
