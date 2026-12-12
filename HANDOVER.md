@@ -8,7 +8,7 @@
 > - 시험지: `materials/daily_41_u3_12`(1,2차시, 8문항)·`daily_41_u3_34`(3,4차시, 10문항), 각 2쪽 JPG(pdftoppm 200dpi). data.js 「승급과정 문제은행」 2단원 3,4차시 다음에 넣음. 1,2차시 영상은 LEVEL UP 심화 4-1-3 영상의 22:20부터(`?t=1340`, 끝 시각은 링크로 못 정함).
 > - `upgrade-bank/data/upgrade41.json` 2.3.0: 소스 51개(+18). 12문항은 4학년 은행(elem4) 유형 연결, 6문항은 새 규칙 생성기(`u3-12-q2/q7/q8`, `u3-34-q1/q2/q5`), 3,4차시 10번은 1단원 `g_u2_1`과 같은 유형이라 재사용(`u3-34-q10`).
 > - 3,4차시 7~9번은 2단원(각도) 유형이라 elem4의 4-1-u2 항목에 연결했다. 단원 메뉴에서는 시험지를 따라 3단원 아래에 보인다.
-> - 검사: `qa/upgrade41-generator-validate.cjs` 48조합 통과(새 6유형도 문제 글에서 정답 재계산). 브라우저 검사 `qa/upgrade-bank-unit-test-browser-validate.js`는 51유형·3단원으로 고쳤으나 이 환경에서는 못 돌림. `qa/upgrade41-unit-test-validate.cjs`는 이 변경 전 main에서도 1단원 1·2번 검사가 실패한다(4학년 은행 12-12 맞춤 뒤 문제 글 형식 변화로 보임, 미수정).
+> - 검사: `qa/upgrade41-generator-validate.cjs` 48조합 통과(새 6유형도 문제 글에서 정답 재계산). 브라우저 검사 `qa/upgrade-bank-unit-test-browser-validate.js`는 51유형·3단원으로 고쳤으나 이 환경에서는 못 돌림. `qa/upgrade41-unit-test-validate.cjs`는 이 변경 전 main에서도 1단원 1·2번에서 실패했다. 4학년 은행 12-12판이 수 끝자리에 따라 조사를 '를'·'가'로 쓰는데 검사가 '을'·'이'만 읽었기 때문이라 검사 쪽을 고쳤다(생성기는 그대로, 10,800문제 통과).
 > - 정답 값은 공개 파일·커밋에 적지 않았다.
 
 > **2026-12-12 — 4학년 유사문제 은행을 lete-on 12-12판(학습지 구성 화면)으로 맞춤, 테스트 문제은행은 이전 app.js로 고정** (Claude Code / Opus 5.5, 클라우드) — 브랜치 `claude/elementary4-sync-20261212`.
