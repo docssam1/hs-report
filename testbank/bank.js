@@ -53,6 +53,7 @@
     return {
       version: data.version, levels: [{ id: 'simwha', label: '같은 수준', rank: 1 }],
       startCollapsed: true,
+      perTypeCount: 3,
       difficultyLabels: { '-1': '낮춰서', '0': '같은 수준', '1': '높여서' }, bankName: '테스트 문제은행', subunitCaption: '시험지', showBand: false,
       emptySelection: '왼쪽 시험지 목록에서 번호(유형)를 선택하세요.',
       semesters: [{ id: '4-1', label: '4학년 1학기', grade: 4, term: 1, units: units }]
@@ -80,7 +81,7 @@
       generatorKey: function (type) { return type.generatorKey || ''; },
       generate: function (type, rank, offset, seed) { return make(type.source, offset, seed); }
     };
-    return load('./bank-app.js?v=20261212-e4freeze').then(function () {
+    return load('./bank-app.js?v=20261212-pertype').then(function () {
       /* app.js가 이름 칸을 채운 뒤에 자료실 로그인 이름을 다시 넣는다 */
       if (root.GFIELD_ELEM4_GATE) root.GFIELD_ELEM4_GATE.start();
       return load('./hover.js?v=20261128a');
