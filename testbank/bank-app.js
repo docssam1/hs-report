@@ -145,6 +145,8 @@
     selected: new Set(),
     collapsedUnits: new Set(),
     count: 12,
+    // 2026-12-12: 문제당 유사문제 개수(0이면 총 문항 수 방식). 테스트 문제은행은 bank.js가 처음 값 3을 준다.
+    perType: Math.max(0, Math.trunc(Number(curriculum.perTypeCount)) || 0),
     questions: [],
     view: "problem",
     solutionViewerIndex: 0,
@@ -420,7 +422,11 @@
     return [...pools.values()];
   }
 
-  function plannedQuestionTypes(selected, requestedCount = state.count) {
+  function requestedCountFor(selected) {
+    return state.perType ? distinctQuestionPools(selected).length * state.perType : state.count;
+  }
+
+  function plannedQuestionTypes(selected, requestedCount = requestedCountFor(selected)) {
     const pooled = distinctQuestionPools(selected);
     // 2026-11-25: 여러 학기·단원을 고르면 학기마다, 학기 안에서는 단원마다 돌아가며 뽑아
     // 문항 수가 유형 수보다 적어도 고른 학기·단원이 고르게 나오게 한다(단원 id는 학기마다 겹치므로 학기와 함께 묶는다).
@@ -455,6 +461,11 @@
       }
       if (!added) break;
     }
+    // 문제당 개수 방식에서는 같은 문제의 유사문제를 붙여 놓는다(1번 유사문제들, 2번 유사문제들 …).
+    if (state.perType && !multiUnit) {
+      const order = new Map(pooled.map((type, index) => [type.id, index]));
+      return planned.map((type, index) => ({ type, index })).sort((left, right) => order.get(left.type.id) - order.get(right.type.id) || left.index - right.index).map(entry => entry.type);
+    }
     if (!multiUnit) return planned;
     // 문제지에는 교육과정 순서(학년·학기·단원·고른 순서)로 놓는다.
     const rank = new Map(pooled.map((type, index) => [type.id, index]));
@@ -472,18 +483,28 @@
     $("selectedTypeSummary").textContent = `${selected.length}개`;
     $("selectedQuestionSummary").textContent = `${plannedCount}문항`;
     const capacityNotice = $("selectionCapacityNotice");
-    const isShort = selected.length > 0 && plannedCount < state.count;
+    const requested = requestedCountFor(selected);
+    const isShort = selected.length > 0 && plannedCount < requested;
     const hasSamePool = distinctQuestionPools(selected).length < selected.filter(type => type?.generator && !type.reviewLocked).length;
     capacityNotice.hidden = !isShort && !hasSamePool;
     capacityNotice.textContent = [
       hasSamePool ? "같은 원문으로 연결된 유형은 한 번만 출제합니다." : "",
-      isShort ? `요청한 ${state.count}문항 중 ${plannedCount}문항을 만들 수 있습니다. 유형을 더 선택해 주세요.` : ""
+      isShort ? `요청한 ${requested}문항 중 ${plannedCount}문항을 만들 수 있습니다. 유형을 더 선택해 주세요.` : ""
     ].filter(Boolean).join(" ");
     $("generateButton").disabled = plannedCount === 0;
     $("selectedTypeList").innerHTML = selected.length ? selected.map(type =>
       '<div><span><b>' + escapeHtml(type.subunitName) + ' · ' + escapeHtml(typeDisplayName(type)) + '</b><small>' + type.grade + '학년 ' + type.term + '학기 · ' + type.unitNumber + '단원 ' + escapeHtml(type.unitName) + ' · ' + difficultyBandLabel(type) + (type.generationMode === "fixed-verified-pool" ? ' · 검증 문항 ' + type.verifiedVariantCount + '개' : '') + '</small></span>' +
       '<button type="button" data-remove-type="' + type.id + '" aria-label="' + escapeHtml(typeDisplayName(type)) + ' 선택 해제">×</button></div>'
     ).join("") : '<p>' + escapeHtml(curriculum.emptySelection || '왼쪽 교육과정 트리에서 유형을 선택하세요.') + '</p>';
+  }
+
+  function setPerType(value) {
+    state.perType = Math.max(0, Math.min(10, Math.trunc(Number(value)) || 0));
+    const select = $("perTypeCountSelect");
+    if (select) select.value = String(state.perType);
+    const countField = document.querySelector(".count-field");
+    if (countField) countField.hidden = state.perType > 0;
+    renderSummary();
   }
 
   function setQuestionCount(value) {
@@ -654,7 +675,7 @@
     }
     state.questions = nextQuestions;
     state.lastSeed = baseSeed;
-    state.requestedCount = state.count;
+    state.requestedCount = requestedCountFor(selected);
     state.view = "problem";
     state.solutionViewerIndex = 0;
     renderWorksheet();
@@ -1354,6 +1375,10 @@
 
   $("unitFilter").addEventListener("change", event => { state.unitId = event.target.value; state.collapsedUnits.delete(state.unitId); renderCatalog(); });
   $("typeSearchInput").addEventListener("input", event => { state.search = event.target.value; renderCatalog(); });
+  if ($("perTypeCountSelect")) {
+    $("perTypeCountSelect").addEventListener("change", event => setPerType(event.target.value));
+    setPerType(state.perType);
+  }
   $("questionCountInput").addEventListener("input", event => {
     setQuestionCount(Number(event.target.value));
   });
@@ -1557,7 +1582,7 @@
       if (!state.questions.length) return null;
       const selected = selectedQuestionTypes();
       return {
-        v: 1, seed: state.lastSeed, grade: state.grade, term: state.term, book: state.book, count: state.requestedCount || state.count,
+        v: 1, seed: state.lastSeed, grade: state.grade, term: state.term, book: state.book, count: state.requestedCount || state.count, perType: state.perType,
         difficulty: state.difficulty, mix: state.mixDifficulty, difficulties: [...state.difficulties], semesters: [...state.extraSemesters],
         selected: selected.map(type => type.id),
         questions: state.questions.map(question => ({ t: question.type.id, d: question.difficultyValue })),
@@ -1603,6 +1628,7 @@
       refreshSegments("gradeFilter", "grade", state.grade);
       refreshSegments("termFilter", "term", state.term);
       updateApprovalButtons(); refreshDifficultyButtons(); renderUnitOptions(); renderCatalog();
+      setPerType(options.count ? 0 : recipe.perType || 0);
       setQuestionCount(Number(options.count || recipe.count) || ids.length);
       pendingSeed = options.fresh || options.only || !Number.isInteger(recipe.seed) ? null : recipe.seed;
       state.questions = [];

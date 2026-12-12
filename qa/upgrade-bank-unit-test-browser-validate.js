@@ -85,7 +85,9 @@ for(const width of [1920,1280,390]){
   }
   // 51개 유형을 모두 골라 세 난이도로 만들고 인쇄 배치를 확인한다
   for(const box2 of await t.$$('#typeList input[data-type-id]'))await box2.evaluate(e=>{if(!document.querySelector('input[data-type-id="'+e.dataset.typeId+'"]').checked)document.querySelector('input[data-type-id="'+e.dataset.typeId+'"]').click();});
-  await t.fill('#questionCountInput','51');
+  // 처음에는 문제당 유사문제 3개(총 문항 수 칸은 숨김), 1개로 바꾸면 51문항
+  assert.equal(await t.inputValue('#perTypeCountSelect'),'3');assert.match(await t.innerText('#selectedQuestionCount'),/^153/);assert.ok(await t.isHidden('.count-field'));
+  await t.selectOption('#perTypeCountSelect','1');
   assert.match(await t.innerText('#selectedTypeCount'),/^51/);assert.match(await t.innerText('#selectedQuestionCount'),/^51/);
   for(const [d,label] of [['-1','낮춰서'],['0','같은 수준'],['1','높여서']]){
     if(await t.isHidden('#worksheet')){}else await t.click('#backButton');
