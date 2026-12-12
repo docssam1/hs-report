@@ -24,17 +24,17 @@ for(const width of [1280,390]){
   const info=await p.evaluate(()=>{const C=HSE_CURRICULUM;const n=(sem,book)=>sem.units.filter(u=>(u.book||'simwha')===book).reduce((a,u)=>a+u.subunits.reduce((x,s)=>x+s.types.length,0),0);
     return {grades:[...new Set(C.semesters.map(s=>s.grade))],counts:C.semesters.map(s=>[s.id,n(s,'simwha'),n(s,'silryeok')]),
       locked:C.semesters.flatMap(s=>s.units.flatMap(u=>u.subunits.flatMap(x=>x.types))).filter(t=>t.reviewLocked).length};});
-  assert.deepEqual(info.grades,[4],'4학년만');assert.deepEqual(info.counts,[['4-1',329,645],['4-2',306,308]],'심화·실력 유형 수 '+JSON.stringify(info.counts));assert.equal(info.locked,0,'잠긴 유형 없음');
+  assert.deepEqual(info.grades,[4],'4학년만');assert.deepEqual(info.counts,[['4-1',329,658],['4-2',306,308]],'심화·실력 유형 수 '+JSON.stringify(info.counts));assert.equal(info.locked,0,'잠긴 유형 없음');
   assert.equal(await p.$eval('#bookFilter',e=>e.hidden),false,'교재 칸이 보임');
   assert.deepEqual(await p.$$eval('#bookFilter button',e=>e.map(x=>x.textContent+(x.classList.contains('is-active')?'*':''))),['심화*','실력','일품']);
   const ilpum=await p.evaluate(()=>HSE_CURRICULUM.semesters.map(s=>s.units.filter(u=>u.book==='ilpum').reduce((a,u)=>a+u.subunits.reduce((x,g)=>x+g.types.length,0),0)));
   assert.deepEqual(ilpum,[1154,0],'일품은 4-1에만 1154유형');
   assert.match(await p.innerText('#bankIntro'),/원본 심화 문제/);assert.equal(await p.innerText('#treeStandard'),'심화 문제은행');
-  assert.deepEqual(await p.$$eval('#difficultyFilter button',e=>e.map(x=>x.textContent)),['심화 쉬움','심화 기준','심화 어려움']);
+  // 2026-12-12: lete-on 「학습지 구성」 화면. 난이도는 유사문제 난이도 한 칸(교재와 상관없이 같은 이름)
+  assert.deepEqual(await p.$$eval('#compositionDifficulty option',e=>e.map(x=>x.textContent)),['더 쉽게','그대로','더 어렵게']);
   const simUnits=await units(p);assert.equal(simUnits.length,6);
   // 실력으로 바꾸면 실력 단원·유형만
   await p.click('#bookFilter [data-book="silryeok"]');
-  assert.deepEqual(await p.$$eval('#difficultyFilter button',e=>e.map(x=>x.textContent)),['실력 쉬움','실력 기준','실력 어려움']);
   assert.match(await p.innerText('#bankIntro'),/원본 실력 문제/);assert.equal(await p.innerText('#treeStandard'),'실력 문제은행');
   assert.equal((await units(p)).length,6,'실력 6단원');
   assert.equal(await p.$$eval('.tree-type',e=>e.filter(x=>x.offsetParent).length),0,'실력도 접힌 채');await openAll();
@@ -44,8 +44,8 @@ for(const width of [1280,390]){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'가로 넘침 없음 '+width);
   // 실력 문제지 만들기 → 저장 → 다시 보기는 같은 문제, 유사문제는 다른 문제
   for(let i=0;i<4;i+=1)await p.locator('.tree-type input[type=checkbox]:visible').nth(i*7).check();
-  await p.fill('#questionCountInput','4');await p.click('#generateButton');await p.waitForFunction(()=>!document.getElementById('worksheet').hidden);
-  assert.match(await p.innerText('#worksheetMeta'),/실력 문제은행 · 실력 기준 · 4문항/);
+  await p.selectOption('#compositionOriginalCount','0');await p.selectOption('#compositionSimilarCount','1');await p.click('#generateButton');await p.waitForFunction(()=>!document.getElementById('worksheet').hidden);
+  assert.match(await p.innerText('#worksheetMeta'),/실력 문제은행 · 유사문제 난이도 그대로 · 4문항/);
   const first=await prompts(p);assert.equal(first.length,4);
   await p.waitForFunction(()=>document.querySelector('.sv-open b').textContent==='1');
   const saved=await p.evaluate(n=>JSON.parse(localStorage.getItem('gfield_bank_saved_v1'))[n][0],NAME);

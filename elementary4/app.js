@@ -657,7 +657,8 @@
     }
     state.generation += 1;
     const level = currentLevel();
-    const baseSeed = Number.isInteger(pendingSeed) ? pendingSeed >>> 0 : (Date.now() + state.generation * 1000003) >>> 0;
+    const replayed = Number.isInteger(pendingSeed);
+    const baseSeed = replayed ? pendingSeed >>> 0 : (Date.now() + state.generation * 1000003) >>> 0;
     pendingSeed = null;
     state.lastSeed = baseSeed;
     const seenPrompts = new Set();
@@ -764,12 +765,14 @@
     document.querySelector(".bank-layout").hidden = true;
     $("worksheet").hidden = false;
     scrollTo({ top: 0, behavior: "smooth" });
+    // 자료실: 만든 문제지를 「내 문제지」에 남긴다(saved.js). 저장본을 그대로 다시 연 것은 replayed로 알린다.
+    document.dispatchEvent(new CustomEvent("hse-worksheet-built", { detail: { replayed } }));
   }
 
   function watermark() {
     if (!$("watermarkToggle").checked) return "";
-    const name = escapeHtml($("studentNameInput").value.trim() || "LETE-ON");
-    return `<div class="watermark" aria-hidden="true"><span>${name} · LETE-ON</span><span>${name} · LETE-ON</span><span>${name} · LETE-ON</span></div>`;
+    const name = escapeHtml($("studentNameInput").value.trim() || "G-FIELD");
+    return `<div class="watermark" aria-hidden="true"><span>${name} · 지필드 영재교육</span><span>${name} · 지필드 영재교육</span><span>${name} · 지필드 영재교육</span></div>`;
   }
 
   function chunk(values, size) {

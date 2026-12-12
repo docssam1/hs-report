@@ -26,11 +26,12 @@ const INJECT=';(function(D){var F='+JSON.stringify(F)+';if(D.archiveFolders.inde
   // 1) 화면: 4학년만, 문제 만들기, 워터마크
   {const p=await page({width:1280,height:900});await p.goto(base+'/elementary4/index.html');await p.waitForTimeout(2500);
     out.grades=await p.$$eval('#gradeFilter .segment',e=>e.map(x=>x.textContent.trim()));
+    out.composition=await p.evaluate(()=>['compositionOriginalCount','compositionSimilarCount','compositionDifficulty'].every(id=>document.getElementById(id)));   // 2026-12-12: 학습지 구성 화면
     out.semesters=await p.evaluate(()=>window.HSE_CURRICULUM.semesters.map(s=>s.grade+'-'+s.term));
     out.title=await p.title();
     out.brand=await p.evaluate(()=>/LETE-ON/.test(document.body.innerText));
     await p.click('.tree-unit-toggle >> nth=0').catch(()=>{});   // 2026-12-02: 단원이 접힌 채 시작한다
-    const boxes=await p.$$('#typeTree input[type=checkbox], input[type=checkbox][data-type-id]');
+    const boxes=await p.$$('#typeList input[type=checkbox][data-type-id]');
     out.boxes=boxes.length;
     for(const bx of boxes.slice(0,3)){try{await bx.check({force:true})}catch(e){}}
     await p.click('#generateButton').catch(()=>{});await p.waitForTimeout(2500);
@@ -59,6 +60,7 @@ const INJECT=';(function(D){var F='+JSON.stringify(F)+';if(D.archiveFolders.inde
   assert.deepEqual(out.grades,['4학년']);
   assert.deepEqual(out.semesters,['4-1','4-2']);
   assert.equal(out.brand,false,'LETE-ON 이름이 화면에 없다');
+  assert.equal(out.composition,true,'학습지 구성 칸');
   assert.ok(out.boxes>0,'유형 목록');
   assert.ok(/지필드 영재교육/.test(out.wm),'문제지 워터마크');
   assert.ok(out.qcount>0,'문제가 만들어진다');

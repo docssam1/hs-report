@@ -110,8 +110,12 @@ for(const width of [1280,390]){
   await e.goto(base+'/elementary4/index.html');await e.waitForSelector('#typeList .tree-unit-toggle',{timeout:60000});await e.click('.tree-unit-toggle >> nth=0');
   await e.waitForSelector('.selection-head .sv-open');
   assert.equal(await e.$eval('.sv-open b',x=>x.hidden),true,'테스트 문제은행 기록은 여기에 안 보임');
-  await pick(e,2);await e.fill('#questionCountInput','4');await e.click('#generateButton');await built(e);await toast(e,/내 문제지에 저장/);
-  assert.equal(db.rows[0].bank,'elementary4');assert.equal(db.rows[0].question_count,4);
+  // 2026-12-12: 4학년 은행은 lete-on 「학습지 구성」 화면(원본 0/1 + 유사문제 개수)이다. 원본 0 + 유사 2로 만든다.
+  await pick(e,2);await e.selectOption('#compositionOriginalCount','0');await e.selectOption('#compositionSimilarCount','2');
+  await e.click('#generateButton');await built(e);await toast(e,/내 문제지에 저장/);
+  assert.equal(db.rows[0].bank,'elementary4');assert.equal(db.rows[0].recipe.v,2);
+  assert.equal(db.rows[0].recipe.original,0);assert.equal(db.rows[0].recipe.similar,2);
+  assert.ok(db.rows[0].question_count>=2&&db.rows[0].question_count<=4);assert.equal(db.rows[0].question_count,db.rows[0].recipe.questions.length);
   const e1=await prompts(e);
   await e.click('.toolbar-actions .sv-open');await e.waitForSelector('.sv-item');assert.equal(await e.$$eval('.sv-item',x=>x.length),1);
   await e.click('.sv-item [data-act="replay"]');await e.waitForFunction(()=>document.getElementById('svPanel').hidden);

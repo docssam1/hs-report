@@ -11,7 +11,7 @@
 > - index.html은 lete-on 판에서 5·6학년 파일·승인번호 창·`config.js`·`bank-access.*`를 빼고 자료실 부분(gate.js, grade4-only.js, bank-access-open.js, saved.js, hover.js, 「← 자료실」, G-FIELD 표시)을 넣었다.
 > - 그대로 둔 자료실 사본: `print-typography.css`(글꼴 경로), `source-silryeok-pool-confirmed.js`(6-1 항목 뺀 사본), gate.js·grade4-only.js·bank-access-open.js·saved.js·hover.js.
 > - testbank/: 새 화면에는 문항 수·난이도 버튼 칸이 없어, 이전 elementary4/app.js를 `testbank/bank-app.js`로 고정해 bank.js가 그것을 불러온다. 공유 파일(styles.css·four-up-print.css·generators.js·source-inventory-4-1.js) 토큰만 올렸다.
-> - 아직 안 고친 것: `qa/elementary4-browser-validate.js`·`qa/bank-saved-worksheets-browser-validate.js`는 예전 문항 수 칸(`#questionCountInput`)을 써서 elementary4 쪽은 새 화면에 맞게 고쳐야 한다.
+> - 같은 날 고침: 처음 올린 판에서 빠졌던 자료실 부분 2개(워터마크 「지필드 영재교육」, 문제지를 만들면 「내 문제지」에 남기는 `hse-worksheet-built` 알림)를 app.js에 되살렸다. qa 4개(elementary4·elementary4-silryeok·bank-saved-worksheets·upgrade-bank-unit-test)의 4학년 은행 부분을 학습지 구성 칸에 맞게 고쳤다(testbank 부분은 그대로). 실력 4-1 유형 수는 658.
 
 > **2026-12-02 — 4학년 유사문제 은행에 실력 교재 추가(심화·실력 고르기), 초등 문제은행 12-01판으로 맞춤** (Claude Code / Fable 5.2, Mac) — 로컬 작성·실행 검증까지. 커밋·게시 여부는 git log로 확인.
 > - 원본: docssam1/lete-on `hselementary/question-bank` 046842c34f(`elementary4/.source-commit`). 이전 기준 74520d176.
