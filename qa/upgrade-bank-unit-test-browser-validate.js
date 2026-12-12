@@ -23,10 +23,11 @@ for(const width of [1920,1280,390]){
   const noOverflow=async(pg,w)=>assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'가로 넘침 '+w+' '+width);
   const box=async s=>p.$eval(s,e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};});
   // ---- 복습 강의: 왼쪽 단원 메뉴
-  assert.deepEqual(await p.$$eval('#rm-upg .up-ubtn b',e=>e.map(x=>x.textContent)),['1단원','2단원']);
+  assert.deepEqual(await p.$$eval('#rm-upg .up-ubtn b',e=>e.map(x=>x.textContent)),['1단원','2단원','3단원']);
   const rows=()=>p.$$eval('#rm-upg .up-lecwrap .up-row',e=>e.filter(x=>x.offsetParent).map(x=>x.querySelector('.label').textContent));
   const one=await rows();assert.ok(one.length>=3&&one.every(t=>/4-1-1/.test(t)),'1단원 강의만 '+one);
   await p.click('#rm-upg .up-ubtn[data-lecunit="2"]');const two=await rows();assert.ok(two.length>=1&&two.every(t=>/4-1-2/.test(t)),'2단원 강의만 '+two);
+  await p.click('#rm-upg .up-ubtn[data-lecunit="3"]');const three=await rows();assert.ok(three.length>=1&&three.every(t=>/4-1-3/.test(t)),'3단원 강의만 '+three);
   const nv=await box('#rm-upg .up-unav'),pv=await box('#rm-upg .up-lecwrap .up-rows:not([hidden])');
   if(width>600)assert.ok(nv.x+nv.w<=pv.x,'PC는 단원 메뉴가 왼쪽');else assert.ok(nv.y+nv.h<=pv.y,'휴대폰은 단원 메뉴가 위');
   if(shots)await p.locator('#rm-upg .up-sec').first().screenshot({path:shots+'/lec-'+width+'.png'});
@@ -55,6 +56,7 @@ for(const width of [1920,1280,390]){
   await t.fill('#typeSearchInput','시계');assert.ok(await shown()>=2,'검색하면 바로 보임');await t.fill('#typeSearchInput','');assert.equal(await shown(),0,'검색을 지우면 다시 닫힘');
   await t.selectOption('#unitFilter','tb-u1');assert.equal(await shown(),21,'대단원을 고르면 열림');await t.selectOption('#unitFilter','');
   await t.click('.tree-unit-toggle >> nth=1');assert.equal(await shown(),33);
+  await t.click('.tree-unit-toggle >> nth=2');assert.deepEqual(await openFlags(),['true','true','true']);assert.equal(await shown(),51);
   assert.equal(await t.innerText('.topbar-brand h1'),'테스트 문제은행');
   assert.deepEqual(await t.$$eval('.tree-unit-toggle',e=>e.map(x=>x.querySelector('.tree-unit-number').textContent+' '+x.querySelector('strong').textContent)),['1 큰 수','2 각도','3 곱셈과 나눗셈']);
   assert.deepEqual(await t.$$eval('.tree-subunit-head',e=>e.map(x=>x.innerText.replace(/\s+/g,' ').trim())),['시험지 01 '+SHEETS[0],'시험지 02 '+SHEETS[1],'시험지 03 '+SHEETS[2],'시험지 01 '+SHEETS[3],'시험지 02 '+SHEETS[4],'시험지 01 '+SHEETS[5],'시험지 02 '+SHEETS[6]]);
