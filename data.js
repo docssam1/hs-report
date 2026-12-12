@@ -4262,7 +4262,8 @@ window.GFIELD_DATA = {
     "정도헌": "online",
     "이아린": "resident",
     "김서연": "graduated",
-    "김도윤": "graduated"
+    "김도윤": "graduated",
+    "박재이": "withdrawn"
   },
   "vipAccess": {
     "report": [
