@@ -1,12 +1,12 @@
 // 편입·승급과정: 문제은행 program 버튼 두 개, 복습 강의의 왼쪽 단원 메뉴, 시험지 목록, 테스트 문제은행(testbank/, 4학년 유사문제
-// 은행과 같은 화면)의 단원·시험지·번호별 유형, 마우스 미리보기, 33개 유형 생성, 난이도, 인쇄 배치, 입장 확인, 휴대폰을 확인한다.
+// 은행과 같은 화면)의 단원·시험지·번호별 유형, 마우스 미리보기, 51개 유형 생성, 난이도, 인쇄 배치, 입장 확인, 휴대폰을 확인한다.
 // 열람 권한(폴더)은 테스트에서만 연다.
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
 require('./email-login-test-stub');
 const {chromium}=require('playwright');const ROOT=path.resolve(__dirname,'..');
 const T={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.jpg':'image/jpeg'};
-const SHEETS=['초등과정 4-1 일일테스트 1단원 1,2차시','초등과정 4-1 일일테스트 1단원 3,4차시','4-1-1 큰수 단원테스트 12문항','초등과정 4-1 일일테스트 2단원 1,2차시','초등과정 4-1 일일테스트 2단원 3,4차시'];
-const QTY=[4,5,12,6,6];
+const SHEETS=['초등과정 4-1 일일테스트 1단원 1,2차시','초등과정 4-1 일일테스트 1단원 3,4차시','4-1-1 큰수 단원테스트 12문항','초등과정 4-1 일일테스트 2단원 1,2차시','초등과정 4-1 일일테스트 2단원 3,4차시','초등과정 4-1 일일테스트 3단원 1,2차시','초등과정 4-1 일일테스트 3단원 3,4차시'];
+const QTY=[4,5,12,6,6,8,10];
 const OPEN=';(function(D){var F=["승급 복습강의","승급과정 문제은행","승급·편입 자료실"];F.forEach(function(f){D.archiveAccess[f]=["이승우"];});var q=(D.studentAccessProfiles||{})["이승우"];if(q){q.folders=(q.folders||[]).concat(F);}})(window.GFIELD_DATA);';
 const srv=()=>new Promise(r=>{const s=http.createServer((q,res)=>{const pn=decodeURIComponent(new URL(q.url,'http://x').pathname);const f=path.resolve(ROOT,'.'+(pn.endsWith('/')?pn+'index.html':pn));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}res.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);}).listen(0,'127.0.0.1',()=>r(s));});
 (async()=>{const h=await srv(),base='http://127.0.0.1:'+h.address().port;const b=await chromium.launch();const errs=[];const shots=process.env.SHOT_DIR;
@@ -23,10 +23,11 @@ for(const width of [1920,1280,390]){
   const noOverflow=async(pg,w)=>assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'가로 넘침 '+w+' '+width);
   const box=async s=>p.$eval(s,e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};});
   // ---- 복습 강의: 왼쪽 단원 메뉴
-  assert.deepEqual(await p.$$eval('#rm-upg .up-ubtn b',e=>e.map(x=>x.textContent)),['1단원','2단원']);
+  assert.deepEqual(await p.$$eval('#rm-upg .up-ubtn b',e=>e.map(x=>x.textContent)),['1단원','2단원','3단원']);
   const rows=()=>p.$$eval('#rm-upg .up-lecwrap .up-row',e=>e.filter(x=>x.offsetParent).map(x=>x.querySelector('.label').textContent));
   const one=await rows();assert.ok(one.length>=3&&one.every(t=>/4-1-1/.test(t)),'1단원 강의만 '+one);
   await p.click('#rm-upg .up-ubtn[data-lecunit="2"]');const two=await rows();assert.ok(two.length>=1&&two.every(t=>/4-1-2/.test(t)),'2단원 강의만 '+two);
+  await p.click('#rm-upg .up-ubtn[data-lecunit="3"]');const three=await rows();assert.ok(three.length>=1&&three.every(t=>/4-1-3/.test(t)),'3단원 강의만 '+three);
   const nv=await box('#rm-upg .up-unav'),pv=await box('#rm-upg .up-lecwrap .up-rows:not([hidden])');
   if(width>600)assert.ok(nv.x+nv.w<=pv.x,'PC는 단원 메뉴가 왼쪽');else assert.ok(nv.y+nv.h<=pv.y,'휴대폰은 단원 메뉴가 위');
   if(shots)await p.locator('#rm-upg .up-sec').first().screenshot({path:shots+'/lec-'+width+'.png'});
@@ -48,16 +49,17 @@ for(const width of [1920,1280,390]){
   // 처음에는 모든 단원이 닫혀 있고, 화살표(단원 줄)를 눌러야 유형이 열린다
   const shown=()=>t.$$eval('.tree-type',e=>e.filter(x=>x.offsetParent).length);
   const openFlags=()=>t.$$eval('.tree-unit-toggle',e=>e.map(x=>x.getAttribute('aria-expanded')));
-  assert.deepEqual(await openFlags(),['false','false']);assert.equal(await shown(),0,'처음에는 유형이 안 보임');
+  assert.deepEqual(await openFlags(),['false','false','false']);assert.equal(await shown(),0,'처음에는 유형이 안 보임');
   if(shots)await t.screenshot({path:shots+'/tb-closed-'+width+'.png'});
-  await t.click('.tree-unit-toggle >> nth=1');assert.deepEqual(await openFlags(),['false','true']);assert.equal(await shown(),12,'2단원만 열림');
+  await t.click('.tree-unit-toggle >> nth=1');assert.deepEqual(await openFlags(),['false','true','false']);assert.equal(await shown(),12,'2단원만 열림');
   await t.click('.tree-unit-toggle >> nth=1');assert.equal(await shown(),0,'다시 누르면 닫힘');
   await t.fill('#typeSearchInput','시계');assert.ok(await shown()>=2,'검색하면 바로 보임');await t.fill('#typeSearchInput','');assert.equal(await shown(),0,'검색을 지우면 다시 닫힘');
   await t.selectOption('#unitFilter','tb-u1');assert.equal(await shown(),21,'대단원을 고르면 열림');await t.selectOption('#unitFilter','');
   await t.click('.tree-unit-toggle >> nth=1');assert.equal(await shown(),33);
+  await t.click('.tree-unit-toggle >> nth=2');assert.deepEqual(await openFlags(),['true','true','true']);assert.equal(await shown(),51);
   assert.equal(await t.innerText('.topbar-brand h1'),'테스트 문제은행');
-  assert.deepEqual(await t.$$eval('.tree-unit-toggle',e=>e.map(x=>x.querySelector('.tree-unit-number').textContent+' '+x.querySelector('strong').textContent)),['1 큰 수','2 각도']);
-  assert.deepEqual(await t.$$eval('.tree-subunit-head',e=>e.map(x=>x.innerText.replace(/\s+/g,' ').trim())),['시험지 01 '+SHEETS[0],'시험지 02 '+SHEETS[1],'시험지 03 '+SHEETS[2],'시험지 01 '+SHEETS[3],'시험지 02 '+SHEETS[4]]);
+  assert.deepEqual(await t.$$eval('.tree-unit-toggle',e=>e.map(x=>x.querySelector('.tree-unit-number').textContent+' '+x.querySelector('strong').textContent)),['1 큰 수','2 각도','3 곱셈과 나눗셈']);
+  assert.deepEqual(await t.$$eval('.tree-subunit-head',e=>e.map(x=>x.innerText.replace(/\s+/g,' ').trim())),['시험지 01 '+SHEETS[0],'시험지 02 '+SHEETS[1],'시험지 03 '+SHEETS[2],'시험지 01 '+SHEETS[3],'시험지 02 '+SHEETS[4],'시험지 01 '+SHEETS[5],'시험지 02 '+SHEETS[6]]);
   const numbers=await t.$$eval('.tree-subunit',e=>e.map(s=>[...s.querySelectorAll('.tree-type-number')].map(x=>Number(x.textContent))));
   assert.deepEqual(numbers,QTY.map(n=>Array.from({length:n},(_,i)=>i+1)),'번호는 시험지 번호');
   assert.match(await t.innerText('[data-preview-type-id="u2-12-q4"] .tree-type-copy'),/삼각형을 돌린 각[\s\S]*2단원 1,2차시 · 4번 문제/);
@@ -67,8 +69,8 @@ for(const width of [1920,1280,390]){
   await noOverflow(t,'bank');
   if(shots)await t.screenshot({path:shots+'/tb-list-'+width+'.png'});
   if(width>=900){
-    // 마우스를 올리면 33개 유형 모두 예시가 뜨고, 벗어나면 사라진다. 화면 밖으로 나가지 않는다.
-    const ids=await t.$$eval('.tree-type',e=>e.map(x=>x.dataset.previewTypeId));assert.equal(ids.length,33);
+    // 마우스를 올리면 51개 유형 모두 예시가 뜨고, 벗어나면 사라진다. 화면 밖으로 나가지 않는다.
+    const ids=await t.$$eval('.tree-type',e=>e.map(x=>x.dataset.previewTypeId));assert.equal(ids.length,51);
     for(const id of ids){const row=t.locator('[data-preview-type-id="'+id+'"]');await row.scrollIntoViewIfNeeded();await t.mouse.move(2,2);await row.locator('.tree-type-copy').hover();
       await t.waitForSelector('.tb-hover:not([hidden]) .question-prompt',{timeout:30000});
       const c=await t.$eval('.tb-hover',e=>{const r=e.getBoundingClientRect(),q=e.querySelector('.question-prompt');return{l:r.left,t:r.top,r:r.right,b:r.bottom,W:innerWidth,H:innerHeight,len:q.innerText.trim().length,raw:/<span|<svg|data-source41/.test(q.innerText),name:e.querySelector('header b').textContent};});
@@ -81,16 +83,16 @@ for(const width of [1920,1280,390]){
     assert.equal(await t.$$eval('.tb-hover:not([hidden])',e=>e.length),0,'휴대폰은 눌러서 미리보기');
     await t.locator('[data-close-type-preview]').tap();
   }
-  // 33개 유형을 모두 골라 세 난이도로 만들고 인쇄 배치를 확인한다
+  // 51개 유형을 모두 골라 세 난이도로 만들고 인쇄 배치를 확인한다
   for(const box2 of await t.$$('#typeList input[data-type-id]'))await box2.evaluate(e=>{if(!document.querySelector('input[data-type-id="'+e.dataset.typeId+'"]').checked)document.querySelector('input[data-type-id="'+e.dataset.typeId+'"]').click();});
-  await t.fill('#questionCountInput','33');
-  assert.match(await t.innerText('#selectedTypeCount'),/^33/);assert.match(await t.innerText('#selectedQuestionCount'),/^33/);
+  await t.fill('#questionCountInput','51');
+  assert.match(await t.innerText('#selectedTypeCount'),/^51/);assert.match(await t.innerText('#selectedQuestionCount'),/^51/);
   for(const [d,label] of [['-1','낮춰서'],['0','같은 수준'],['1','높여서']]){
     if(await t.isHidden('#worksheet')){}else await t.click('#backButton');
     await t.click('#difficultyFilter [data-difficulty="'+d+'"]');await t.click('#generateButton');await t.waitForSelector('#worksheet:not([hidden]) .question-item',{timeout:90000});
-    assert.equal(await t.$$eval('#problemView .question-item',e=>e.length),33,label);
-    assert.match(await t.innerText('#worksheetMeta'),new RegExp('테스트 문제은행 · '+label+' · 33문항 · 33개 유형'));
-    assert.equal(await t.$$eval('#solutionView .solution-item',e=>e.length),33);
+    assert.equal(await t.$$eval('#problemView .question-item',e=>e.length),51,label);
+    assert.match(await t.innerText('#worksheetMeta'),new RegExp('테스트 문제은행 · '+label+' · 51문항 · 51개 유형'));
+    assert.equal(await t.$$eval('#solutionView .solution-item',e=>e.length),51);
     assert.ok(!/undefined|NaN|\[object/.test(await t.$eval('#solutionView',e=>e.textContent)));
     if(width===1280){
       for(const mode of ['problem','solution']){
@@ -132,5 +134,5 @@ for(const [name,ok] of [['이승우',true],['정준우',false],['',false]]){
  const state=await p.evaluate(()=>({pending:document.documentElement.classList.contains('elem4-pending'),msg:(document.getElementById('elem4Msg')||{}).textContent,name:(document.getElementById('studentNameInput')||{}).value}));
  assert.equal(state.pending,!ok,name+' '+JSON.stringify(state));if(ok)assert.equal(state.name,'이승우');else assert.ok(state.msg.includes(name?'승급과정 문제은행 권한':'로그인'),state.msg);
  await ctx.close();}
-assert.deepEqual(errs,[]);await b.close();h.close();console.log('PASS 문제은행 program·테스트 문제은행(33유형 미리보기·생성·인쇄 배치·입장 확인)·강의 단원 메뉴·4학년 은행 그대로');
+assert.deepEqual(errs,[]);await b.close();h.close();console.log('PASS 문제은행 program·테스트 문제은행(51유형 미리보기·생성·인쇄 배치·입장 확인)·강의 단원 메뉴·4학년 은행 그대로');
 })().catch(e=>{console.error('FAIL',e.stack.split('\n').slice(0,5).join('\n'));process.exit(1);});
