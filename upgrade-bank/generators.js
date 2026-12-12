@@ -484,10 +484,181 @@
     };
   }
 
+  /* ================================================================ 3단원(곱셈과 나눗셈) 일일테스트 새 유형 6개 (2026-12-12) */
+  function c3(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function numRo(n) { return n + ('036'.indexOf(String(n).slice(-1)) >= 0 ? '으로' : '로'); }
+
+  /* 1,2차시 2번: 운반 수고비와 깬 병의 변상 */
+  function g_u3_bottle(level, R) {
+    var N, k, a, b;
+    if (level === 'lower') { N = R.int(12, 30) * 10; k = R.int(5, 19); a = R.pick([10, 20, 30]); b = a + R.pick([10, 20, 30]); }
+    else if (level === 'same') { N = R.int(600, 999); k = R.int(21, 69); a = R.pick([20, 30, 40, 50]); b = a + R.pick([10, 20, 30, 40]); }
+    else { N = R.int(1200, 2800); k = R.int(41, 149); a = R.int(5, 9) * 5; b = a + R.int(3, 9) * 5; }
+    must(k * 10 < N, 'many broken');
+    var A = (N - k) * a - k * b;
+    var B = 0; for (var i = 0; i < N; i++) B += i < k ? -b : a;
+    if (A !== B) mismatch('u3-bottle');
+    must(A > 0, 'neg');
+    return {
+      text: '유리병 한 개를 운반하면 ' + a + '원씩 수고비를 받고, 한 개를 깨면 수고비도 못 받고 오히려 ' + b + '원씩 물어내야 합니다. 운반할 유리병은 모두 ' + N + '개였는데 운반 도중 ' + k + '개를 깼다면 받을 수고비는 얼마입니까?',
+      answer: c3(A) + '원',
+      steps: ['깨지 않고 운반한 병은 ' + N + ' − ' + k + ' = ' + (N - k) + '개입니다.',
+        '받는 수고비는 ' + (N - k) + ' × ' + a + ' = ' + c3((N - k) * a) + '원, 물어내는 돈은 ' + k + ' × ' + b + ' = ' + c3(k * b) + '원입니다.',
+        '받을 수고비는 ' + c3((N - k) * a) + ' − ' + c3(k * b) + ' = ' + c3(A) + '원입니다.'],
+      check: '식으로 구한 값과 병을 하나씩 더하고 뺀 값이 일치'
+    };
+  }
+
+  /* 1,2차시 7번: 더하고 곱할 것을 빼고 곱한 계산 바로잡기 */
+  function g_u3_wrongcalc(level, R) {
+    var a, m, x, text, ansA, wrong, steps, ansB = null;
+    if (level === 'lower') { a = R.int(12, 89); m = R.int(3, 9); x = a + R.int(4, 40); }
+    else if (level === 'same') { a = R.int(120, 480); m = R.int(12, 29); x = a + R.int(8, 60); }
+    else { a = R.int(150, 600); m = R.int(13, 39); x = a + R.int(30, 400); }
+    if (level !== 'higher') {
+      wrong = (x - a) * m; ansA = (wrong / m + a + a) * m;
+      ansB = wrong + 2 * a * m;
+      for (var y = 1, hit = null; y < 5000; y++) if ((y - a) * m === wrong) { hit = y; break; }
+      if (hit === null || (hit + a) * m !== ansA || ansB !== ansA) mismatch('u3-wrongcalc');
+      text = '어떤 수에 ' + numEul(a) + ' 더한 다음 ' + numEul(m) + ' 곱해야 할 것을 잘못하여 어떤 수에서 ' + numEul(a) + ' 뺀 다음 ' + numEul(m) + ' 곱하였더니 ' + numI(c3(wrong)) + ' 되었습니다. 바르게 계산하면 얼마입니까?';
+      steps = ['잘못 계산한 식은 (어떤 수 − ' + a + ') × ' + m + ' = ' + c3(wrong) + '입니다.',
+        '어떤 수 − ' + a + ' = ' + c3(wrong) + ' ÷ ' + m + ' = ' + (wrong / m) + '이므로 어떤 수는 ' + (wrong / m) + ' + ' + a + ' = ' + x + '입니다.',
+        '바르게 계산하면 (' + x + ' + ' + a + ') × ' + m + ' = ' + (x + a) + ' × ' + m + ' = ' + c3(ansA) + '입니다.'];
+    } else {
+      /* 높여서: 빼고 곱할 것을 더하고 나누어 몫과 나머지가 나온 경우 */
+      var s = x + a, q = Math.floor(s / m), r = s % m;
+      must(r > 0 && q >= 10, 'rem');
+      ansA = (q * m + r - a - a) * m;
+      for (var y2 = 1, found = []; y2 < 3000; y2++) if (Math.floor((y2 + a) / m) === q && (y2 + a) % m === r) found.push(y2);
+      if (found.length !== 1 || (found[0] - a) * m !== ansA) mismatch('u3-wrongcalc-h');
+      must(ansA > 0, 'neg');
+      text = '어떤 수에서 ' + numEul(a) + ' 뺀 다음 ' + numEul(m) + ' 곱해야 할 것을 잘못하여 어떤 수에 ' + numEul(a) + ' 더한 다음 ' + numRo(m) + ' 나누었더니 몫이 ' + q + ', 나머지가 ' + numI(r) + ' 되었습니다. 바르게 계산하면 얼마입니까?';
+      steps = ['잘못 계산한 식에서 어떤 수 + ' + a + ' = ' + m + ' × ' + q + ' + ' + r + ' = ' + s + '입니다.',
+        '어떤 수는 ' + s + ' − ' + a + ' = ' + x + '입니다.',
+        '바르게 계산하면 (' + x + ' − ' + a + ') × ' + m + ' = ' + (x - a) + ' × ' + m + ' = ' + c3(ansA) + '입니다.'];
+    }
+    return { text: text, answer: c3(ansA), steps: steps, check: '거꾸로 풀어 찾은 어떤 수와 차례로 대입해 찾은 어떤 수가 일치' };
+  }
+
+  /* 1,2차시 8번: 색 테이프를 일정하게 겹쳐 이은 길이 */
+  function g_u3_tape(level, R) {
+    var n, L, o;
+    if (level === 'lower') { n = R.int(5, 12); L = R.int(3, 9) * 5; o = R.int(2, 6); }
+    else if (level === 'same') { n = R.int(15, 30); L = R.int(8, 16) * 10; o = R.int(5, 45); }
+    else { n = R.int(25, 45); L = R.int(120, 250); o = R.int(12, 60); }
+    must(o * 2 < L, 'overlap');
+    var T = n * L - (n - 1) * o;
+    var oA = (n * L - T) / (n - 1), oB = null;
+    for (var t = 1; t < L; t++) if (n * L - (n - 1) * t === T) { oB = t; break; }
+    if (oA !== oB) mismatch('u3-tape');
+    var Ttxt = level === 'higher' ? Math.floor(T / 100) + 'm' + (T % 100 ? ' ' + (T % 100) + 'cm' : '') : T + 'cm';
+    must(level !== 'higher' || T % 100 !== 0, 'round');
+    return {
+      text: '길이가 ' + L + 'cm인 색 테이프 ' + n + '장을 일정한 길이씩 겹쳐서 한 줄로 이어 붙였습니다. 이어 붙인 색 테이프 전체의 길이가 ' + Ttxt + '일 때 색 테이프를 몇 cm씩 겹쳐서 이어 붙였습니까?',
+      answer: oA + 'cm',
+      steps: [(level === 'higher' ? Ttxt + ' = ' + T + 'cm이고, ' : '') + '색 테이프 ' + n + '장의 길이의 합은 ' + L + ' × ' + n + ' = ' + c3(n * L) + 'cm입니다.',
+        n + '장을 이으면 겹친 곳은 ' + n + ' − 1 = ' + (n - 1) + '군데이고, 겹친 길이의 합은 ' + c3(n * L) + ' − ' + c3(T) + ' = ' + c3(n * L - T) + 'cm입니다.',
+        '한 군데에서 겹친 길이는 ' + c3(n * L - T) + ' ÷ ' + (n - 1) + ' = ' + oA + 'cm입니다.'],
+      check: '겹친 길이의 합을 나눈 값과 겹친 길이를 하나씩 대입한 값이 일치'
+    };
+  }
+
+  /* 3,4차시 1번: 몫이 정해진 나눗셈의 빈칸 숫자 */
+  function g_u3_blankdiv(level, R) {
+    var d, q, digitsN, pos;
+    if (level === 'lower') { d = R.int(21, 39); q = R.int(4, 9); digitsN = 3; pos = 1; }
+    else if (level === 'same') { d = R.int(40, 69); q = R.int(11, 19); digitsN = 3; pos = 1; }
+    else { d = R.int(52, 98); q = R.int(15, 99); digitsN = 4; pos = 1; }
+    var lo = q * d, hi = q * d + d - 1, N = R.int(lo, hi), s = String(N);
+    must(s.length === digitsN, 'len');
+    var place = Math.pow(10, pos), idx = digitsN - 1 - pos;
+    var base = N - Number(s.charAt(idx)) * place;
+    var A = [], B = [];
+    for (var dg = 1; dg <= 9; dg++) {
+      var v = base + dg * place;
+      if (v >= lo && v <= hi) A.push(dg);
+      if (Math.floor(v / d) === q) B.push(dg);
+    }
+    if (A.join() !== B.join()) mismatch('u3-blankdiv');
+    must(A.length >= 2 && A.length <= 7, 'count');
+    var shown = s.slice(0, idx) + '□' + s.slice(idx + 1);
+    var r0 = base + A[0] * place - lo, r1 = base + A[A.length - 1] * place - lo;
+    return {
+      text: '다음 나눗셈의 몫은 ' + q + '입니다. 1부터 9까지의 숫자 중에서 □ 안에 들어갈 수 있는 숫자를 모두 구하세요.\n' + shown + ' ÷ ' + d,
+      answer: A.join(', '),
+      steps: ['검산식으로 바꾸면 ' + d + ' × ' + q + ' + (나머지) = ' + shown + '이고, 나머지는 0부터 ' + (d - 1) + '까지입니다.',
+        d + ' × ' + q + ' = ' + lo + '이므로 ' + shown + '의 범위는 ' + lo + '부터 ' + lo + ' + ' + (d - 1) + ' = ' + hi + '까지입니다.',
+        '□에 ' + A[0] + '부터 ' + A[A.length - 1] + '까지 넣으면 나머지가 ' + r0 + '부터 ' + r1 + '까지 되어 몫이 ' + q + '입니다. 들어갈 수 있는 숫자는 ' + A.join(', ') + '입니다.'],
+      check: '검산식 범위와 실제 나눗셈의 몫이 일치'
+    };
+  }
+
+  /* 3,4차시 2번: 수 카드로 만든 세 자리 수 중 몫이 정해지고 나머지가 있는 수 */
+  function g_u3_carddiv(level, R) {
+    var pool, ncards, d, cards, extra = null;
+    if (level === 'lower') { ncards = 4; d = R.int(12, 30); }
+    else if (level === 'same') { ncards = 5; d = R.int(25, 49); }
+    else { ncards = 6; d = R.int(40, 79); }
+    pool = level === 'same' ? R.pick([[5, 6, 7, 8, 9], [1, 2, 3, 4, 5], [2, 4, 6, 8, 9], [1, 3, 5, 7, 9], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8]]) :
+      R.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, ncards).sort(function (x, y) { return x - y; });
+    cards = pool;
+    var lo = Math.ceil(100 / d), hi = Math.floor(999 / d) - 1, q = R.int(lo, hi);
+    if (level === 'higher') extra = R.int(Math.floor(d / 4), Math.floor(d / 2));
+    function ok(n) { var r = n % d; return Math.floor(n / d) === q && r > 0 && (extra === null || r > extra); }
+    var A = 0, B = 0;
+    for (var i = 0; i < cards.length; i++) for (var j = 0; j < cards.length; j++) for (var k = 0; k < cards.length; k++) {
+      if (i === j || j === k || i === k) continue;
+      if (ok(cards[i] * 100 + cards[j] * 10 + cards[k])) A++;
+    }
+    var list = [];
+    for (var n = q * d + 1; n < q * d + d; n++) {
+      var s = String(n);
+      if (s.length !== 3 || !ok(n)) continue;
+      var u = s.split('').map(Number);
+      if (u[0] !== u[1] && u[1] !== u[2] && u[0] !== u[2] && u.every(function (z) { return cards.indexOf(z) >= 0; })) { B++; list.push(n); }
+    }
+    if (A !== B) mismatch('u3-carddiv');
+    must(A >= 2 && A <= 9, 'count');
+    var cond = extra === null ? '몫이 ' + q + '이고 나머지가 있는' : '몫이 ' + q + '이고 나머지가 ' + extra + '보다 큰';
+    return {
+      text: '수 카드 ' + cards.join(', ') + ' 중에서 3장을 한 번씩만 사용하여 세 자리 수를 만들려고 합니다. 만들 수 있는 수 중에서 ' + numRo(d) + ' 나누었을 때 ' + cond + ' 세 자리 수는 모두 몇 개입니까?',
+      answer: A + '개',
+      steps: [d + ' × ' + q + ' = ' + (q * d) + '이고 나머지는 ' + (extra === null ? '1' : (extra + 1)) + '부터 ' + (d - 1) + '까지이므로, 찾는 수는 ' + (q * d + (extra === null ? 1 : extra + 1)) + '부터 ' + (q * d + d - 1) + '까지입니다.',
+        '이 범위에서 수 카드 ' + cards.join(', ') + '의 서로 다른 숫자로만 된 수를 찾습니다.',
+        list.join(', ') + '이므로 모두 ' + A + '개입니다.'],
+      check: '수 카드로 만든 수를 모두 나눠 본 결과와 범위 안의 수를 검사한 결과가 일치'
+    };
+  }
+
+  /* 3,4차시 5번: 몫과 나머지가 정해진 나눗셈에서 나누어지는 수의 개수 */
+  function g_u3_quorem(level, R) {
+    var q, r, lo, hi, word;
+    if (level === 'lower') { q = R.int(3, 9); r = R.int(2, 12); lo = 100; hi = 999; word = '세 자리 수'; }
+    else if (level === 'same') { q = R.int(11, 25); r = R.int(10, 29); lo = 100; hi = 999; word = '세 자리 수'; }
+    else { q = R.int(21, 60); r = R.int(15, 49); lo = 1000; hi = 9999; word = '네 자리 수'; }
+    var bmin = Math.max(r + 1, Math.ceil((lo - r) / q)), bmax = Math.floor((hi - r) / q);
+    var A = bmax - bmin + 1, B = 0;
+    for (var b = 1; b <= hi; b++) { var a = q * b + r; if (b > r && a >= lo && a <= hi && Math.floor(a / b) === q && a % b === r) B++; }
+    if (A !== B) mismatch('u3-quorem');
+    must(A >= 3, 'few');
+    var limited = Math.ceil((lo - r) / q) > r + 1;
+    return {
+      text: '다음 식에서 ㉮가 될 수 있는 ' + word + '는 모두 몇 개입니까?\n㉮ ÷ ㉯ = ' + q + ' … ' + r,
+      answer: A + '개',
+      steps: ['나머지 ' + numEun(r) + ' 나누는 수보다 작아야 하므로 ㉯는 ' + (r + 1) + ' 이상입니다.',
+        '㉮ = ㉯ × ' + q + ' + ' + r + '이 ' + word + '이므로 ㉯는 ' + Math.ceil((lo - r) / q) + ' 이상 ' + bmax + ' 이하입니다.' + (limited ? '' : ' 두 조건을 함께 보면 ㉯는 ' + bmin + ' 이상입니다.'),
+        '㉯는 ' + bmin + '부터 ' + bmax + '까지 ' + bmax + ' − ' + bmin + ' + 1 = ' + A + '개이므로 ㉮도 ' + A + '개입니다.'],
+      check: '㉯의 범위로 센 값과 ㉯를 하나씩 대입한 값이 일치'
+    };
+  }
+
   /* ================================================================ 공개 API */
   var FAMILIES = {
     'u1-1-q1': g_u1_1, 'u1-1-q2': g_u1_2, 'u1-1-q3': g_u1_3, 'u1-1-q4': g_u1_4,
-    'u1-3-q1': g_u2_1, 'u1-3-q2': g_u2_2, 'u1-3-q3': g_u2_3, 'u1-3-q4': g_u2_4, 'u1-3-q5': g_u2_5
+    'u1-3-q1': g_u2_1, 'u1-3-q2': g_u2_2, 'u1-3-q3': g_u2_3, 'u1-3-q4': g_u2_4, 'u1-3-q5': g_u2_5,
+    'u3-12-q2': g_u3_bottle, 'u3-12-q7': g_u3_wrongcalc, 'u3-12-q8': g_u3_tape,
+    'u3-34-q1': g_u3_blankdiv, 'u3-34-q2': g_u3_carddiv, 'u3-34-q5': g_u3_quorem,
+    'u3-34-q10': g_u2_1     // 3단원 3,4차시 10번은 1단원 3,4차시 1번과 같은 유형(이어 붙인 수의 마지막 세 자리)
   };
   var LEVEL_IDS = ['lower', 'same', 'higher'];
 
