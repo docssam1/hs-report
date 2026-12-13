@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const G=require(path.join(__dirname,'..','upgrade-bank','generators.js'));
 const data=require(path.join(__dirname,'..','upgrade-bank','data','upgrade41.json'));
 const ruleSources=data.sources.filter(s=>!s.engine);   // 문제은행 유형(engine)은 upgrade41-unit-test-validate.cjs가 검사한다
-assert.equal(ruleSources.length,16);assert.deepEqual(G.sources.slice().sort(),ruleSources.map(s=>s.id).sort());assert.deepEqual(G.levels,['lower','same','higher']);
+assert.equal(ruleSources.length,19);assert.deepEqual(G.sources.slice().sort(),ruleSources.map(s=>s.id).sort());assert.deepEqual(G.levels,['lower','same','higher']);
 let total=0,mismatches=0,rechecked=0;
 const N2=n=>n.toLocaleString('en-US');
 const UNIT={'1조':1e12,'1000억':1e11,'100억':1e10,'10억':1e9,'1억':1e8,'1000만':1e7,'100만':1e6,'10만':1e5,'1만':1e4,'1000':1000,'100':100,'10':10,'1':1};
@@ -30,6 +30,27 @@ for(const src of G.sources)for(const lv of G.levels){
       if(t.includes('나누었더니')){const w=/몫이 (\d+), 나머지가 (\d+)/.exec(t);x=(+w[1])*mm+(+w[2])-a;}else{const v=+/곱하였더니 ([\d,]+)(?:이|가) 되었/.exec(t)[1].replace(/,/g,"");x=v/mm+(plus?a:-a);}
       assert.equal(N2((plus?x+a:x-a)*mm),it.answer);rechecked++;}
     else if(src==='u3-12-q8'){const m=/길이가 (\d+)cm인 색 테이프 (\d+)장.*?전체의 길이가 (?:(\d+)m )?(\d+)cm일/.exec(t);const L=+m[1],n=+m[2],T=(+(m[3]||0))*100+(+m[4]);assert.equal(((L*n-T)/(n-1))+'cm',it.answer);rechecked++;}
+    else if(src==='u3-12-q3'){let T;
+      if(/길이가 (\d+)m인 터널을 완전히 통과하는 데 (\d+)초, 길이가/.test(t)){const [L1,t1,L2,t2]=/길이가 (\d+)m인 터널을 완전히 통과하는 데 (\d+)초, 길이가 (\d+)m인 터널을 완전히 통과하는 데 (\d+)초/.exec(t).slice(1).map(Number);T=(L2*t1-L1*t2)/(t2-t1);}
+      else{const m=/길이가 (\d+)m인 터널.*?1초에 (\d+)(m|cm)씩.*?(\d+)초가 걸렸다면/.exec(t);T=(+m[2])*(+m[4])/(m[3]==='cm'?100:1)-(+m[1]);}
+      assert.ok(Number.isInteger(T)&&T>0,t);assert.equal(T+'m',it.answer);rechecked++;}
+    else if(src==='u3-34-q6'){const rows=t.split('\n').slice(1),[sx,sy]=rows[0].split(' × '),parts=rows.slice(1,-1),total=rows[rows.length-1];
+      const re=s=>new RegExp('^'+s.replace(/□/g,'\\d')+'$'),all=s=>{const a=[];for(let v=Math.pow(10,s.length-1);v<Math.pow(10,s.length);v++)if(re(s).test(String(v)))a.push(v);return a;};
+      const xs=all(sx),ys=all(sy),px=parts.map(re),tr=re(total),sols=[];
+      for(const x of xs)for(const y of ys){const d=String(y).split('').reverse().map(Number);if(d.length===px.length&&px.every((r,i)=>r.test(String(x*d[i])))&&tr.test(String(x*y)))sols.push(x+' × '+y+' = '+x*y);}
+      assert.deepEqual(sols,[it.answer],'세로셈 해가 하나가 아님 '+t);
+      // 그림(SVG)의 숫자·빈칸 수가 문제 글과 같은지
+      assert.equal((it.html.match(/<rect /g)||[]).length,(rows.join('').match(/□/g)||[]).length);
+      assert.equal([...it.html.matchAll(/<text [^>]*>(\d)<\/text>/g)].map(m=>m[1]).join(''),rows.join('').replace(/[^\d]/g,''));rechecked++;}
+    else if(src==='u3-34-q8'){const seg={};for(const m of it.html.matchAll(/data-seg="(\w\w)" x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)" y2="([\d.-]+)"/g)){seg[m[1][0]]=[+m[2],+m[3]];seg[m[1][1]]=[+m[4],+m[5]];}
+      const ang=(v,p,q)=>{const a=[seg[p][0]-seg[v][0],seg[p][1]-seg[v][1]],b=[seg[q][0]-seg[v][0],seg[q][1]-seg[v][1]];return Math.acos((a[0]*b[0]+a[1]*b[1])/Math.hypot(...a)/Math.hypot(...b))*180/Math.PI;};
+      const mark=Object.fromEntries([...it.html.matchAll(/data-mark="(\w)"[^>]*>([^<]+)<\/text>/g)].map(m=>[m[1],m[2]]));
+      const real={a:ang('A','B','O'),d:ang('D','C','O'),b:ang('B','C','O'),c:ang('C','B','O'),x:ang('O','A','D')};
+      let unknown=0;for(const k of Object.keys(real)){if(mark[k]==='㉠'){unknown++;assert.ok(Math.abs(real[k]-parseInt(it.answer,10))<0.2,'㉠ '+k+' '+real[k]+' '+it.answer);}else assert.ok(Math.abs(real[k]-parseInt(mark[k],10))<0.2,'그림 각 '+k+' '+real[k]+' '+mark[k]);}
+      assert.equal(unknown,1);
+      // 접은 그림: 접기 전 모서리(P, Q)는 아랫변의 연장선 위에 있고, 접은 각과 길이가 같다
+      assert.ok(Math.abs(seg.P[1]-seg.B[1])<0.05&&Math.abs(seg.Q[1]-seg.C[1])<0.05);assert.ok(Math.abs(ang('A','P','B')-real.a)<0.2&&Math.abs(ang('D','Q','C')-real.d)<0.2);
+      const len=(p,q)=>Math.hypot(seg[p][0]-seg[q][0],seg[p][1]-seg[q][1]);assert.ok(Math.abs(len('B','P')-len('B','O'))<0.1&&Math.abs(len('C','Q')-len('C','O'))<0.1);rechecked++;}
     else if(src==='u3-34-q1'){const q=+/몫은 (\d+)입니다/.exec(t)[1],ex=t.split('\n').pop(),w=/^(\S+) ÷ (\d+)$/.exec(ex);const ok=[];for(let d=1;d<=9;d++)if(Math.floor(Number(w[1].replace('□',d))/Number(w[2]))===q)ok.push(d);assert.equal(ok.join(', '),it.answer);rechecked++;}
     else if(src==='u3-34-q2'){const cards=/수 카드 ([\d, ]+) 중에서/.exec(t)[1].split(', ').map(Number),m=/(\d+)(?:으로|로) 나누었을 때 몫이 (\d+)이고 나머지가 (있는|(\d+)보다 큰)/.exec(t),d=+m[1],q=+m[2],lim=m[4]===undefined?0:+m[4];
       const set=new Set();cards.forEach((x,i)=>cards.forEach((y,j)=>cards.forEach((z,k)=>{if(i!==j&&j!==k&&i!==k&&x)set.add(x*100+y*10+z);})));let c=0;set.forEach(v=>{if(Math.floor(v/d)===q&&v%d>lim)c++;});assert.equal(c+'개',it.answer);rechecked++;}

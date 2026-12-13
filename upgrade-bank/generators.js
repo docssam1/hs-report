@@ -652,11 +652,225 @@
     };
   }
 
+  /* ================================================================ 시험지 원본에 맞춘 새 유형 3개 (2026-12-13) */
+
+  /* 1,2차시 3번: 터널을 완전히 통과한 시간으로 트럭 길이 구하기 */
+  function g_u3_truck(level, R) {
+    var T, L, v, t, text, steps, ansB = null, b;
+    if (level === 'higher') {
+      v = R.int(9, 24); T = R.int(6, 20); var t1 = R.int(15, 40), t2 = t1 + R.int(6, 30);
+      var L1 = v * t1 - T, L2 = v * t2 - T;
+      must(L1 >= 100 && L2 <= 990, 'range');
+      for (b = 1; b < 100; b++) if ((L1 + b) * t2 === (L2 + b) * t1) { ansB = b; break; }
+      if (ansB !== T) mismatch('u3-truck-h');
+      text = '일정한 빠르기로 달리는 트럭이 길이가 ' + L1 + 'm인 터널을 완전히 통과하는 데 ' + t1 + '초, 길이가 ' + L2 + 'm인 터널을 완전히 통과하는 데 ' + t2 + '초가 걸렸습니다. 트럭의 길이는 몇 m입니까?';
+      steps = ['두 번 달린 거리의 차는 터널 길이의 차와 같으므로 ' + L2 + ' − ' + L1 + ' = ' + (L2 - L1) + 'm를 ' + t2 + ' − ' + t1 + ' = ' + (t2 - t1) + '초 동안 달립니다.',
+        '1초에 달리는 거리는 ' + (L2 - L1) + ' ÷ ' + (t2 - t1) + ' = ' + v + 'm입니다.',
+        '트럭의 길이는 ' + v + ' × ' + t1 + ' − ' + L1 + ' = ' + (v * t1) + ' − ' + L1 + ' = ' + T + 'm입니다.'];
+    } else {
+      if (level === 'lower') { v = R.int(5, 15); t = R.int(10, 40); T = R.int(4, 12); L = v * t - T; must(L >= 50 && L <= 400, 'range'); }
+      else { v = R.int(70, 190) * 5; t = R.int(20, 70); T = R.int(6, 20); must(v * t % 100 === 0, 'whole'); L = v * t / 100 - T; must(L >= 100 && L <= 500, 'range'); }
+      var unit = level === 'lower' ? 'm' : 'cm', per = level === 'lower' ? 1 : 100;
+      for (b = 1; b < 100; b++) if (v * t === (L + b) * per) { ansB = b; break; }
+      if (ansB !== T) mismatch('u3-truck');
+      text = '길이가 ' + L + 'm인 터널이 있습니다. 이 터널을 1초에 ' + v + unit + '씩 달리는 트럭이 완전히 통과하는 데 ' + t + '초가 걸렸다면 트럭의 길이는 몇 m입니까?';
+      steps = ['트럭이 ' + t + '초 동안 달린 거리는 ' + v + ' × ' + t + ' = ' + c3(v * t) + unit + (per === 100 ? ' = ' + (v * t / 100) + 'm' : '') + '입니다.',
+        '완전히 통과할 때까지 달린 거리는 터널의 길이와 트럭의 길이를 더한 것입니다.',
+        '트럭의 길이는 ' + (v * t / per) + ' − ' + L + ' = ' + T + 'm입니다.'];
+    }
+    return { text: text, answer: T + 'm', steps: steps, check: '식으로 구한 길이와 길이를 하나씩 대입한 값이 일치' };
+  }
+
+  /* 3,4차시 6번: 곱셈 세로셈의 빈칸. mask의 o는 보이는 숫자, x는 빈칸(위에서부터 곱해지는 수, 곱하는 수, 부분곱, 곱).
+     같은 수준은 원본과 같은 자리의 빈칸 11개를 그대로 쓴다. */
+  var MUL_MASK = {
+    lower: { x: 'xox', y: 'xo', parts: ['xox', 'oxo'], total: 'oxox' },
+    same: { x: 'xox', y: 'oxo', parts: ['xox', 'oxox', 'xoxo'], total: 'oxoxoo' },
+    higher: { x: 'xox', y: 'oxo', parts: ['xox', 'oxox', 'xoxo'], total: 'oxoxxo' }
+  };
+  var PLACE_NAME = ['일', '십', '백'];
+  function masked(n, mask) {
+    var s = String(n);
+    if (s.length !== mask.length) return null;
+    var out = '';
+    for (var i = 0; i < s.length; i++) out += mask.charAt(i) === 'o' ? s.charAt(i) : '□';
+    return out;
+  }
+  function mulRows(x, y, mask) {
+    var yd = String(y).split('').reverse().map(Number);
+    if (yd.length !== mask.y.length) return null;
+    var rows = [masked(x, mask.x), masked(y, mask.y)];
+    for (var i = 0; i < yd.length; i++) rows.push(masked(x * yd[i], mask.parts[i]));
+    rows.push(masked(x * y, mask.total));
+    return rows.indexOf(null) < 0 ? rows : null;
+  }
+  function fits(n, shown) {
+    var s = String(n);
+    if (s.length !== shown.length) return false;
+    for (var i = 0; i < s.length; i++) if (shown.charAt(i) !== '□' && shown.charAt(i) !== s.charAt(i)) return false;
+    return true;
+  }
+  function candidates(shown) {
+    var list = [];
+    for (var n = Math.pow(10, shown.length - 1); n < Math.pow(10, shown.length); n++) if (fits(n, shown)) list.push(n);
+    return list;
+  }
+  function mulSvg(rows, partCount) {
+    var W = rows[rows.length - 1].length, cell = 34, rowH = 40, left = 44, width = left + W * cell + 8, out = [], y = 8;
+    function cx(col) { return left + col * cell + cell / 2; }
+    function row(text, shift, top) {
+      for (var i = 0; i < text.length; i++) {
+        var col = W - shift - text.length + i, ch = text.charAt(i);
+        if (ch === '□') out.push('<rect x="' + (cx(col) - 13) + '" y="' + (top + 4) + '" width="26" height="30" fill="none" stroke="#222" stroke-width="1.4"/>');
+        else out.push('<text x="' + cx(col) + '" y="' + (top + 27) + '" text-anchor="middle" font-size="22" fill="#111">' + ch + '</text>');
+      }
+    }
+    function rule(at) { out.push('<line x1="8" y1="' + at + '" x2="' + (width - 4) + '" y2="' + at + '" stroke="#222" stroke-width="1.4"/>'); }
+    row(rows[0], 0, y); y += rowH;
+    out.push('<text x="' + (cx(W - rows[1].length - 1)) + '" y="' + (y + 27) + '" text-anchor="middle" font-size="22" fill="#111">×</text>');
+    row(rows[1], 0, y); y += rowH + 4; rule(y); y += 4;
+    for (var p = 0; p < partCount; p++) { row(rows[2 + p], p, y); y += rowH; }
+    y += 4; rule(y); y += 4;
+    row(rows[rows.length - 1], 0, y); y += rowH + 4;
+    return '<svg class="mul-fig" viewBox="0 0 ' + width + ' ' + y + '" style="display:block;width:100%;max-width:' + width + 'px;height:auto;margin:12px auto 0;font-family:inherit" role="img" aria-label="곱셈 세로셈 빈칸 채우기">' + out.join('') + '</svg>';
+  }
+  function g_u3_vertical(level, R) {
+    var mask = MUL_MASK[level], two = mask.y.length === 2;
+    var x = R.int(112, 987);
+    var y = two ? R.int(12, 98) : R.int(2, 4) * 100 + R.int(1, 9) * 10 + R.int(2, 4);
+    must(x % 10 !== 0 && y % 10 > 1 && (!two || Math.floor(y / 10) !== y % 10), 'zero');
+    var rows = mulRows(x, y, mask);
+    must(rows, 'shape');
+    var partCount = mask.y.length, shownX = rows[0], shownY = rows[1];
+    /* 방법 A: 빈칸이 있는 두 수에 가능한 숫자를 넣고, 만든 세로셈 모양이 문제와 글자까지 같은지 본다 */
+    var key = rows.join('/'), A = [];
+    var xs = candidates(shownX), ys = candidates(shownY);
+    xs.forEach(function (a) { ys.forEach(function (b) { var m = mulRows(a, b, mask); if (m && m.join('/') === key) A.push(a + '×' + b); }); });
+    must(A.length === 1, 'not unique');
+    /* 방법 B: 풀이 순서대로, 곱하는 수의 보이는 숫자 줄부터 맞춰 곱해지는 수의 후보를 줄인다 */
+    var known = [];                                    // [자리(0=일), 숫자] 높은 자리부터
+    for (var k = partCount - 1; k >= 0; k--) { var ch = shownY.charAt(partCount - 1 - k); if (ch !== '□') known.push([k, Number(ch)]); }
+    var left = xs, kept = [];
+    known.forEach(function (kd) { left = left.filter(function (a) { return fits(a * kd[1], rows[2 + kd[0]]); }); kept.push(left); });
+    var B = [];
+    left.forEach(function (a) {
+      ys.forEach(function (b) {
+        var yd = String(b).split('').reverse().map(Number);
+        if (yd.every(function (d, i) { return fits(a * d, rows[2 + i]); }) && fits(a * b, rows[rows.length - 1])) B.push(a + '×' + b);
+      });
+    });
+    if (B.join() !== A.join() || A[0] !== x + '×' + y) mismatch('u3-vertical');
+    var list = function (arr) { return arr.length <= 6 ? arr.join(', ') : arr.slice(0, 6).join(', ') + ' …'; };
+    var parts = String(y).split('').reverse().map(function (d, i) { return x + ' × ' + d + ' = ' + (x * Number(d)); });
+    var steps = known.map(function (kd, i) {
+      var josa = '013678'.indexOf(String(kd[1])) >= 0 ? '과의' : '와의';
+      return (i ? '그중 ' : '') + '곱하는 수의 ' + PLACE_NAME[kd[0]] + '의 자리 ' + kd[1] + josa + ' 곱이 ' + rows[2 + kd[0]] + ' 모양이 되는 ' + shownX + (i ? '는 ' : '는 ') + list(kept[i]) + '입니다.';
+    });
+    /* 곱하는 수의 숫자가 빈칸인 줄: 어떤 숫자를 곱해 그 모양이 되는 수만 남긴다 */
+    var narrowed = left;
+    for (var u = partCount - 1; u >= 0; u--) {
+      if (known.some(function (kd) { return kd[0] === u; })) continue;
+      var next = narrowed.filter(function (a) { for (var d = 1; d <= 9; d++) if (fits(a * d, rows[2 + u])) return true; return false; });
+      if (next.length < narrowed.length) steps.push('또 곱하는 수의 ' + PLACE_NAME[u] + '의 자리에 어떤 숫자를 넣어 ' + rows[2 + u] + ' 모양을 만들 수 있는 수는 ' + list(next) + '입니다.');
+      narrowed = next;
+    }
+    steps.push('남은 수에 곱하는 수를 넣어 곱까지 확인하면 ' + x + ' × ' + y + ' 하나뿐입니다.');
+    steps.push(parts.join(', ') + '이고, 모두 더하면 ' + (x * y) + '입니다.');
+    return {
+      text: '다음 곱셈 세로셈의 □ 안에 알맞은 숫자를 써넣으세요.\n' + shownX + ' × ' + shownY + '\n' + rows.slice(2).join('\n'),
+      html: '<div>다음 곱셈 세로셈의 □ 안에 알맞은 숫자를 써넣으세요.</div>' + mulSvg(rows, partCount),
+      answer: x + ' × ' + y + ' = ' + (x * y), steps: steps, check: '모든 숫자를 넣어 본 결과와 줄마다 후보를 줄인 결과가 하나로 일치'
+    };
+  }
+
+  /* 3,4차시 8번: 사각형 종이의 아래 두 꼭짓점이 한 점에서 만나도록 양쪽에서 접은 그림.
+     a·d = 위 왼쪽·오른쪽의 접은 각, b·c = 아랫변과 가운데 점을 잇는 선이 이루는 각, x = 가운데 점에서 위쪽 두 선이 이루는 각 */
+  function foldGeometry(a, d, b, c) {
+    var rad = Math.PI / 180, W = 300;
+    var BO = W * Math.sin(c * rad) / Math.sin((b + c) * rad), CO = W * Math.sin(b * rad) / Math.sin((b + c) * rad);
+    var AB = BO * Math.sin((90 - a + b / 2) * rad) / Math.sin(a * rad), CD = CO * Math.sin((90 - d + c / 2) * rad) / Math.sin(d * rad);
+    var B = [0, 0], C = [W, 0];
+    return { W: W, B: B, C: C, O: [BO * Math.cos(b * rad), BO * Math.sin(b * rad)],
+      A: [AB * Math.cos((90 + b / 2) * rad), AB * Math.sin((90 + b / 2) * rad)],
+      D: [W + CD * Math.cos((90 - c / 2) * rad), CD * Math.sin((90 - c / 2) * rad)],
+      P: [-BO, 0], Q: [W + CO, 0], AB: AB, CD: CD };
+  }
+  function angleAt(v, p, q) {
+    var x1 = p[0] - v[0], y1 = p[1] - v[1], x2 = q[0] - v[0], y2 = q[1] - v[1];
+    return Math.acos((x1 * x2 + y1 * y2) / Math.sqrt((x1 * x1 + y1 * y1) * (x2 * x2 + y2 * y2))) * 180 / Math.PI;
+  }
+  function foldSvg(g, marks) {
+    var pad = 14, names = ['A', 'B', 'C', 'D', 'O', 'P', 'Q'];
+    var xs = names.map(function (k) { return g[k][0]; }), ys = names.map(function (k) { return g[k][1]; });
+    var minX = Math.min.apply(null, xs) - pad, maxX = Math.max.apply(null, xs) + pad, maxY = Math.max.apply(null, ys) + pad, minY = -pad;
+    var pt = {}; names.forEach(function (k) { pt[k] = [g[k][0] - minX, maxY - g[k][1]]; });
+    var f = function (n) { return Math.round(n * 100) / 100; };
+    var out = [];
+    ['AP', 'PB', 'DQ', 'QC'].forEach(function (s) { out.push(line(s, true)); });
+    ['AD', 'DC', 'CB', 'BA', 'AO', 'DO', 'BO', 'CO'].forEach(function (s) { out.push(line(s, false)); });
+    function line(s, dashed) {
+      var p = pt[s.charAt(0)], q = pt[s.charAt(1)];
+      return '<line data-seg="' + s + '" x1="' + f(p[0]) + '" y1="' + f(p[1]) + '" x2="' + f(q[0]) + '" y2="' + f(q[1]) + '" stroke="#222" stroke-width="' + (dashed ? '1' : '1.5') + '"' + (dashed ? ' stroke-dasharray="3 4"' : '') + '/>';
+    }
+    marks.forEach(function (m) {
+      var v = pt[m.at], p = pt[m.from], q = pt[m.to];
+      var a1 = Math.atan2(p[1] - v[1], p[0] - v[0]), a2 = Math.atan2(q[1] - v[1], q[0] - v[0]);
+      var turn = a2 - a1; while (turn > Math.PI) turn -= 2 * Math.PI; while (turn < -Math.PI) turn += 2 * Math.PI;
+      var r = 24, mid = a1 + turn / 2, dist = Math.max(m.at === 'O' ? 46 : 50, 18 / Math.sin(Math.abs(turn) / 2));
+      out.push('<path d="M ' + f(v[0] + r * Math.cos(a1)) + ' ' + f(v[1] + r * Math.sin(a1)) + ' A ' + r + ' ' + r + ' 0 0 ' + (turn > 0 ? 1 : 0) + ' ' + f(v[0] + r * Math.cos(a2)) + ' ' + f(v[1] + r * Math.sin(a2)) + '" fill="none" stroke="#222" stroke-width="1"/>');
+      out.push('<text data-mark="' + m.key + '" x="' + f(v[0] + dist * Math.cos(mid)) + '" y="' + f(v[1] + dist * Math.sin(mid) + 7) + '" text-anchor="middle" font-size="20" fill="#111">' + m.label + '</text>');
+    });
+    var width = f(maxX - minX), height = f(maxY - minY);
+    return '<svg class="fold-fig" viewBox="0 0 ' + width + ' ' + height + '" style="display:block;width:100%;max-width:' + Math.round(Math.min(width, 420)) + 'px;height:auto;margin:12px auto 0;font-family:inherit" role="img" aria-label="양쪽을 접은 사각형 종이">' + out.join('') + '</svg>';
+  }
+  function g_u3_fold(level, R) {
+    var a, d, b, c;
+    if (level === 'lower') { a = R.int(5, 9) * 5; d = R.int(5, 9) * 5; b = R.int(2, 4) * 10; c = R.int(2, 4) * 10; }
+    else if (level === 'same') { a = R.int(30, 43); d = R.int(33, 46); b = R.int(9, 15) * 2; c = R.int(12, 18) * 2; }
+    else { a = R.int(27, 46); d = R.int(27, 46); b = R.int(9, 17) * 2; c = R.int(9, 17) * 2; }
+    var x = a + d + (b + c) / 2;
+    must(x >= 80 && x <= 140, 'center');
+    var g = foldGeometry(a, d, b, c);
+    must(g.AB > 0.7 * g.W && g.AB < 1.45 * g.W && g.CD > 0.45 * g.W && g.CD < 1.2 * g.W, 'shape');
+    var dx = g.D[0] - g.A[0], dy = g.D[1] - g.A[1];
+    var room = Math.abs(dx * (g.A[1] - g.O[1]) - (g.A[0] - g.O[0]) * dy) / Math.sqrt(dx * dx + dy * dy);
+    must(dx > 0.55 * g.W && room > 62, 'room');
+    /* 방법 B: 그림의 좌표에서 각을 다시 잰다 */
+    var measured = [angleAt(g.O, g.A, g.D), angleAt(g.A, g.B, g.O), angleAt(g.D, g.C, g.O), angleAt(g.B, g.C, g.O), angleAt(g.C, g.B, g.O), angleAt(g.A, g.P, g.B), angleAt(g.D, g.Q, g.C)];
+    var expected = [x, a, d, b, c, a, d];
+    if (measured.some(function (m, i) { return Math.abs(m - expected[i]) > 1e-6; })) mismatch('u3-fold');
+    var reverse = level === 'higher';
+    var marks = [
+      { key: 'a', at: 'A', from: 'B', to: 'O', label: reverse ? '㉠' : a + '°' },
+      { key: 'd', at: 'D', from: 'C', to: 'O', label: d + '°' },
+      { key: 'b', at: 'B', from: 'C', to: 'O', label: b + '°' },
+      { key: 'c', at: 'C', from: 'B', to: 'O', label: c + '°' },
+      { key: 'x', at: 'O', from: 'A', to: 'D', label: reverse ? x + '°' : '㉠' }];
+    var lead = '다음 그림은 사각형 모양의 종이를 양쪽에서 접은 것입니다. 각 ㉠의 크기를 구하세요.';
+    var L = 90 - a + b / 2, Rt = 90 - d + c / 2, low = 180 - b - c;
+    var steps = ['접은 부분의 각은 접기 전과 같으므로, 아래 왼쪽 꼭짓점의 접은 각은 (180° − ' + b + '°) ÷ 2 = ' + (90 - b / 2) + '°, 아래 오른쪽은 (180° − ' + c + '°) ÷ 2 = ' + (90 - c / 2) + '°입니다.',
+      '아래쪽 삼각형에서 가운데 점의 각은 180° − ' + b + '° − ' + c + '° = ' + low + '°입니다.'];
+    if (reverse) {
+      steps.push('오른쪽 삼각형에서 가운데 점의 각은 180° − ' + d + '° − ' + (90 - c / 2) + '° = ' + Rt + '°입니다.',
+        '한 바퀴는 360°이므로 왼쪽 삼각형에서 가운데 점의 각은 360° − ' + x + '° − ' + low + '° − ' + Rt + '° = ' + L + '°입니다.',
+        '㉠ = 180° − ' + (90 - b / 2) + '° − ' + L + '° = ' + a + '°입니다.');
+    } else {
+      steps.push('왼쪽 삼각형에서 가운데 점의 각은 180° − ' + a + '° − ' + (90 - b / 2) + '° = ' + L + '°, 오른쪽 삼각형에서는 180° − ' + d + '° − ' + (90 - c / 2) + '° = ' + Rt + '°입니다.',
+        '㉠ = 360° − ' + L + '° − ' + low + '° − ' + Rt + '° = ' + x + '°입니다.');
+    }
+    return {
+      text: lead + ' (위 왼쪽 ' + (reverse ? '㉠' : a + '°') + ', 위 오른쪽 ' + d + '°, 아래 왼쪽 ' + b + '°, 아래 오른쪽 ' + c + '°, 가운데 ' + (reverse ? x + '°' : '㉠') + ')',
+      html: '<div>' + lead + '</div>' + foldSvg(g, marks),
+      answer: (reverse ? a : x) + '°', steps: steps, check: '각의 합으로 구한 값과 그림 좌표에서 잰 각이 일치'
+    };
+  }
+
   /* ================================================================ 공개 API */
   var FAMILIES = {
     'u1-1-q1': g_u1_1, 'u1-1-q2': g_u1_2, 'u1-1-q3': g_u1_3, 'u1-1-q4': g_u1_4,
     'u1-3-q1': g_u2_1, 'u1-3-q2': g_u2_2, 'u1-3-q3': g_u2_3, 'u1-3-q4': g_u2_4, 'u1-3-q5': g_u2_5,
-    'u3-12-q2': g_u3_bottle, 'u3-12-q7': g_u3_wrongcalc, 'u3-12-q8': g_u3_tape,
+    'u3-12-q2': g_u3_bottle, 'u3-12-q3': g_u3_truck, 'u3-34-q6': g_u3_vertical, 'u3-34-q8': g_u3_fold,
+    'u3-12-q7': g_u3_wrongcalc, 'u3-12-q8': g_u3_tape,
     'u3-34-q1': g_u3_blankdiv, 'u3-34-q2': g_u3_carddiv, 'u3-34-q5': g_u3_quorem,
     'u3-34-q10': g_u2_1     // 3단원 3,4차시 10번은 1단원 3,4차시 1번과 같은 유형(이어 붙인 수의 마지막 세 자리)
   };

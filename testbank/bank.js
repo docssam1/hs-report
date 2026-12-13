@@ -27,7 +27,7 @@
     } else {
       var r = root.UPGRADE41_GEN.generateSet([{ source: source.id, level: level, count: 1 }], seed % 900000 + 100000)[0];
       if (!r) return null;
-      prompt = '<div>' + br(r.text) + '</div>'; answer = r.answer;
+      prompt = r.html || '<div>' + br(r.text) + '</div>'; answer = r.answer;   // 그림·세로셈이 있는 유형은 html을 함께 준다
       steps = r.steps.map(function (t, i) { return (i + 1) + '. ' + esc(t); }).join('<br>');
     }
     var solution = (source.hideSolution ? '' : steps) + (source.how ? (source.hideSolution ? '' : '<br>') + '<b>푸는 순서</b> ' + esc(source.how) : '');
