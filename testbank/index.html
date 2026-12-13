@@ -87,6 +87,11 @@
               <div><span>문항</span><strong id="selectedQuestionSummary">0문항</strong></div>
             </div>
 
+            <div class="field-group per-type-field">
+              <label class="field-label" for="perTypeCountSelect">문제당 유사문제</label>
+              <select id="perTypeCountSelect" class="input-select"><option value="1">1개</option><option value="2">2개</option><option value="3" selected>3개</option><option value="4">4개</option><option value="5">5개</option><option value="6">6개</option><option value="8">8개</option><option value="10">10개</option><option value="0">총 문항 수로 정하기</option></select>
+            </div>
+
             <div class="field-group count-field">
               <div class="field-label">문항 수</div>
               <div class="count-control">
@@ -208,7 +213,7 @@
   <script defer src="../elementary4/identity.js?v=identity-20260824a"></script>
   <script defer src="../elementary4/bank-access-open.js?v=20261129-sync"></script>
   <script defer src="../elementary4/number-josa.js?v=20261128-josa3"></script>
-  <script defer src="./bank.js?v=20261212-e4freeze"></script>
+  <script defer src="./bank.js?v=20261212-pertype"></script>
   <script>window.GFIELD_SAVED_BANK='testbank';</script>
   <script defer src="../hs-auth.js?v=20261201-saved"></script>
   <script defer src="../bank-saved-store.js?v=20261208-mock"></script>
