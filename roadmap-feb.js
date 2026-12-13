@@ -68,13 +68,19 @@
     var tb = novTextbooks().find(function (t) { return /Thinking Core/i.test(t.title || '') && t.folder && t.pages; });
     return { notice: lines.join('\n'), homework: '', textbooks: tb ? [tb] : [] };
   }
-  function midContent(n) {
+  /* 그림으로 나눠 둔 시험지는 인쇄 창 대신 뷰어로 연다(뷰어 위쪽에 인쇄 단추가 있다). 권한 검사는 복사한 항목으로도 같다. */
+  function asViewer(paper) { return paper && paper.folder && paper.pages ? Object.assign({}, paper, { viewer: true }) : paper; }
+  function midContent(n, videos) {
     var book = bookList().find(function (b) { return b && b.folder === '중급 모의고사' && b.pdf && new RegExp('모의고사\\s*' + n + '회').test(b.title || ''); });
-    var hw = '[[hlp:황소 대비 모의고사 중급 ' + n + '회]]' + (book && book.video ? '\n학습영상) ' + book.video : '');
+    var video = (book && book.video) || (videos && videos[n]) || '';
     var paperRe = new RegExp('(모의고사\\s*' + n + '회\\s*중급$)|(^중급\\s*모의고사\\s*' + n + '회$)');
     var paper = novTextbooks().find(function (t) { return paperRe.test(t.title || '') && (t.folder || t.url); });
-    var tbs = [];
-    if (paper) tbs.push(paper); else if (book) tbs.push({ title: book.title, url: book.pdf });
+    var tbs = [], label = '황소 대비 모의고사 중급 ' + n + '회';
+    var view = asViewer(paper);
+    if (view) tbs.push(view); else if (book) tbs.push({ title: book.title, url: book.pdf });
+    /* 과제 이름을 누르면 시험지 뷰어가 열린다. */
+    var hw = (view && view.viewer ? '[시험지:' + view.folder + ':' + view.pages + ':' + label + ']' : '[[hlp:' + label + ']]') +
+      (video ? '\n강의영상) ' + video : '');
     tbs.push({ title: '중급 모의고사 ' + n + '회 · 답안·교재 연결표', url: 'https://hs.gfieldacademy.net/answer.html?round=' + n });
     return { homework: hw, textbooks: tbs };
   }
@@ -102,14 +108,14 @@
     var paper = novTextbooks().find(function (t) { return re.test(t.title || '') && (t.folder || t.url); });
     var lines = ['중급 모의고사 ' + n + '회 리뷰 · 유사문제'];
     if (lec) lines.push('리뷰 강의) ' + lec);
-    var tbs = paper ? [paper] : [];
+    var tbs = paper ? [asViewer(paper)] : [];
     if (bank) tbs.push(bankTextbook(n));
     return { notice: lines.join('\n'), textbooks: tbs };
   }
   function build(node) {
     var s = node.source || {}, c;
     if (s.core) {
-      var a = coreContent(s.core, node.lessons), ms = [].concat(s.mid).map(midContent);
+      var a = coreContent(s.core, node.lessons), ms = [].concat(s.mid).map(function (r) { return midContent(r, s.midVideos); });
       c = { notice: a.notice, homework: ms.map(function (m) { return m.homework; }).join('\n\n'),
         textbooks: ms.reduce(function (list, m) { return list.concat(m.textbooks); }, a.textbooks) };
       /* 수업 시간에 다시 푸는 중급 모의고사 리뷰(유사문제) 교재와 리뷰 강의.

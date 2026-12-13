@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   /* 원장 승인이 끝난 중급 회차만 넣는다. tools/middle-bank/approve.js 가 승인과 함께 늘린다. */
-  var MIDDLE_ROUNDS=[1,2,3,4,7,8];
+  var MIDDLE_ROUNDS=[1,2,3,4,5,6,7,8];
   var MIDDLE_CODE=new RegExp('^middle['+MIDDLE_ROUNDS.join('')+']$');
   var SUPPORTED=new RegExp('^(?:final[123478]|original[12]|last[1234]|middle['+MIDDLE_ROUNDS.join('')+']|applied[1-9])$');
   var BANK_CODES=['final1','final2','final3','final4','final7','final8','original1','original2','last1','last2','last3','last4'].concat(MIDDLE_ROUNDS.map(function(r){return 'middle'+r;}),['applied1','applied2','applied3','applied4','applied5','applied6','applied7','applied8','applied9']);

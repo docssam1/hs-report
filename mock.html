@@ -323,7 +323,7 @@
 
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>');</script>
 <script src="student-access-policy.js?v=20261108-fresh-access1"></script>
-<script src="roadmap-feb-data.js?v=20261213-w05"></script>
+<script src="roadmap-feb-data.js?v=20261213-w05b"></script>
 <script src="roadmap-feb-access.js?v=20261213-w05"></script>
 <script src="final-last-routes.js?v=20261108-fresh-access1"></script>
 <script>if(window.GFIELD_FINAL_LAST_ROUTES)window.GFIELD_FINAL_LAST_ROUTES.redirectCurrent('mock.html');</script>
@@ -508,7 +508,7 @@ function parentRoundKeys(){
   return window.GFIELD_MIDDLE_ACCESS.rounds(D,me,M);
 }
 /* 원장 승인이 끝난 고정 유사문제 은행이 있는 중급 회차만 넣는다. 접근 권한 규칙은 회차별 mock-mid-N 그대로다. */
-const MIDDLE_PRACTICE_ROUNDS=Object.freeze([1,2,3,4,7,8]);
+const MIDDLE_PRACTICE_ROUNDS=Object.freeze([1,2,3,4,5,6,7,8]);
 /* 유사문제를 만들지 않은 보류 원문 번호. 원고(tools/middle-bank/rounds)와 검사에서 맞춰 본다. */
 const MIDDLE_BLOCKED=Object.freeze({});
 function middleBlocked(r,no){ return (MIDDLE_BLOCKED[Number(r)]||[]).includes(Number(no)); }

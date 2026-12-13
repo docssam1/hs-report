@@ -135,6 +135,7 @@
   .notice .lnk{display:inline-flex;align-items:center;gap:5px;margin:4px 0;padding:7px 12px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;vertical-align:middle;}
   .notice .lnk.yt{background:#fee2e2;color:#dc2626;border:1px solid #fbcaca;}
   .notice .lnk.ext{background:#e0f2fe;color:#0369a1;border:1px solid #bae3fb;}
+  .notice .lnk.paper{background:#ffd9e8;color:#8a1446;border:1px solid #f3a9c6;min-height:44px;text-align:left;font-family:inherit;}
   .videoframe{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:10px 0 4px;display:none;}
   .videoframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
   .tb-btn{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;margin-top:8px;border:none;border-radius:14px;color:#fff;font-size:14.5px;font-weight:800;text-align:left;text-decoration:none;cursor:pointer;background:linear-gradient(135deg,#fb923c,var(--orange-d));box-shadow:0 6px 16px rgba(249,115,22,.25);}
@@ -587,7 +588,7 @@
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>');</script>
 <script src="docssam-columns.js?v=20261010a"></script>
 <script src="student-access-policy.js?v=20261109-concept-folder1"></script>
-<script src="roadmap-feb-data.js?v=20261213-w05"></script>
+<script src="roadmap-feb-data.js?v=20261213-w05b"></script>
 <script src="roadmap-feb-access.js?v=20261213-w05"></script>
 <script src="final-last-routes.js?v=20261108-fresh-access1"></script>
 <script src="archive-info.js?v=20260825b"></script>
@@ -932,6 +933,7 @@
   function inlineFmt(str){
     let s=escHtml(str);
     s=s.replace(/\[모의고사:(\d+)\]/g,(m,n)=>`<a class="lnk ext mock-hw" href="mock.html?round=${n}&name=${encodeURIComponent(currentStudent||'')}" style="display:inline-flex;align-items:center;gap:6px;background:#141b5d;color:#fff;font-weight:800;padding:9px 14px;border-radius:10px;text-decoration:none;margin:5px 0">중급 모의고사 ${n}회 진단하기 ›</a>`);
+    s=s.replace(/\[시험지:([\w-]+):(\d+):([^\]:]+)\]/g,(m,folder,pages,label)=>`<button type="button" class="lnk paper" data-tbv="${folder}" data-tbp="${pages}" data-tbt="${label}">${hsIc('doc')} ${label} · 시험지 보기 ›</button>`);
     s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
     s=s.replace(/\[강조\]([\s\S]*?)\[\/강조\]/g,'<b>$1</b>');
     s=s.replace(/==([\s\S]+?)==/g,'<mark class="hl">$1</mark>');
@@ -978,7 +980,7 @@
     const tbs=(c.textbooks||[]).filter(t=>t&&((t.folder&&t.pages)||t.url||t.accessKey)&&canSeeTB(t));
     if(tbs.length){
       h+=`<div class="m-sec"><h4>교재 자료 <span class="wm-tag">(이름 워터마크 인쇄)</span></h4>`;
-      tbs.forEach(t=>{ if(t.accessKey){ h+=`<button class="tb-btn" data-book-key="${escAttr(t.accessKey)}"><span class="ico">${hsIc('doc')}</span> ${escHtml(t.title||'추가 모의고사')} 열기</button>`; } else if(lastRound&&t.folder==='last_final_'+lastRound){ h+=`<button class="tb-btn" data-last-round="${lastRound}"><span class="ico">${hsIc('video')}</span> ${escHtml(t.title||'원본 시험지')} · 강의와 함께 보기</button>`; } else if(t.folder&&t.pages){ h+=`<button class="tb-btn" data-tbf="${escAttr(t.folder)}" data-tbp="${t.pages}" data-tbt="${escAttr(t.title)}"><span class="ico">${hsIc('print')}</span> ${escHtml(t.title||'교재 자료')} 인쇄</button>`; } else if(/\.html(?:[?#]|$)/i.test(t.url||'')){ h+=`<a class="tb-btn" href="${escAttr(t.url)}" target="_blank" rel="noopener"><span class="ico">${hsIc('link')}</span> ${escHtml(t.title||'학습 자료')} 열기</a>`; } else { h+=`<button class="tb-btn" data-tb="${encodeURIComponent(t.url)}" data-tbt="${escAttr(t.title)}"><span class="ico">${hsIc('book')}</span> ${escHtml(t.title||'교재 자료')} 받기</button>`; } });
+      tbs.forEach(t=>{ if(t.accessKey){ h+=`<button class="tb-btn" data-book-key="${escAttr(t.accessKey)}"><span class="ico">${hsIc('doc')}</span> ${escHtml(t.title||'추가 모의고사')} 열기</button>`; } else if(lastRound&&t.folder==='last_final_'+lastRound){ h+=`<button class="tb-btn" data-last-round="${lastRound}"><span class="ico">${hsIc('video')}</span> ${escHtml(t.title||'원본 시험지')} · 강의와 함께 보기</button>`; } else if(t.viewer&&t.folder&&t.pages){ h+=`<button class="tb-btn" data-tbv="${escAttr(t.folder)}" data-tbp="${t.pages}" data-tbt="${escAttr(t.title)}"><span class="ico">${hsIc('doc')}</span> ${escHtml(t.title||'시험지')} 시험지 보기</button>`; } else if(t.folder&&t.pages){ h+=`<button class="tb-btn" data-tbf="${escAttr(t.folder)}" data-tbp="${t.pages}" data-tbt="${escAttr(t.title)}"><span class="ico">${hsIc('print')}</span> ${escHtml(t.title||'교재 자료')} 인쇄</button>`; } else if(/\.html(?:[?#]|$)/i.test(t.url||'')){ h+=`<a class="tb-btn" href="${escAttr(t.url)}" target="_blank" rel="noopener"><span class="ico">${hsIc('link')}</span> ${escHtml(t.title||'학습 자료')} 열기</a>`; } else { h+=`<button class="tb-btn" data-tb="${encodeURIComponent(t.url)}" data-tbt="${escAttr(t.title)}"><span class="ico">${hsIc('book')}</span> ${escHtml(t.title||'교재 자료')} 받기</button>`; } });
       h+=`<div class="watermark-note">인쇄물에는 ${escHtml(currentStudent)} 님의 이름이 흐린 대각선 워터마크로 새겨집니다. 무단 공유를 삼가주세요.</div></div>`;
     }
     if(!h) h='<div class="empty-note">아직 등록된 학습 자료가 없습니다. 준비되면 열립니다.</div>';
@@ -988,6 +990,10 @@
     scope.querySelectorAll('.lnk.yt[data-embed]').forEach(b=>b.onclick=()=>playInto(target,b.dataset.embed));
     scope.querySelectorAll('.tb-btn[data-tb]').forEach(b=>b.onclick=()=>downloadWatermarked(decodeURIComponent(b.dataset.tb), b.dataset.tbt));
     scope.querySelectorAll('.tb-btn[data-tbf]').forEach(b=>b.onclick=()=>printMaterial(b.dataset.tbf, +b.dataset.tbp, b.dataset.tbt));
+    scope.querySelectorAll('[data-tbv]').forEach(b=>b.onclick=()=>{
+      if(!document.getElementById('overlay').classList.contains('hidden')) closeModal();
+      openBook({title:b.dataset.tbt, imgdir:b.dataset.tbv, pages:+b.dataset.tbp});
+    });
     scope.querySelectorAll('.tb-btn[data-last-round]').forEach(b=>b.onclick=()=>{
       const book=(D.books||[]).find(item=>item&&item.folder==='최종 모의고사'&&item.title===`최종 실전 모의고사 ${b.dataset.lastRound}회`);
       if(!book){ toast('최종 모의고사 시험지를 찾지 못했습니다.'); return; }
@@ -1575,7 +1581,7 @@
   })();
 </script>
 <script src="index-enhancements.js?v=20261116-status"></script>
-<script src="roadmap-feb.js?v=20261213-w05"></script>
+<script src="roadmap-feb.js?v=20261213-w05b"></script>
 <script src="upgrade-bank.js?v=20261128-tb"></script>
 <script src="upgrade-course.js?v=20261202-levelup"></script>
 <script src="bank-saved-store.js?v=20261208-mock"></script>
