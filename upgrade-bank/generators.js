@@ -1027,13 +1027,46 @@
     };
   }
 
+  /* 3,4차시 4번: 곱셈·나눗셈 관계 세 개로 네 자연수의 곱 구하기 */
+  function g_u3_fourproduct(level, R) {
+    var k, t, a, d;
+    if (level === 'lower') { k = R.int(2, 4); t = R.int(2, 6); a = R.int(3, 12); d = R.int(3, 12); }
+    else if (level === 'same') { k = R.int(3, 9); t = R.int(4, 16); a = R.int(5, 30); d = R.int(5, 30); }
+    else { k = R.int(6, 15); t = R.int(6, 24); a = R.int(12, 60); d = R.int(12, 60); }
+    var b = k * t, P = a * b, Q = b * d;
+    var range = level === 'lower' ? [20, 300] : level === 'same' ? [200, 999] : [1000, 9999];
+    must(a !== d && P >= range[0] && P <= range[1] && Q >= range[0] && Q <= range[1], 'range');
+    var cd = Q / k, answer = P * cd;
+    /* 방법 B: ㉡이 될 수 있는 수를 모두 넣어 네 수를 만들어 곱해 본다 */
+    var seen = 0;
+    for (var v = k; v <= Math.min(P, Q); v += k) {
+      if (P % v || Q % v) continue;
+      seen++;
+      if ((P / v) * v * (v / k) * (Q / v) !== answer) mismatch('u3-fourproduct');
+    }
+    if (!seen) mismatch('u3-fourproduct-none');
+    var lead = '네 자연수 ㉠, ㉡, ㉢, ㉣이 다음을 만족할 때, ㉠ × ㉡ × ㉢ × ㉣의 값을 구하세요.';
+    var conds = ['㉠ × ㉡ = ' + c3(P), '㉡ ÷ ㉢ = ' + k, '㉡ × ㉣ = ' + c3(Q)];
+    return {
+      text: lead + '\n' + conds.join(', '),
+      html: '<div style="word-break:keep-all">' + lead.replace('㉠ × ㉡ × ㉢ × ㉣', '<span style="white-space:nowrap">㉠ × ㉡ × ㉢ × ㉣</span>') + '</div><div style="margin-top:14px;border:1px solid #333;padding:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px">' +
+        conds.map(function (s) { return '<span style="white-space:nowrap">' + s + '</span>'; }).join('') + '</div>',
+      answer: c3(answer),
+      steps: ['구하는 곱은 (㉠ × ㉡) × (㉢ × ㉣)이므로 ㉢ × ㉣만 더 구하면 됩니다.',
+        '㉡ ÷ ㉢ = ' + k + '이므로 ㉡은 ㉢의 ' + k + '배입니다. 따라서 ㉡ × ㉣은 ㉢ × ㉣의 ' + k + '배입니다.',
+        '㉢ × ㉣ = ' + c3(Q) + ' ÷ ' + k + ' = ' + c3(cd) + '입니다.',
+        '㉠ × ㉡ × ㉢ × ㉣ = ' + c3(P) + ' × ' + c3(cd) + ' = ' + c3(answer) + '입니다.'],
+      check: '식으로 구한 값과 가능한 네 수를 모두 곱해 본 값이 일치'
+    };
+  }
+
   /* ================================================================ 공개 API */
   var FAMILIES = {
     'u1-1-q1': g_u1_1, 'u1-1-q2': g_u1_2, 'u1-1-q3': g_u1_3, 'u1-1-q4': g_u1_4,
     'u1-3-q1': g_u2_1, 'u1-3-q2': g_u2_2, 'u1-3-q3': g_u2_3, 'u1-3-q4': g_u2_4, 'u1-3-q5': g_u2_5,
     'u3-12-q2': g_u3_bottle, 'u3-12-q3': g_u3_truck, 'u3-12-q4': g_u3_repdigit, 'u3-12-q5': g_u3_powers, 'u3-12-q6': g_u3_zerocards, 'u3-34-q6': g_u3_vertical, 'u3-34-q8': g_u3_fold,
     'u3-12-q7': g_u3_wrongcalc, 'u3-12-q8': g_u3_tape,
-    'u3-34-q1': g_u3_blankdiv, 'u3-34-q2': g_u3_carddiv, 'u3-34-q3': g_u3_sameqr, 'u3-34-q5': g_u3_quorem,
+    'u3-34-q1': g_u3_blankdiv, 'u3-34-q2': g_u3_carddiv, 'u3-34-q3': g_u3_sameqr, 'u3-34-q4': g_u3_fourproduct, 'u3-34-q5': g_u3_quorem,
     'u3-34-q10': g_u2_1     // 3단원 3,4차시 10번은 1단원 3,4차시 1번과 같은 유형(이어 붙인 수의 마지막 세 자리)
   };
   var LEVEL_IDS = ['lower', 'same', 'higher'];

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const G=require(path.join(__dirname,'..','upgrade-bank','generators.js'));
 const data=require(path.join(__dirname,'..','upgrade-bank','data','upgrade41.json'));
 const ruleSources=data.sources.filter(s=>!s.engine);   // 문제은행 유형(engine)은 upgrade41-unit-test-validate.cjs가 검사한다
-assert.equal(ruleSources.length,23);assert.deepEqual(G.sources.slice().sort(),ruleSources.map(s=>s.id).sort());assert.deepEqual(G.levels,['lower','same','higher']);
+assert.equal(ruleSources.length,24);assert.deepEqual(G.sources.slice().sort(),ruleSources.map(s=>s.id).sort());assert.deepEqual(G.levels,['lower','same','higher']);
 let total=0,mismatches=0,rechecked=0;
 const N2=n=>n.toLocaleString('en-US');
 const UNIT={'1조':1e12,'1000억':1e11,'100억':1e10,'10억':1e9,'1억':1e8,'1000만':1e7,'100만':1e6,'10만':1e5,'1만':1e4,'1000':1000,'100':100,'10':10,'1':1};
@@ -44,6 +44,9 @@ for(const src of G.sources)for(const lv of G.levels){
       for(let x=10**(L[A]-1);x<10**L[A];x++){const sx=String(x);if(new Set(sx).size!==sx.length||![...sx].every(c=>own.has(c)))continue;
         for(let y=10**(L[B]-1);y<10**L[B];y++){if([...(sx+y)].sort().join('')!==cards)continue;hi=Math.max(hi,x*y);lo=Math.min(lo,x*y);}}
       assert.ok(cards.includes('0'));assert.equal((hi-lo).toLocaleString('en-US'),it.answer,t);rechecked++;}
+    else if(src==='u3-34-q4'){const m=/\n㉠ × ㉡ = ([\d,]+), ㉡ ÷ ㉢ = (\d+), ㉡ × ㉣ = ([\d,]+)$/.exec(t),[P,k,Q]=m.slice(1).map(v=>+v.replace(/,/g,''));
+      const sols=new Set();for(let b=1;b<=Math.min(P,Q);b++)for(const [a,c,d]of[[P/b,b/k,Q/b]])if([a,c,d].every(Number.isInteger))sols.add(a*b*c*d);
+      assert.equal(sols.size,1,'곱이 하나로 정해지지 않음 '+t);assert.equal([...sols][0].toLocaleString('en-US'),it.answer,t);rechecked++;}
     else if(src==='u3-34-q3'){const lines=t.split('\n').slice(1),m=/^- (\d+)보다 크고 (\d+)보다 작은 세 자리 수입니다\.$/.exec(lines[0]),d=+/^- (\d+)(?:으로|로) 나누었을 때 몫과 나머지가 같습니다\.$/.exec(lines[1])[1];
       const place={백:100,십:10,일:1},conds=lines.slice(2).map(s=>/^- (.)의 자리 숫자가 (.)의 자리 숫자보다 (작|큽)/.exec(s).slice(1));assert.ok(conds.length>=1,t);
       const sols=[];for(let n=100;n<1000;n++){if(!(n>+m[1]&&n<+m[2]&&Math.floor(n/d)===n%d))continue;
