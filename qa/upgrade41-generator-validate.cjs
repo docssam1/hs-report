@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const G=require(path.join(__dirname,'..','upgrade-bank','generators.js'));
 const data=require(path.join(__dirname,'..','upgrade-bank','data','upgrade41.json'));
 const ruleSources=data.sources.filter(s=>!s.engine);   // 문제은행 유형(engine)은 upgrade41-unit-test-validate.cjs가 검사한다
-assert.equal(ruleSources.length,19);assert.deepEqual(G.sources.slice().sort(),ruleSources.map(s=>s.id).sort());assert.deepEqual(G.levels,['lower','same','higher']);
+assert.equal(ruleSources.length,20);assert.deepEqual(G.sources.slice().sort(),ruleSources.map(s=>s.id).sort());assert.deepEqual(G.levels,['lower','same','higher']);
 let total=0,mismatches=0,rechecked=0;
 const N2=n=>n.toLocaleString('en-US');
 const UNIT={'1조':1e12,'1000억':1e11,'100억':1e10,'10억':1e9,'1억':1e8,'1000만':1e7,'100만':1e6,'10만':1e5,'1만':1e4,'1000':1000,'100':100,'10':10,'1':1};
@@ -34,6 +34,12 @@ for(const src of G.sources)for(const lv of G.levels){
       if(/길이가 (\d+)m인 터널을 완전히 통과하는 데 (\d+)초, 길이가/.test(t)){const [L1,t1,L2,t2]=/길이가 (\d+)m인 터널을 완전히 통과하는 데 (\d+)초, 길이가 (\d+)m인 터널을 완전히 통과하는 데 (\d+)초/.exec(t).slice(1).map(Number);T=(L2*t1-L1*t2)/(t2-t1);}
       else{const m=/길이가 (\d+)m인 터널.*?1초에 (\d+)(m|cm)씩.*?(\d+)초가 걸렸다면/.exec(t);T=(+m[2])*(+m[4])/(m[3]==='cm'?100:1)-(+m[1]);}
       assert.ok(Number.isInteger(T)&&T>0,t);assert.equal(T+'m',it.answer);rechecked++;}
+    else if(src==='u3-34-q3'){const lines=t.split('\n').slice(1),m=/^- (\d+)보다 크고 (\d+)보다 작은 세 자리 수입니다\.$/.exec(lines[0]),d=+/^- (\d+)(?:으로|로) 나누었을 때 몫과 나머지가 같습니다\.$/.exec(lines[1])[1];
+      const place={백:100,십:10,일:1},conds=lines.slice(2).map(s=>/^- (.)의 자리 숫자가 (.)의 자리 숫자보다 (작|큽)/.exec(s).slice(1));assert.ok(conds.length>=1,t);
+      const sols=[];for(let n=100;n<1000;n++){if(!(n>+m[1]&&n<+m[2]&&Math.floor(n/d)===n%d))continue;
+        if(conds.every(([a,b,w])=>{const x=Math.floor(n/place[a])%10,y=Math.floor(n/place[b])%10;return w==='작'?x<y:x>y;}))sols.push(String(n));}
+      assert.deepEqual(sols,[it.answer],'조건을 만족하는 수가 하나가 아님 '+t);
+      assert.equal((it.html.match(/<li>/g)||[]).length,lines.length);rechecked++;}
     else if(src==='u3-34-q6'){const rows=t.split('\n').slice(1),[sx,sy]=rows[0].split(' × '),parts=rows.slice(1,-1),total=rows[rows.length-1];
       const re=s=>new RegExp('^'+s.replace(/□/g,'\\d')+'$'),all=s=>{const a=[];for(let v=Math.pow(10,s.length-1);v<Math.pow(10,s.length);v++)if(re(s).test(String(v)))a.push(v);return a;};
       const xs=all(sx),ys=all(sy),px=parts.map(re),tr=re(total),sols=[];

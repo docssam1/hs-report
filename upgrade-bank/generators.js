@@ -865,13 +865,62 @@
     };
   }
 
+  /* 3,4차시 3번: 범위 · 몫과 나머지가 같음 · 자리 숫자 조건을 모두 만족하는 세 자리 수 */
+  function g_u3_sameqr(level, R) {
+    var d, lo, width, need = [], N, i;
+    if (level === 'lower') { d = R.int(2, 5) * 10 - 1; width = 100; lo = R.int(10, 80) * 10; }
+    else if (level === 'same') { d = R.int(31, 79); width = 150; lo = R.int(2, 16) * 50; }
+    else { d = R.int(24, 79); width = 300; lo = R.int(2, 12) * 50; }
+    var hi = lo + width;
+    function digit(n, place) { return Math.floor(n / place) % 10; }
+    function compare(a, aName, b, bName) {
+      var less = R.int(0, 1) === 0;
+      return { text: aName + '의 자리 숫자가 ' + bName + '의 자리 숫자보다 ' + (less ? '작습니다.' : '큽니다.'),
+        say: aName + '의 자리 숫자가 ' + bName + '의 자리 숫자보다 ' + (less ? '작은' : '큰') + ' 수',
+        ok: function (n) { return less ? digit(n, a) < digit(n, b) : digit(n, a) > digit(n, b); } };
+    }
+    need.push(compare(100, '백', 10, '십'));
+    if (level === 'higher') need.push(compare(1, '일', 10, '십'));
+    /* 방법 A: 수 = (나누는 수 + 1) × 몫, 몫은 나누는 수보다 작다 */
+    var cands = [];
+    for (i = 1; i < d; i++) { N = (d + 1) * i; if (N > lo && N < hi && N >= 100) cands.push({ n: N, q: i }); }
+    must(cands.length >= (level === 'higher' ? 3 : 2), 'few');
+    var left = cands, kept = [];
+    need.forEach(function (c) {
+      /* 조건 하나만으로는 답이 정해지지 않아야 모든 조건이 쓰인다 */
+      must(need.length === 1 || cands.filter(function (x) { return c.ok(x.n); }).length > 1, 'idle condition');
+      left = left.filter(function (x) { return c.ok(x.n); }); kept.push(left);
+    });
+    must(left.length === 1, 'not unique');
+    var answer = left[0].n;
+    /* 방법 B: 모든 세 자리 수를 실제로 나누어 본다 */
+    var B = [];
+    for (N = 100; N <= 999; N++) {
+      var r = N % d, q = (N - r) / d;
+      if (N > lo && N < hi && q === r && need.every(function (c) { return c.ok(N); })) B.push(N);
+    }
+    if (B.length !== 1 || B[0] !== answer) mismatch('u3-sameqr');
+    var lines = [lo + '보다 크고 ' + hi + '보다 작은 세 자리 수입니다.', numRo(d) + ' 나누었을 때 몫과 나머지가 같습니다.']
+      .concat(need.map(function (c) { return c.text; }));
+    var lead = '다음 조건을 모두 만족하는 자연수를 구하세요.';
+    var list = function (arr) { return arr.map(function (x) { return x.n; }).join(', '); };
+    var steps = ['몫과 나머지를 같은 수 □라 하면 구하는 수는 ' + d + ' × □ + □ = ' + (d + 1) + ' × □입니다. 나머지는 나누는 수보다 작으므로 □는 ' + d + '보다 작습니다.',
+      lo + '보다 크고 ' + hi + '보다 작은 수는 ' + cands.map(function (x) { return (d + 1) + ' × ' + x.q + ' = ' + x.n; }).join(', ') + '입니다.'];
+    need.forEach(function (c, k) { steps.push((k ? '그중 ' : '이 중에서 ') + c.say + '는 ' + list(kept[k]) + '입니다.'); });
+    return {
+      text: lead + '\n' + lines.map(function (s) { return '- ' + s; }).join('\n'),
+      html: '<div>' + lead + '</div><ul class="choice-list" style="border:1px solid #333;padding:10px 12px 10px 30px;word-break:keep-all">' + lines.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>',
+      answer: String(answer), steps: steps, check: '식으로 찾은 수와 모든 세 자리 수를 나누어 찾은 수가 일치'
+    };
+  }
+
   /* ================================================================ 공개 API */
   var FAMILIES = {
     'u1-1-q1': g_u1_1, 'u1-1-q2': g_u1_2, 'u1-1-q3': g_u1_3, 'u1-1-q4': g_u1_4,
     'u1-3-q1': g_u2_1, 'u1-3-q2': g_u2_2, 'u1-3-q3': g_u2_3, 'u1-3-q4': g_u2_4, 'u1-3-q5': g_u2_5,
     'u3-12-q2': g_u3_bottle, 'u3-12-q3': g_u3_truck, 'u3-34-q6': g_u3_vertical, 'u3-34-q8': g_u3_fold,
     'u3-12-q7': g_u3_wrongcalc, 'u3-12-q8': g_u3_tape,
-    'u3-34-q1': g_u3_blankdiv, 'u3-34-q2': g_u3_carddiv, 'u3-34-q5': g_u3_quorem,
+    'u3-34-q1': g_u3_blankdiv, 'u3-34-q2': g_u3_carddiv, 'u3-34-q3': g_u3_sameqr, 'u3-34-q5': g_u3_quorem,
     'u3-34-q10': g_u2_1     // 3단원 3,4차시 10번은 1단원 3,4차시 1번과 같은 유형(이어 붙인 수의 마지막 세 자리)
   };
   var LEVEL_IDS = ['lower', 'same', 'higher'];
