@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const G=require(path.join(__dirname,'..','upgrade-bank','generators.js'));
 const data=require(path.join(__dirname,'..','upgrade-bank','data','upgrade41.json'));
 const ruleSources=data.sources.filter(s=>!s.engine);   // 문제은행 유형(engine)은 upgrade41-unit-test-validate.cjs가 검사한다
-assert.equal(ruleSources.length,20);assert.deepEqual(G.sources.slice().sort(),ruleSources.map(s=>s.id).sort());assert.deepEqual(G.levels,['lower','same','higher']);
+assert.equal(ruleSources.length,23);assert.deepEqual(G.sources.slice().sort(),ruleSources.map(s=>s.id).sort());assert.deepEqual(G.levels,['lower','same','higher']);
 let total=0,mismatches=0,rechecked=0;
 const N2=n=>n.toLocaleString('en-US');
 const UNIT={'1조':1e12,'1000억':1e11,'100억':1e10,'10억':1e9,'1억':1e8,'1000만':1e7,'100만':1e6,'10만':1e5,'1만':1e4,'1000':1000,'100':100,'10':10,'1':1};
@@ -34,6 +34,16 @@ for(const src of G.sources)for(const lv of G.levels){
       if(/길이가 (\d+)m인 터널을 완전히 통과하는 데 (\d+)초, 길이가/.test(t)){const [L1,t1,L2,t2]=/길이가 (\d+)m인 터널을 완전히 통과하는 데 (\d+)초, 길이가 (\d+)m인 터널을 완전히 통과하는 데 (\d+)초/.exec(t).slice(1).map(Number);T=(L2*t1-L1*t2)/(t2-t1);}
       else{const m=/길이가 (\d+)m인 터널.*?1초에 (\d+)(m|cm)씩.*?(\d+)초가 걸렸다면/.exec(t);T=(+m[2])*(+m[4])/(m[3]==='cm'?100:1)-(+m[1]);}
       assert.ok(Number.isInteger(T)&&T>0,t);assert.equal(T+'m',it.answer);rechecked++;}
+    else if(src==='u3-12-q4'){const m=/모든 자리의 숫자가 (\d)인 (\d+)자리 수에 (\d+)[을를] 곱하여/.exec(t);
+      const sum=[...String(BigInt(m[1].repeat(+m[2]))*BigInt(m[3]))].reduce((s,c)=>s+ +c,0);assert.equal(String(sum),it.answer,t);rechecked++;}
+    else if(src==='u3-12-q5'){const terms=t.split('\n')[1].split(' × ').map(x=>x.split('^').map(BigInt));
+      const mod=(b,e)=>{let r=1n;b%=10n;while(e){if(e&1n)r=r*b%10n;b=b*b%10n;e>>=1n;}return r;};
+      assert.equal(String(terms.reduce((p,[b,e])=>p*mod(b,e)%10n,1n)),it.answer,t);assert.equal((it.html.match(/<sup>/g)||[]).length,terms.length);rechecked++;}
+    else if(src==='u3-12-q6'){const cards=/수 카드 ([\d, ]+)[을를] 모두/.exec(t)[1].split(', ').join(''),L={'두':2,'세':3},[,A,B]=/사용하여 (두|세) 자리 수와 (두|세) 자리 수의/.exec(t);
+      let hi=0,lo=Infinity;const own=new Set(cards);
+      for(let x=10**(L[A]-1);x<10**L[A];x++){const sx=String(x);if(new Set(sx).size!==sx.length||![...sx].every(c=>own.has(c)))continue;
+        for(let y=10**(L[B]-1);y<10**L[B];y++){if([...(sx+y)].sort().join('')!==cards)continue;hi=Math.max(hi,x*y);lo=Math.min(lo,x*y);}}
+      assert.ok(cards.includes('0'));assert.equal((hi-lo).toLocaleString('en-US'),it.answer,t);rechecked++;}
     else if(src==='u3-34-q3'){const lines=t.split('\n').slice(1),m=/^- (\d+)보다 크고 (\d+)보다 작은 세 자리 수입니다\.$/.exec(lines[0]),d=+/^- (\d+)(?:으로|로) 나누었을 때 몫과 나머지가 같습니다\.$/.exec(lines[1])[1];
       const place={백:100,십:10,일:1},conds=lines.slice(2).map(s=>/^- (.)의 자리 숫자가 (.)의 자리 숫자보다 (작|큽)/.exec(s).slice(1));assert.ok(conds.length>=1,t);
       const sols=[];for(let n=100;n<1000;n++){if(!(n>+m[1]&&n<+m[2]&&Math.floor(n/d)===n%d))continue;

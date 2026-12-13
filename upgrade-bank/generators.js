@@ -914,11 +914,124 @@
     };
   }
 
+  /* 1,2차시 4번: 같은 숫자가 이어지는 큰 수에 수를 곱한 결과의 자리 숫자 합 */
+  function digitTotal(s) { var t = 0; for (var i = 0; i < s.length; i++) t += Number(s.charAt(i)); return t; }
+  function repeated(a, k) { return new Array(k + 1).join(String(a)); }
+  function repTimes(a, k, m) {   // aaa…a(k자리) × m 을 세로셈처럼 일의 자리부터 계산
+    var carry = 0, out = [];
+    for (var i = 0; i < k; i++) { var v = a * m + carry; out.push(v % 10); carry = Math.floor(v / 10); }
+    while (carry) { out.push(carry % 10); carry = Math.floor(carry / 10); }
+    return out.reverse().join('');
+  }
+  function g_u3_repdigit(level, R) {
+    var a = R.int(2, 8), n, m;
+    if (level === 'lower') { n = R.int(20, 60); m = R.pick([19, 29, 99]); }
+    else if (level === 'same') { n = R.int(100, 299); m = R.pick([99, 199, 299, 399, 499]); }
+    else { n = R.int(500, 2000); m = R.pick([999, 1999, 2999]); }
+    var c = (a * m) % 9 || 9;   // 자릿수가 늘 때 가운데에 더 들어가는 숫자
+    function grows(k) {
+      var s = repTimes(a, k, m), t = repTimes(a, k + 1, m);
+      for (var i = 0; i <= s.length; i++) if (s.slice(0, i) + c + s.slice(i) === t) return true;
+      return false;
+    }
+    var k0 = 1; while (k0 < 9 && !(grows(k0) && grows(k0 + 1) && grows(k0 + 2))) k0++;
+    must(k0 <= 5, 'slow pattern');
+    var S0 = digitTotal(repTimes(a, k0, m)), answer = S0 + c * (n - k0);
+    if (digitTotal(repTimes(a, n, m)) !== answer) mismatch('u3-repdigit');
+    var shown = []; for (var k = 1; k <= k0 + 1; k++) shown.push(repeated(a, k) + ' × ' + m + ' = ' + repTimes(a, k, m));
+    return {
+      text: '모든 자리의 숫자가 ' + a + '인 ' + n + '자리 수에 ' + numEul(m) + ' 곱하여 어떤 수를 얻었습니다. 이 수의 모든 자리 숫자의 합은 얼마입니까?',
+      answer: String(answer),
+      steps: ['자리 수가 작은 것부터 곱해 봅니다. ' + shown.join(', '),
+        k0 + '자리 수부터는 자릿수가 1 늘 때마다 곱의 가운데에 숫자 ' + numI(c) + ' 하나씩 더 들어갑니다.',
+        k0 + '자리 수일 때 곱의 자리 숫자의 합은 ' + S0 + '이고, ' + n + '자리 수는 ' + numI(c) + ' ' + (n - k0) + '개 더 많으므로 ' + S0 + ' + ' + c + ' × ' + (n - k0) + ' = ' + answer + '입니다.'],
+      check: '규칙으로 구한 합과 곱을 끝까지 계산해 더한 합이 일치'
+    };
+  }
+
+  /* 1,2차시 5번: 거듭제곱 여러 개를 곱한 값의 일의 자리 */
+  function unitCycle(b) { var c = [], u = b % 10; while (c.indexOf(u) < 0) { c.push(u); u = u * b % 10; } return c; }
+  function g_u3_powers(level, R) {
+    var count = level === 'lower' ? 3 : level === 'same' ? 4 : 5;
+    var pool = [2, 3, 4, 7, 8, 9], bases = [];
+    while (bases.length < count) bases.push(pool.splice(R.int(0, pool.length - 1), 1)[0]);
+    bases.sort(function (a, b) { return a - b; });
+    var first = level === 'lower' ? R.int(11, 90) : R.int(2001, 2095);
+    var units = [], lines = [];
+    bases.forEach(function (b, i) {
+      var e = first + i, cyc = unitCycle(b), rest = e % cyc.length, u = cyc[(rest || cyc.length) - 1];
+      units.push(u);
+      lines.push(numEul(b) + ' ' + e + '번 곱한 수: 일의 자리는 ' + cyc.join(', ') + '이 ' + cyc.length + '개마다 반복됩니다. ' + e + ' ÷ ' + cyc.length + '의 나머지가 ' + rest + '이므로 일의 자리는 ' + u + '입니다.');
+    });
+    var product = units.reduce(function (p, u) { return p * u; }, 1), answer = product % 10;
+    var B = 1;   // 방법 B: 지수만큼 실제로 곱하며 일의 자리만 남긴다
+    bases.forEach(function (b, i) { for (var k = 0; k < first + i; k++) B = B * b % 10; });
+    if (B !== answer) mismatch('u3-powers');
+    var lead = '다음 곱의 일의 자리 숫자를 구하세요.';
+    lines.push(units.join(' × ') + ' = ' + product + '이므로 구하는 일의 자리 숫자는 ' + answer + '입니다.');
+    return {
+      text: lead + '\n' + bases.map(function (b, i) { return b + '^' + (first + i); }).join(' × '),
+      html: '<div>' + lead + '</div><div style="margin-top:16px;font-size:1.25em;text-align:center">' +
+        bases.map(function (b, i) { return '<span style="white-space:nowrap">' + b + '<sup>' + (first + i) + '</sup></span>'; }).join(' × ') + '</div>',
+      answer: String(answer), steps: lines, check: '반복 규칙으로 구한 값과 지수만큼 곱한 값이 일치'
+    };
+  }
+
+  /* 1,2차시 6번: 0이 있는 수 카드로 만든 곱의 최댓값과 최솟값의 차 */
+  function digitMask(n) {   // 쓰인 숫자를 비트로 표시한다. 같은 숫자가 두 번이면 -1
+    var mask = 0;
+    do { var d = n % 10; if (mask & (1 << d)) return -1; mask |= 1 << d; n = (n - d) / 10; } while (n);
+    return mask;
+  }
+  function g_u3_zerocards(level, R) {
+    var picks = level === 'lower' ? 3 : level === 'same' ? 4 : 5;
+    var la = level === 'lower' ? 2 : 3, lb = level === 'higher' ? 3 : 2;
+    var pool = [1, 2, 3, 4, 5, 6, 7, 8, 9], cards = [0];
+    while (cards.length <= picks) cards.push(pool.splice(R.int(0, pool.length - 1), 1)[0]);
+    cards.sort(function (a, b) { return a - b; });
+    var found = {};   // 곱 → 곱셈식 (방법 A: 카드를 차례로 놓아 본다)
+    (function place(seq, left) {
+      if (!left.length) {
+        if (seq[0] === 0 || seq[la] === 0) return;
+        var x = Number(seq.slice(0, la).join('')), y = Number(seq.slice(la).join(''));
+        if (la === lb && x < y) { var t = x; x = y; y = t; }
+        found[x * y] = x + ' × ' + y + ' = ' + c3(x * y);
+        return;
+      }
+      left.forEach(function (d, i) { place(seq.concat(d), left.slice(0, i).concat(left.slice(i + 1))); });
+    })([], cards);
+    var values = Object.keys(found).map(Number).sort(function (a, b) { return a - b; });
+    var max = values[values.length - 1], min = values[0];
+    /* 방법 B: 두 수를 모두 넣어 보고, 숫자가 겹치지 않으면서 카드를 모두 쓴 것만 남긴다 */
+    var full = cards.reduce(function (m, d) { return m | (1 << d); }, 0), hi = -1, lo = Infinity;
+    for (var x = Math.pow(10, la - 1); x < Math.pow(10, la); x++) {
+      var mx = digitMask(x);
+      if (mx < 0 || (mx & full) !== mx) continue;
+      for (var y = Math.pow(10, lb - 1); y < Math.pow(10, lb); y++) {
+        var my = digitMask(y);
+        if (my < 0 || (mx & my) !== 0 || (mx | my) !== full) continue;
+        hi = Math.max(hi, x * y); lo = Math.min(lo, x * y);
+      }
+    }
+    if (hi !== max || lo !== min) mismatch('u3-zerocards');
+    var name = { 2: '두 자리 수', 3: '세 자리 수' };
+    var top = values.slice(-3).reverse().map(function (v) { return found[v]; }), low = values.slice(0, 3).map(function (v) { return found[v]; });
+    var last = cards[cards.length - 1];
+    return {
+      text: '수 카드 ' + cards.slice(0, -1).join(', ') + ', ' + numEul(last) + ' 모두 한 번씩 사용하여 ' + name[la] + '와 ' + name[lb] + '의 곱셈식을 만들었습니다. 곱이 가장 큰 값과 가장 작은 값의 차를 구하세요.',
+      answer: c3(max - min),
+      steps: ['곱이 크려면 큰 숫자를 두 수의 높은 자리에 놓고 견줍니다. 큰 것부터 ' + top.join(', ') + '이므로 가장 큰 값은 ' + c3(max) + '입니다.',
+        '0은 맨 앞에 올 수 없으므로 0이 아닌 작은 숫자를 맨 앞에 놓고 견줍니다. 작은 것부터 ' + low.join(', ') + '이므로 가장 작은 값은 ' + c3(min) + '입니다.',
+        '차는 ' + c3(max) + ' − ' + c3(min) + ' = ' + c3(max - min) + '입니다.'],
+      check: '카드를 놓아 본 결과와 두 수를 모두 넣어 본 결과가 일치'
+    };
+  }
+
   /* ================================================================ 공개 API */
   var FAMILIES = {
     'u1-1-q1': g_u1_1, 'u1-1-q2': g_u1_2, 'u1-1-q3': g_u1_3, 'u1-1-q4': g_u1_4,
     'u1-3-q1': g_u2_1, 'u1-3-q2': g_u2_2, 'u1-3-q3': g_u2_3, 'u1-3-q4': g_u2_4, 'u1-3-q5': g_u2_5,
-    'u3-12-q2': g_u3_bottle, 'u3-12-q3': g_u3_truck, 'u3-34-q6': g_u3_vertical, 'u3-34-q8': g_u3_fold,
+    'u3-12-q2': g_u3_bottle, 'u3-12-q3': g_u3_truck, 'u3-12-q4': g_u3_repdigit, 'u3-12-q5': g_u3_powers, 'u3-12-q6': g_u3_zerocards, 'u3-34-q6': g_u3_vertical, 'u3-34-q8': g_u3_fold,
     'u3-12-q7': g_u3_wrongcalc, 'u3-12-q8': g_u3_tape,
     'u3-34-q1': g_u3_blankdiv, 'u3-34-q2': g_u3_carddiv, 'u3-34-q3': g_u3_sameqr, 'u3-34-q5': g_u3_quorem,
     'u3-34-q10': g_u2_1     // 3단원 3,4차시 10번은 1단원 3,4차시 1번과 같은 유형(이어 붙인 수의 마지막 세 자리)
