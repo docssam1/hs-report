@@ -723,6 +723,7 @@
   function problemWeight(question) {
     // 일품 문항 중 두 단 네 문항 칸에 맞춰 둔 것은 한 칸으로 센다.
     if (question.type?.book === "ilpum" && question.prompt.includes("data-four-up-balanced")) return 1;
+    if (question.type?.id === "u3-34-q4") return 1; // 조건 상자가 짧아 두 단 네 문항 칸에 들어간다.
     // These mixed-calculation prompts fit four-up with the compact print style.
     if (["5-1-u1-t1", "5-1-u1-t1-2", "5-1-u1-t1-3", "5-1-u1-t1-4"].includes(question.type?.id)) return 1;
     // These parallel-line diagrams fit a standard four-up cell.

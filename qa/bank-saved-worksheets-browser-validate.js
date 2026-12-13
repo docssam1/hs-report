@@ -44,7 +44,7 @@ for(const width of [1280,390]){
   await p.waitForSelector('.selection-head .sv-open');
   assert.equal(await p.$eval('.sv-open b',e=>e.hidden),true,'처음에는 개수 표시 없음');
   await p.click('.tree-unit-toggle >> nth=0');await pick(p,3);
-  await p.fill('#questionCountInput','3');
+  await p.selectOption('#perTypeCountSelect','0');await p.fill('#questionCountInput','3');
   await p.click('#generateButton');await built(p);await toast(p,/내 문제지에 저장/);
   assert.equal(db.rows.length,1,'문제지를 만들면 저장');
   const first=db.rows[0];
@@ -93,7 +93,7 @@ for(const width of [1280,390]){
   // 연결이 안 되면 이 기기에 남기고, 다시 연결되면 계정으로 옮긴다
   db.down=true;
   const off=await ctx.newPage();await off.goto(base+'/testbank/index.html');await off.waitForSelector('#typeList .tree-unit-toggle',{timeout:60000});
-  await off.click('.tree-unit-toggle >> nth=1');await pick(off,2);await off.fill('#questionCountInput','2');
+  await off.click('.tree-unit-toggle >> nth=1');await pick(off,2);await off.selectOption('#perTypeCountSelect','0');await off.fill('#questionCountInput','2');
   await off.click('#generateButton');await built(off);await toast(off,/이 기기에 문제지를 저장/);
   assert.equal(db.rows.length,2);
   await off.click('.toolbar-actions .sv-open');await off.waitForSelector('.sv-item');
@@ -127,7 +127,7 @@ for(const width of [1280,390]){
 db.rows=[];db.calls=[];
 const cn=await ctxFor(1280,false);const n=await cn.newPage();
 await n.goto(base+'/testbank/index.html');await n.waitForSelector('#typeList .tree-unit-toggle',{timeout:60000});
-await n.click('.tree-unit-toggle >> nth=0');await pick(n,1);await n.fill('#questionCountInput','1');await n.click('#generateButton');await built(n);await toast(n,/이 기기에 문제지를 저장/);
+await n.click('.tree-unit-toggle >> nth=0');await pick(n,1);await n.selectOption('#perTypeCountSelect','0');await n.fill('#questionCountInput','1');await n.click('#generateButton');await built(n);await toast(n,/이 기기에 문제지를 저장/);
 assert.equal(db.calls.length,0,'로그인 없이 서버 요청 없음');await cn.close();
 
 assert.deepEqual(errs,[],'페이지 오류 없음');

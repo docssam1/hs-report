@@ -81,7 +81,7 @@
       generatorKey: function (type) { return type.generatorKey || ''; },
       generate: function (type, rank, offset, seed) { return make(type.source, offset, seed); }
     };
-    return load('./bank-app.js?v=20261212-pertype').then(function () {
+    return load('./bank-app.js?v=20261213-fourup').then(function () {
       /* app.js가 이름 칸을 채운 뒤에 자료실 로그인 이름을 다시 넣는다 */
       if (root.GFIELD_ELEM4_GATE) root.GFIELD_ELEM4_GATE.start();
       return load('./hover.js?v=20261128a');
