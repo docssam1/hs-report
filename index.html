@@ -587,8 +587,8 @@
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>');</script>
 <script src="docssam-columns.js?v=20261010a"></script>
 <script src="student-access-policy.js?v=20261109-concept-folder1"></script>
-<script src="roadmap-feb-data.js?v=20261207-review3"></script>
-<script src="roadmap-feb-access.js?v=20261115-feb-roadmap"></script>
+<script src="roadmap-feb-data.js?v=20261213-w05"></script>
+<script src="roadmap-feb-access.js?v=20261213-w05"></script>
 <script src="final-last-routes.js?v=20261108-fresh-access1"></script>
 <script src="archive-info.js?v=20260825b"></script>
 <script src="bank/important-types.js?v=20260913a"></script>
@@ -966,7 +966,8 @@
     if(node && /THINKING\s*BASIC/i.test((node.title||'')+' '+(node.desc||''))){ h+=`<div class="m-sec"><a href="gfield_ugigi_tutor.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;background:#243184;color:#fff;font-weight:800;padding:11px 16px;border-radius:11px;text-decoration:none;box-shadow:0 3px 0 #0b1240"><span>${hsIc('bulb')}</span> THINKING BASIC AI 튜터 열기 ›</a><div style="font-size:11.5px;color:#6f6b7a;margin-top:6px">우기기 등 문제 푸는 방법을 단계별로 익히고, 막히면 AI 튜터에게 질문하세요.</div></div>`; }
     const _rt=((node&&((node.desc||'')+' '+(node.title||'')+' '+(node.focus||'')))||'')+' '+(c.homework||'')+' '+(c.notice||'');
     const _rm=_rt.match(/중급\s*모의고사\s*(\d+)\s*회/)||_rt.match(/모의고사\s*중급\s*(\d+)\s*회/);
-    if(_rm){ const rn=_rm[1]; h+=`<div class="m-sec"><a href="mock.html?round=${rn}&name=${encodeURIComponent(currentStudent||'')}" style="display:inline-flex;align-items:center;gap:7px;background:#141b5d;color:#fff;font-weight:800;padding:11px 16px;border-radius:11px;text-decoration:none;box-shadow:0 3px 0 #070b33"><span>${hsIc('doc')}</span> 중급 모의고사 ${rn}회 진단하기 ›</a><div style="font-size:11.5px;color:#94794f;margin-top:6px">집에서 푼 시험지의 틀린 번호만 체크하면 약점·점수가 바로 나와요.</div></div>`; }
+    const _rounds=node&&node.source&&Array.isArray(node.source.mid)?node.source.mid:(_rm?[_rm[1]]:[]);
+    _rounds.forEach(rn=>{ h+=`<div class="m-sec"><a href="mock.html?round=${rn}&name=${encodeURIComponent(currentStudent||'')}" style="display:inline-flex;align-items:center;gap:7px;background:#141b5d;color:#fff;font-weight:800;padding:11px 16px;border-radius:11px;text-decoration:none;box-shadow:0 3px 0 #070b33"><span>${hsIc('doc')}</span> 중급 모의고사 ${rn}회 진단하기 ›</a><div style="font-size:11.5px;color:#94794f;margin-top:6px">집에서 푼 시험지의 틀린 번호만 체크하면 약점·점수가 바로 나와요.</div></div>`; });
     const lastRound=({'oct-5':1,'oct-12':2,'oct-19':3,'oct-26':4})[node&&node.id];
     if(lastRound){
       const student=encodeURIComponent(currentStudent||'');
@@ -1574,7 +1575,7 @@
   })();
 </script>
 <script src="index-enhancements.js?v=20261116-status"></script>
-<script src="roadmap-feb.js?v=20261208-gen"></script>
+<script src="roadmap-feb.js?v=20261213-w05"></script>
 <script src="upgrade-bank.js?v=20261128-tb"></script>
 <script src="upgrade-course.js?v=20261202-levelup"></script>
 <script src="bank-saved-store.js?v=20261208-mock"></script>

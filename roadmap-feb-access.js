@@ -27,7 +27,8 @@
       out.attendance.push(node.id);
       if (s.final) out.attendance.push(NOV_ID.final[s.final - 1]);
       if (s.last) out.attendance.push(NOV_ID.last[s.last - 1]);
-      if (s.mid) out.products.push('mock-mid-' + s.mid);
+      /* 과제 회차(하나 또는 여러 개)와 수업에서 다시 푸는 리뷰 회차 */
+      [].concat(s.mid || [], s.reviewBank ? s.review : []).forEach(function (r) { out.products.push('mock-mid-' + r); });
     });
     return out;
   }

@@ -89,7 +89,12 @@
     }
     return { notice: book && book.video ? '학습영상) ' + book.video : '', homework: '', textbooks: tbs };
   }
-  function reviewContent(n) {
+  /* 리뷰 회차의 문제은행 유사문제 전체(원문 30문항 × 3). 성적 화면(mock.html)의 '전체 유사문제'와 같은 주소다. */
+  function bankTextbook(n) {
+    return { title: '중급 모의고사 ' + n + '회 · 유사문제 90문항(답안·풀이)', midBank: n,
+      url: 'bank/index.html?bank=middle' + n + '&printMode=both&layout=compact&view=mixed&from=archive' };
+  }
+  function reviewContent(n, bank) {
     var book = bookList().find(function (b) { return b && b.folder === '중급 모의고사' && new RegExp('(모의고사\\s*' + n + '회\\s*중급$)|(^중급\\s*모의고사\\s*' + n + '회$)').test(b.title || ''); });
     var lec = '';
     ((book && book.links) || []).forEach(function (l) { if (l && /리뷰\s*강의/.test(l.label || '')) lec = l.url; });
@@ -97,18 +102,21 @@
     var paper = novTextbooks().find(function (t) { return re.test(t.title || '') && (t.folder || t.url); });
     var lines = ['중급 모의고사 ' + n + '회 리뷰 · 유사문제'];
     if (lec) lines.push('리뷰 강의) ' + lec);
-    return { notice: lines.join('\n'), textbooks: paper ? [paper] : [] };
+    var tbs = paper ? [paper] : [];
+    if (bank) tbs.push(bankTextbook(n));
+    return { notice: lines.join('\n'), textbooks: tbs };
   }
   function build(node) {
     var s = node.source || {}, c;
     if (s.core) {
-      var a = coreContent(s.core, node.lessons), m = midContent(s.mid);
-      c = { notice: a.notice, homework: m.homework, textbooks: a.textbooks.concat(m.textbooks) };
+      var a = coreContent(s.core, node.lessons), ms = [].concat(s.mid).map(midContent);
+      c = { notice: a.notice, homework: ms.map(function (m) { return m.homework; }).join('\n\n'),
+        textbooks: ms.reduce(function (list, m) { return list.concat(m.textbooks); }, a.textbooks) };
       /* 수업 시간에 다시 푸는 중급 모의고사 리뷰(유사문제) 교재와 리뷰 강의.
          주차에 review를 적지 않아도 지난주 과제 회차(mid - 1)가 자동으로 붙는다. review: 0 이면 붙이지 않는다. */
-      var review = s.review != null ? s.review : s.mid - 1;
+      var review = s.review != null ? s.review : [].concat(s.mid)[0] - 1;
       if (review > 0) {
-        var rv = reviewContent(review);
+        var rv = reviewContent(review, s.reviewBank);
         if (rv.notice) c.notice += '\n\n' + rv.notice;
         c.textbooks = c.textbooks.concat(rv.textbooks);
       }
@@ -127,6 +135,7 @@
     var c = D.content[node.id], who = encodeURIComponent(student());
     c.textbooks.forEach(function (t) {
       if (t.febName) t.url = t.url.replace(/&name=[^&]*/, '') + '&name=' + who;
+      if (t.midBank) t.url = t.url.replace(/(&name=|#).*$/, '') + '&name=' + who + '#student=' + who;
     });
     return c;
   }

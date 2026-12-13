@@ -3,7 +3,7 @@
    주차 라벨은 사용자가 정한 이름이다. source는 roadmap-feb.js가 자료실(data.js의 books·content)에서 읽어 올 자료를 가리킨다.
    comment는 칸마다 쓰는 선생님 코멘트(없으면 생략). 학습 내용 맨 앞에 보인다. [[red:강조]]·줄바꿈은 11월 공지와 같은 표기를 쓴다.
    currentWeekId는 선생님이 매주 바꾸는 값이다. 이 주차까지의 자료가 members(2월 과정 학생)에게 자동으로 열린다.
-   lessons=그 주에 진행한 부분의 영상(있으면 단원 학습영상 대신 표시). core=Thinking Core 단원, mid=과제 중급 모의고사 회차, final=파이널 회차, last=최종 회차. 11월 공지·코멘트는 가져오지 않는다.
+   lessons=그 주에 진행한 부분의 영상(있으면 단원 학습영상 대신 표시). core=Thinking Core 단원, mid=과제 중급 모의고사 회차(두 회차면 [5, 6]), reviewBank=리뷰 회차의 문제은행 유사문제 링크(원장 승인이 끝난 회차만), final=파이널 회차, last=최종 회차. 11월 공지·코멘트는 가져오지 않는다.
    시험일이 확정되면 examDateNote를 지우고 status를 'published'로 바꾼다. */
 window.GFIELD_ROADMAP_FEB = {
   meta: {
@@ -32,8 +32,8 @@ window.GFIELD_ROADMAP_FEB = {
       ] },
     { id: 'feb-w04', type: 'week', source: { core: 3, mid: 4, review: 3 }, track: 'exam', date: '12월 1주차', title: 'THINKING CORE CH3',
       desc: '개념 교재 · Numbers & Case', focus: '수업: 중급 3회 유사문제(리뷰) / 과제: 중급 모의고사 4회' },
-    { id: 'feb-w05', type: 'week', source: { core: 4, mid: 5, review: 4 }, track: 'exam', date: '12월 2주차', title: 'THINKING CORE CH4',
-      desc: '개념 교재 · Geometry', focus: '수업: 중급 4회 유사문제(리뷰) / 과제: 중급 모의고사 5회' },
+    { id: 'feb-w05', type: 'week', source: { core: 4, mid: [5, 6], review: 4, reviewBank: true }, track: 'exam', date: '12월 2주차', title: 'THINKING CORE CH4',
+      desc: '개념 교재 · Geometry', focus: '수업: 중급 4회 유사문제(리뷰) / 과제: 중급 모의고사 5회 · 6회' },
     { id: 'feb-div-2', type: 'divider', label: 'Phase 2 · 파이널 실전 모의고사' },
     { id: 'feb-w06', type: 'week', source: { final: 1 }, track: 'final', date: '12월 3주차', title: '파이널 실전 모의고사 1회',
       desc: '파이널 모의고사' },
