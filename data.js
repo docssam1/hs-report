@@ -8717,28 +8717,32 @@ window.GFIELD_DATA = {
         "feb-w02",
         "feb-w03",
         "feb-w04",
-        "feb-w05"
+        "feb-w05",
+        "feb-w06"
       ],
       "김서현": [
         "feb-w01",
         "feb-w02",
         "feb-w03",
         "feb-w04",
-        "feb-w05"
+        "feb-w05",
+        "feb-w06"
       ],
       "이승우": [
         "feb-w01",
         "feb-w02",
         "feb-w03",
         "feb-w04",
-        "feb-w05"
+        "feb-w05",
+        "feb-w06"
       ],
       "정준우": [
         "feb-w01",
         "feb-w02",
         "feb-w03",
         "feb-w04",
-        "feb-w05"
+        "feb-w05",
+        "feb-w06"
       ],
       "김사빈": [],
       "조혜연": [],
@@ -8758,7 +8762,8 @@ window.GFIELD_DATA = {
         "feb-w02",
         "feb-w03",
         "feb-w04",
-        "feb-w05"
+        "feb-w05",
+        "feb-w06"
       ],
       "박서진": [],
       "박재이": [],
@@ -8771,7 +8776,8 @@ window.GFIELD_DATA = {
         "feb-w02",
         "feb-w03",
         "feb-w04",
-        "feb-w05"
+        "feb-w05",
+        "feb-w06"
       ],
       "김서후": [
         "feb-w01",
@@ -8785,7 +8791,8 @@ window.GFIELD_DATA = {
         "feb-w02",
         "feb-w03",
         "feb-w04",
-        "feb-w05"
+        "feb-w05",
+        "feb-w06"
       ],
       "김루아": [
         "feb-w03",

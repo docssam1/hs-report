@@ -3932,3 +3932,8 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 - 그림 교재 인쇄(`printMaterial`)에서 쪽 그림이 A4보다 0.2mm 길어, 여백 "없음"이나 Letter 용지에서 6쪽이 12장으로 나왔다. 인쇄용 `.pg img`에 `max-height:max(99vh,240mm);object-fit:contain`을 더함(`index.html` 한 곳).
 - 올리기 전 확인(5회 시험지, 헤드리스 Chromium): A4 여백 기본·최소·없음·20mm, Letter, CSS 용지 설정 7가지 모두 6장. 그림 비율 유지.
 - 미확인: 실제 프린터, 사파리·아이패드·휴대폰 인쇄, 세로로 더 긴 그림의 다른 교재.
+
+## 2026-12-18 2월 대비 12월 3주차(파이널 1회) 출석 체크 — Claude
+- 원장 요청으로 `febRoadmap.weeks`에 `feb-w06`을 7명(파이널 1회 응시 예정자 중 이름이 명단과 일치하는 학생)에게 추가했다. 현재 주차(`currentWeekId`)와 나머지 학생은 바꾸지 않았다. 체크하면 파이널 1회 자료와 「답안·교재 연결표」가 열린다.
+- 이름이 애매한 1명은 확인 후 따로 추가한다. 명단 밖이면서 출석 체크가 있는 학생 2명은 그대로 두었다.
+- 검사: `qa/docssam-columns-preservation-validate.js`, `qa/feb-cohort-access-validate.cjs`, `qa/roadmap-week-content-validate.js` 통과. 변경은 `data.js` 14줄 추가뿐.
