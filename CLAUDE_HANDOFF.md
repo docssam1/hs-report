@@ -3937,3 +3937,7 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 - 원장 요청으로 `febRoadmap.weeks`에 `feb-w06`을 7명(파이널 1회 응시 예정자 중 이름이 명단과 일치하는 학생)에게 추가했다. 현재 주차(`currentWeekId`)와 나머지 학생은 바꾸지 않았다. 체크하면 파이널 1회 자료와 「답안·교재 연결표」가 열린다.
 - 이름이 애매한 1명은 확인 후 따로 추가한다. 명단 밖이면서 출석 체크가 있는 학생 2명은 그대로 두었다.
 - 검사: `qa/docssam-columns-preservation-validate.js`, `qa/feb-cohort-access-validate.cjs`, `qa/roadmap-week-content-validate.js` 통과. 변경은 `data.js` 14줄 추가뿐.
+
+## 2026-12-18 2월 대비 12월 3주차 출석 체크 추가 1명 — Claude
+- 앞선 7명에 이어 원장이 확인한 응시 학생 1명(5주차까지 출석 체크된 명단 학생)에게 `feb-w06`을 추가했다. 이로써 파이널 1회 응시 예정 8명 모두 체크됐다. `data.js`의 `febRoadmap.weeks`만 바꿨고 `currentWeekId`는 그대로다.
+- 검사: `qa/docssam-columns-preservation-validate.js`, `qa/feb-cohort-access-validate.cjs` 통과.

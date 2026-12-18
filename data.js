@@ -8784,7 +8784,8 @@ window.GFIELD_DATA = {
         "feb-w02",
         "feb-w03",
         "feb-w04",
-        "feb-w05"
+        "feb-w05",
+        "feb-w06"
       ],
       "장하연": [
         "feb-w01",
