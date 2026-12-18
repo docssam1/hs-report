@@ -3495,6 +3495,30 @@ window.GFIELD_DATA = {
       "pages": 13
     },
     {
+      "folder": "승급 복습강의",
+      "title": "LEVEL UP심화 4-1-4 평면도형의 이동 1,2차시",
+      "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/levelup-4-1-4-textbook.pdf",
+      "video": "https://youtu.be/2SLo3o2jIsQ",
+      "cover": "",
+      "date": "2026-12-19",
+      "links": [],
+      "course": "4-1 LEVEL UP 심화",
+      "imgdir": "bk_c414",
+      "pages": 9
+    },
+    {
+      "folder": "승급 복습강의",
+      "title": "LEVEL UP심화 4-1-4 평면도형의 이동 3,4차시",
+      "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/levelup-4-1-4-textbook.pdf",
+      "video": "https://youtu.be/Nzw7H_GMbDU",
+      "cover": "",
+      "date": "2026-12-19",
+      "links": [],
+      "course": "4-1 LEVEL UP 심화",
+      "imgdir": "bk_c414",
+      "pages": 9
+    },
+    {
       "folder": "승급·편입 자료실",
       "title": "4-1 2단원 각 난이도별 연습",
       "pdf": "",

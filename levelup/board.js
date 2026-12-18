@@ -23,7 +23,7 @@
   function dot(p, color) { return { k: 'fill', d: 'M' + (p[0] - 6) + ' ' + p[1] + 'a6 6 0 1 0 12 0a6 6 0 1 0 -12 0', color: color || BLUE, solid: true, ms: 200 }; }
   /* 바로 앞에 쓴 글 가운데 word에 동그라미를 두른다. 자리는 finish()가 실제 글자 폭을 재서 정한다 */
   function ring(word, color) { return { k: 'path', d: 'M0 0', ring: word, color: color || RED, ms: 700 }; }
-  function text(x, y, s, o) { o = o || {}; return { k: 'text', x: x, y: y, s: s, size: o.size || 44, color: o.color || BLUE, anchor: o.anchor || 'start', gap: o.gap || 0, sans: !!o.sans, ms: String(s).length * 55 }; }
+  function text(x, y, s, o) { o = o || {}; return { k: 'text', x: x, y: y, s: s, size: o.size || 44, color: o.color || BLUE, anchor: o.anchor || 'start', gap: o.gap || 0, sans: !!o.sans, flip: !!o.flip, ms: String(s).length * 55 }; }
   /* 수직선의 뛰어 세기: a에서 b로 높이 h만큼 휘어 넘어가는 선(h가 음수면 아래로) */
   function hop(a, b, h, color) { return { k: 'path', d: 'M' + a[0] + ' ' + a[1] + 'Q' + (a[0] + b[0]) / 2 + ' ' + (Math.min(a[1], b[1]) - 2 * h) + ' ' + b[0] + ' ' + b[1], color: color || BLUE, ms: 250 + Math.abs(b[0] - a[0]) }; }
   function box(x, y, w, h, color) { return line([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], color || RED, { w: 3 }); }
@@ -75,7 +75,7 @@
         else if (o.k === 'fill') s = '<path class="bd-fill' + cls + '" d="' + o.d + '" fill="' + o.color + '" fill-opacity="' + (o.solid ? 1 : 0.28) + '"' + css + '/>';
         else {
           var each = o.ms / Math.max(1, o.s.length);
-          s = '<text class="' + (o.sans ? 'bd-sans' : 'bd-hand') + '" x="' + o.x + '" y="' + o.y + '" font-size="' + o.size + '" fill="' + o.color + '" text-anchor="' + o.anchor + '" xml:space="preserve">' + o.s.split('').map(function (ch, j) {
+          s = '<text class="' + (o.sans ? 'bd-sans' : 'bd-hand') + '" x="' + o.x + '" y="' + o.y + '" font-size="' + o.size + '" fill="' + o.color + '" text-anchor="' + o.anchor + '"' + (o.flip ? ' transform="translate(' + o.x + ' 0) scale(-1 1) translate(' + (-o.x) + ' 0)"' : '') + ' xml:space="preserve">' + o.s.split('').map(function (ch, j) {
             return '<tspan' + (o.gap ? ' x="' + (o.x + j * o.gap) + '"' : '') + (move ? ' class="mv" style="animation-delay:' + Math.round(t + j * each) + 'ms"' : '') + '>' + esc(ch) + '</tspan>';
           }).join('') + '</text>';
         }
