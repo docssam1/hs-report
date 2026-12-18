@@ -89,6 +89,11 @@
     var book = findBook(kind === 'final' ? '파이널 모의고사' : '최종 모의고사', title);
     var src = (D.content || {})[NOV_IDS[kind][n - 1]] || {};
     var tbs = (src.textbooks || []).slice();
+    /* 11월 로드맵의 파이널 칸에 붙는 「파이널 성적표」와 같은 주소. 11월 파이널 자료에는 성적 링크가 없어 여기서 더한다. */
+    if (kind === 'final') {
+      var routes = window.GFIELD_FINAL_LAST_ROUTES, rep = routes && routes.reportUrl ? routes.reportUrl('final', n, '') : '';
+      tbs.push({ title: title + ' · 성적 확인·진단', url: rep || ('final.html?round=' + n + '&go=report'), febName: true });
+    }
     if (kind === 'last') {
       tbs.push({ title: title + ' · 실전 타이머', url: 'final.html?set=last&round=' + n + '&go=timer', febName: true });
       tbs.push({ title: title + ' · 오답 입력·분석', url: 'last1-entry.html?round=' + n, febName: true });

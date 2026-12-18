@@ -21,6 +21,12 @@
   function similarAvailable(task){return task.set!=='last'||[1,2,3,4].includes(Number(task.round));}
   function roundChecks(set){return '<div class="final-batch-series-title">'+(set==='last'?'최종':'파이널')+' 1~4회</div>'+[1,2,3,4].map(function(round){var key=set==='last'?'last'+round:round;return '<label class="final-batch-check"><input type="checkbox" data-exam-set="'+set+'" value="'+key+'" checked>'+examLabel({set:set,round:round})+'<small data-exam-count="'+key+'"></small></label>';}).join('');}
   function uniqueStudents(rows){return Array.from(new Set((rows||[]).map(function(row){return row.student;}))).sort(function(a,b){return a.localeCompare(b,'ko');});}
+  function visibleNames(rows){
+    var names=uniqueStudents(rows);
+    if(global.GFIELD_ADMIN_FEB_ONLY!==true)return names;
+    var members=typeof global.GFIELD_ADMIN_FEB_MEMBERS==='function'?global.GFIELD_ADMIN_FEB_MEMBERS():[];
+    return names.filter(function(name){return members.indexOf(name)>=0;});
+  }
   function byStudent(rows,name){return rows.filter(function(row){return row.student===name;});}
   function status(message,state){var node=document.getElementById('final-batch-status');if(!node)return;node.textContent=message||'';node.dataset.state=state||'';}
   function setBusy(value){
@@ -39,7 +45,7 @@
       '<div class="final-batch-body"><fieldset class="final-batch-fieldset"><legend>1. 회차 선택</legend><div class="final-batch-rounds" id="final-batch-rounds">'+
       roundChecks('final')+roundChecks('last')+
       '<label class="final-batch-check"><input type="checkbox" id="final-batch-similar" checked>오답 유사문제·풀이 포함 (요약은 우선 3유형)</label><label class="final-batch-check"><input type="checkbox" id="final-batch-details">원문 30문항 상세 풀이도 포함</label></div></fieldset>'+
-      '<fieldset class="final-batch-fieldset"><legend>2. 응시 학생 선택</legend><div class="final-batch-tools"><button type="button" id="final-batch-select-all">응시 학생 전체 선택</button><button type="button" id="final-batch-clear">선택 비우기</button><span id="final-batch-student-count"></span></div><div class="final-batch-students" id="final-batch-students"></div></fieldset></div>'+
+      '<fieldset class="final-batch-fieldset"><legend>2. 응시 학생 선택</legend><div class="final-batch-tools"><label class="final-batch-check final-batch-feb-only"><input type="checkbox" id="final-batch-feb-only">2월 대비 학생만</label><button type="button" id="final-batch-select-all">응시 학생 전체 선택</button><button type="button" id="final-batch-clear">선택 비우기</button><span id="final-batch-student-count"></span></div><div class="final-batch-students" id="final-batch-students"></div></fieldset></div>'+
       '<div class="final-batch-actions"><button type="button" class="btn final-batch-primary" id="final-batch-folder" data-final-batch-action>진단+유사문제 한 번에 저장</button><button type="button" class="btn final-batch-secondary" id="final-batch-zip" data-final-batch-action>ZIP 한 개로 받기</button><button type="button" class="btn final-batch-cancel" id="final-batch-cancel" hidden>중단</button><p class="final-batch-note">진단 요약·이번 주 학습 계획·QR을 저장합니다. 선택한 부록은 검수 완료 자료만 포함합니다. 최종 1~4회 유사문제와 풀이를 함께 저장합니다. 최종 3~4회 원문 30문항 상세 풀이는 별도 준비 중입니다.</p></div><div class="final-batch-status" id="final-batch-status" role="status" aria-live="polite"></div>';
     body.parentNode.insertBefore(panel,body);
 
@@ -50,7 +56,10 @@
     document.getElementById('final-batch-students').addEventListener('change',function(event){
       var name=event.target.getAttribute('data-student');if(!name)return;if(event.target.checked)selectedStudents.add(name);else selectedStudents.delete(name);updateCount();
     });
-    document.getElementById('final-batch-select-all').onclick=function(){uniqueStudents(entries()||[]).forEach(function(name){selectedStudents.add(name);});refresh();};
+    document.getElementById('final-batch-feb-only').addEventListener('change',function(event){
+      if(typeof global.setFebOnlyV2==='function')global.setFebOnlyV2(event.target.checked);else{global.GFIELD_ADMIN_FEB_ONLY=event.target.checked;refresh();}
+    });
+    document.getElementById('final-batch-select-all').onclick=function(){visibleNames(entries()||[]).forEach(function(name){selectedStudents.add(name);});refresh();};
     document.getElementById('final-batch-clear').onclick=function(){selectedStudents.clear();refresh();};
     document.getElementById('final-batch-folder').onclick=function(){startFolder();};
     document.getElementById('final-batch-zip').onclick=function(){startZip();};
@@ -68,14 +77,15 @@
     ensurePanel();
     var rows=entries(),list=document.getElementById('final-batch-students');if(!list)return;
     if(rows===null){list.innerHTML='<div class="final-batch-empty">위의 새로고침을 눌러 모의고사 결과를 먼저 불러오세요.</div>';updateCount();return;}
-    var names=uniqueStudents(rows),available=new Set(names);
+    var febBox=document.getElementById('final-batch-feb-only');if(febBox)febBox.checked=global.GFIELD_ADMIN_FEB_ONLY===true;
+    var names=visibleNames(rows),available=new Set(names);
     Array.from(selectedStudents).forEach(function(name){if(!available.has(name))selectedStudents.delete(name);});
     list.innerHTML=names.length?names.map(function(name){
       var mine=byStudent(rows,name),summary=mine.map(function(row){return examLabel(row)+' '+row.score+'점';}).join(' · ');
       return '<label class="final-batch-student"><input type="checkbox" data-student="'+esc(name)+'" '+(selectedStudents.has(name)?'checked':'')+'><b>'+esc(name)+'</b><small>'+esc(summary)+'</small></label>';
-    }).join(''):'<div class="final-batch-empty">파이널·최종 1~4회 공식 1차 성적이 있는 학생이 없습니다.</div>';
+    }).join(''):'<div class="final-batch-empty">'+(global.GFIELD_ADMIN_FEB_ONLY===true?'2월 대비 학생 중 ':'')+'파이널·최종 1~4회 공식 1차 성적이 있는 학생이 없습니다.</div>';
     var studentCount=document.getElementById('final-batch-student-count');if(studentCount)studentCount.textContent=names.length+'명 응시';
-    document.querySelectorAll('#final-batch-rounds input[data-exam-set]').forEach(function(input){var key=input.dataset.examSet==='last'?input.value:Number(input.value);input.checked=selectedRounds.has(key);var count=rows.filter(function(row){return examKey(row)===key;}).length;input.parentNode.querySelector('small').textContent=count+'건';});
+    document.querySelectorAll('#final-batch-rounds input[data-exam-set]').forEach(function(input){var key=input.dataset.examSet==='last'?input.value:Number(input.value);input.checked=selectedRounds.has(key);var count=rows.filter(function(row){return available.has(row.student)&&examKey(row)===key;}).length;input.parentNode.querySelector('small').textContent=count+'건';});
     updateCount();
   }
 

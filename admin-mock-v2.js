@@ -105,8 +105,13 @@
   if(typeof mkStudents==='function') mkStudents=function(){
     const list=((window.GFIELD_DATA&&window.GFIELD_DATA.students)||[]).slice();
     (MK_ROWS||[]).forEach(x=>{const name=String((x&&x.student)||'').trim();if(name&&!list.includes(name))list.push(name)});
+    /* 「2월 대비 학생만」을 켜면 2월 대비 명단 학생만 보인다. 성적 기록·권한은 바꾸지 않는 보기 필터다. */
+    if(window.GFIELD_ADMIN_FEB_ONLY===true){const members=febMembersV2();return list.filter(name=>members.includes(name));}
     return list;
   };
+  function febMembersV2(){const cfg=(window.GFIELD_DATA&&window.GFIELD_DATA.febRoadmap)||{};return Array.isArray(cfg.members)?cfg.members:[];}
+  window.GFIELD_ADMIN_FEB_MEMBERS=febMembersV2;
+  window.setFebOnlyV2=function(on){window.GFIELD_ADMIN_FEB_ONLY=!!on;if(typeof renderMock==='function')renderMock();};
 
   const oldRender=typeof renderMock==='function'?renderMock:null;
   renderMock=function(){
@@ -197,6 +202,7 @@
     panel+='</div>';
     body.insertAdjacentHTML('afterbegin',panel);
     body.insertAdjacentHTML('afterbegin',originalPanel);
+    body.insertAdjacentHTML('afterbegin',`<label id="mk-feb-only-label" style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:13px;font-weight:700"><input type="checkbox" id="mk-feb-only" ${window.GFIELD_ADMIN_FEB_ONLY===true?'checked':''} onchange="setFebOnlyV2(this.checked)"> 2월 대비 학생만 보기 (${febMembersV2().length}명) <span style="font-weight:400;color:#6b7280">학생 목록만 걸러 보며 성적·권한은 바뀌지 않습니다</span></label>`);
     /* 최종 진단 분석지 별도 패널은 「최종 모의고사」 탭으로 통합 (2026-10-04) */
     const pctCells=body.querySelectorAll('[data-final-percentile]');
     if(pctCells.length&&window.GFIELD_AUTH){

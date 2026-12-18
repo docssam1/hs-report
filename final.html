@@ -2972,6 +2972,7 @@ td.weak-cell{white-space:nowrap}
       '<div class="hint2"><b>맞은 문제만 체크하세요.</b> 파란 체크는 정답(O), 체크하지 않은 문제는 오답(X)입니다. 다시 누르면 체크가 해제됩니다. 아래 개수와 점수를 확인한 뒤 채점해 주세요.</div>'+
       '<div class="agrid" id="agrid"></div>'+
       '<div class="countbar" role="status" aria-live="polite">맞은 문제 <b id="ccount">0</b>개 · 오답 <b id="wcount">0</b>개 · 예상 점수 <b id="entryScore">0</b>점</div>'+
+      ((!preview&&teacherEntry)?'<div class="no-print" id="quickEntry" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0"><label for="qeNums" style="font-weight:700">번호로 한꺼번에 입력</label><select id="qeMode" aria-label="입력할 번호 종류" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"><option value="O">맞은 번호</option><option value="X">틀린 번호</option></select><input id="qeNums" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1, 3, 5-12, 20" style="flex:1;min-width:180px;padding:9px;border:1px solid #cbd5e1;border-radius:8px"><button type="button" id="qeApply" style="padding:9px 18px;border:1px solid #1e3c72;border-radius:8px;background:#fff;color:#1e3c72;font-weight:800;cursor:pointer">적용</button><span id="qeMsg" role="status" aria-live="polite" style="font-size:12.5px;color:var(--dim)"></span></div>':'')+
       '<div class="answerbtns"><button class="btn-secondary" id="btnClear">체크 모두 해제</button><button class="btn-primary" id="btnGrade">채점·분석 보기</button></div>'+
       '<div class="no-print" style="text-align:center;margin-top:12px"><a href="#" id="toTimerLink" style="color:var(--dim);font-size:12px;text-decoration:underline">⏱ 시간 재고 풀어볼까요? 타이머로 이동</a></div>'+
       '</section></div>';
@@ -2981,6 +2982,31 @@ td.weak-cell{white-space:nowrap}
       if(state.oxArr.every(function(x){return x==='X';})&&!window.confirm('맞은 문제가 체크되지 않았습니다. 모든 문제를 오답으로 처리하여 0점으로 채점할까요?')) return;
       gradeAndShowReport();
     };
+    /* 선생님 대리 입력 전용: 번호 목록(쉼표·띄어쓰기, 5-12 같은 범위 허용)으로 O/X를 한꺼번에 채운다. 저장은 아래 「채점·분석 보기」의 기존 경로를 그대로 쓴다. */
+    var qeApply=document.getElementById('qeApply');
+    if(qeApply){
+      var qeRun=function(){
+        var msg=document.getElementById('qeMsg'),mode=document.getElementById('qeMode').value,raw=String(document.getElementById('qeNums').value||'').trim(),nums={};
+        try{
+          if(!raw) throw new Error('번호를 입력해 주세요.');
+          raw.split(/[\s,，、]+/).filter(Boolean).forEach(function(tok){
+            var m=tok.match(/^(\d{1,2})(?:-(\d{1,2}))?$/);
+            if(!m) throw new Error('번호는 쉼표나 띄어쓰기로 구분하고 범위는 5-12처럼 써 주세요.');
+            var a=Number(m[1]),b=m[2]?Number(m[2]):a;
+            if(a<1||b<a||b>M.questions) throw new Error('문항 번호는 1~'+M.questions+'이고 범위는 작은 수부터 써 주세요.');
+            for(var q=a;q<=b;q++) nums[q]=true;
+          });
+        }catch(error){ msg.style.color='#b91c1c'; msg.textContent=error.message; return; }
+        var other=mode==='O'?'X':'O';
+        state.oxArr=Array(M.questions).fill(other);
+        Object.keys(nums).forEach(function(q){ state.oxArr[Number(q)-1]=mode; });
+        updateGrid();
+        msg.style.color='var(--dim)';
+        msg.textContent=(mode==='O'?'맞은 번호 ':'틀린 번호 ')+Object.keys(nums).length+'개를 적용했습니다. 아래 점수를 확인한 뒤 채점해 주세요.';
+      };
+      qeApply.onclick=qeRun;
+      document.getElementById('qeNums').onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); qeRun(); } };
+    }
     document.getElementById('toTimerLink').onclick=function(e){ e.preventDefault(); renderTimer(); };
     function paintGrid(){
       var g=document.getElementById('agrid'); g.innerHTML='';
