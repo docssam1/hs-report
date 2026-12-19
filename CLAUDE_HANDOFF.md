@@ -3972,3 +3972,5 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 - 주의: 데이터·판서 파일을 고치면 `levelup/index.html`의 `?v=` 토큰도 같이 바꾼다(사이트는 파일을 10분 보관). 4단원 `data-u4.js`·`data-u4-mission.js`·`board-u4c.js`는 `20261219-u4c`로 올림.
 
 - LEVEL UP 도우미 버튼줄: 데스크톱 `.tv-board>.tv-next`의 아래 여백(-bp)을 없애 MISSION 잠금 안내문이 버튼줄에 가리지 않게 함. 잠금(disabled) 버튼은 `.tv-next button:disabled`로 흐리게 표시. 캐시 토큰 `styles.css?v=20261219-btn3`.
+
+- LEVEL UP MISSION: 모든 단원에서 쪽당 1문제 풀이 제한을 해제(`app.js`의 `WALK_ALL = true`). 제한을 되살리려면 `false`로 되돌린다. 캐시 토큰 `app.js?v=20261219-walkall2`.

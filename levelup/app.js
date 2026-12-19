@@ -11,6 +11,8 @@
   var UNITS = [[1, '큰 수'], [2, '각도'], [3, '곱셈과 나눗셈'], [4, '평면도형의 이동'], [5, '막대그래프'], [6, '규칙 찾기']];
   var KEY = 'gfield_levelup_v1';
   var MISSION_WALK_LIMIT = 1;
+  /* true면 MISSION 모든 문제에서 풀이 보기가 열린다(쪽당 1문제 제한 해제). 제한을 되살리려면 false. */
+  var WALK_ALL = true;
   var wide = root.matchMedia('(min-width: 960px)');
   var landscape = root.matchMedia('(max-width: 959px) and (max-height: 520px) and (orientation: landscape)');
   var BOARD = root.LEVELUP_BOARD || { has: function () { return false; } };
@@ -82,7 +84,7 @@
 
   /* ---------- 오른쪽 TV 화면 ---------- */
   function owners(sec) { return mine().walk[sec.id] || []; }
-  function mayWalk(f) { var o = owners(f.section); return f.section.kind !== 'mission' || f.section.walkAll || o.indexOf(f.item.id) >= 0 || o.length < MISSION_WALK_LIMIT; }
+  function mayWalk(f) { var o = owners(f.section); return f.section.kind !== 'mission' || WALK_ALL || f.section.walkAll || o.indexOf(f.item.id) >= 0 || o.length < MISSION_WALK_LIMIT; }
 
   /* 사다리에서 다음 칸이 무엇인지: 'hint' | 'key' | 'step' | 'answer' | '' (더 없음) */
   function nextRung(it) {
@@ -206,7 +208,7 @@
 
   function openWalk(f) {
     if (!mayWalk(f)) return false;
-    if (f.section.kind === 'mission' && !f.section.walkAll && owners(f.section).indexOf(f.item.id) < 0) {
+    if (f.section.kind === 'mission' && !WALK_ALL && !f.section.walkAll && owners(f.section).indexOf(f.item.id) < 0) {
       var me = mine(), sid = f.section.id;
       me.walk[sid] = (me.walk[sid] || []).concat(f.item.id); me.walkT[sid] = Date.now(); save(me);
       if (root.LEVELUP_STORE) root.LEVELUP_STORE.push('walk:' + sid, { ids: me.walk[sid], t: me.walkT[sid] });
