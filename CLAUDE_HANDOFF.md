@@ -3974,3 +3974,5 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 - LEVEL UP 도우미 버튼줄: 데스크톱 `.tv-board>.tv-next`의 아래 여백(-bp)을 없애 MISSION 잠금 안내문이 버튼줄에 가리지 않게 함. 잠금(disabled) 버튼은 `.tv-next button:disabled`로 흐리게 표시. 캐시 토큰 `styles.css?v=20261219-btn3`.
 
 - LEVEL UP MISSION: 모든 단원에서 쪽당 1문제 풀이 제한을 해제(`app.js`의 `WALK_ALL = true`). 제한을 되살리려면 `false`로 되돌린다. 캐시 토큰 `app.js?v=20261219-walkall2`.
+
+- 2026-12-20 파이널 모의고사 자료실 폴더 권한: 파이널 1회 응시 7명(박선우·김서현은 개인 권한표 folders, 나머지 5명은 `archiveAccess["파이널 모의고사"]`)에 추가. 원장 요청.

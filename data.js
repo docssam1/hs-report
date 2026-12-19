@@ -1757,7 +1757,12 @@ window.GFIELD_DATA = {
       "이현서",
       "주성현",
       "최지우",
-      "노관호"
+      "노관호",
+      "이승우",
+      "정준우",
+      "김서후",
+      "장하연",
+      "홍원표"
     ],
     "최종 모의고사": [
       "박재연",
@@ -6119,7 +6124,8 @@ window.GFIELD_DATA = {
         "GFIELD APPLICATION",
         "개념 교재",
         "규칙 보충학습",
-        "3% 1과정 영역별 테스트"
+        "3% 1과정 영역별 테스트",
+        "파이널 모의고사"
       ],
       "products": [
         "seminar-hwangso-2026",
@@ -6439,7 +6445,8 @@ window.GFIELD_DATA = {
         "사고력 교재",
         "GFIELD APPLICATION",
         "3% 1과정 영역별 테스트",
-        "개념 교재"
+        "개념 교재",
+        "파이널 모의고사"
       ],
       "products": [
         "seminar-hwangso-2026",
