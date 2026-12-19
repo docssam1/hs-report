@@ -138,15 +138,38 @@
   }
   function fitBoard() { if (BOARD.finish) BOARD.finish(q('.bd')); }
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitBoard);
+  /* 방금 쓴 판서(.mv)가 한꺼번에 보이게 칸이나 쪽을 옮긴다. 판서가 칸보다 길면 새 판서의 윗부분이 보이게 한다. */
+  function newestRect() {
+    var mv = q('.bd') && q('.bd').querySelectorAll('.mv'); if (!mv || !mv.length) return null;
+    var top = 1e9, bot = -1e9;
+    Array.prototype.forEach.call(mv, function (e) { var r = e.getBoundingClientRect(); if (r.height || r.width) { top = Math.min(top, r.top); bot = Math.max(bot, r.bottom); } });
+    return bot > top ? { top: top, bottom: bot } : null;
+  }
+  function followNewest() {
+    var n = newestRect(); if (!n) return false;
+    if (wide.matches || landscape.matches) {
+      var pr = q('.tv-problem'); if (!pr) return false;
+      var box = pr.getBoundingClientRect(), d = n.bottom - (box.bottom - 16);
+      if (d > 0) pr.scrollTop += Math.min(d, Math.max(0, n.top - (box.top + 10)));
+      return true;
+    }
+    var bar = q('.tv-bar'), nx = q('.tv-next'), foot = q('.tv-foot');
+    var lo = bar ? bar.getBoundingClientRect().bottom : 0;
+    var hi = nx && getComputedStyle(nx).position === 'fixed' ? nx.getBoundingClientRect().top : foot ? foot.getBoundingClientRect().top : innerHeight;
+    var dy = n.bottom - (hi - 12);
+    if (dy > 0) scrollBy(0, Math.min(dy, Math.max(0, n.top - (lo + 10))));
+    return true;
+  }
   function showNewest() {
     var b = q('.tv-board');
     if (landscape.matches) {
       b.scrollTop = b.scrollHeight;
-      var pr = q('.tv-problem'), mv = q('.bd') && q('.bd').querySelectorAll('.mv'), last = mv && mv[mv.length - 1];
-      if (pr && last) { var d = last.getBoundingClientRect().bottom - pr.getBoundingClientRect().bottom + 16; if (d > 0) pr.scrollTop += d; }
+      followNewest();
       return;
     }
-    if (wide.matches) b.scrollTop = b.scrollHeight; else if (q('.hasboard')) scrollTo(0, 0); else (q('.tv-next') || b).scrollIntoView({ block: 'nearest' });
+    if (wide.matches) { b.scrollTop = b.scrollHeight; followNewest(); return; }
+    if (q('.hasboard')) { scrollTo(0, 0); followNewest(); return; }
+    (q('.tv-next') || b).scrollIntoView({ block: 'nearest' });
   }
 
   /* how: 'push' 목록에서 고름(뒤로 가기로 목록에 돌아옴), 'replace' 이전·다음 문제, '' 주소를 그대로 둠 */
