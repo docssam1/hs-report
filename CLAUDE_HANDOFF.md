@@ -3970,3 +3970,5 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 - `levelup/data-u4-mission.js`의 `u4-m1`·`u4-m2` 섹션에 `walkAll: true`, `levelup/app.js`의 `mayWalk`·`openWalk`가 이 값이 있으면 쪽당 1문제 제한(`MISSION_WALK_LIMIT`)을 적용하지 않음. 1~3단원 MISSION은 그대로 쪽당 1문제. 캐시 토큰 `app.js?v=20261219-walkall`.
 
 - 주의: 데이터·판서 파일을 고치면 `levelup/index.html`의 `?v=` 토큰도 같이 바꾼다(사이트는 파일을 10분 보관). 4단원 `data-u4.js`·`data-u4-mission.js`·`board-u4c.js`는 `20261219-u4c`로 올림.
+
+- LEVEL UP 도우미 버튼줄: 데스크톱 `.tv-board>.tv-next`의 아래 여백(-bp)을 없애 MISSION 잠금 안내문이 버튼줄에 가리지 않게 함. 잠금(disabled) 버튼은 `.tv-next button:disabled`로 흐리게 표시. 캐시 토큰 `styles.css?v=20261219-btn3`.

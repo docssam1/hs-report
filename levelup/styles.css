@@ -153,14 +153,17 @@ h1,.tv-bar h2{font-family:Jua,'Noto Sans KR',sans-serif;font-weight:400}
 
 /* ---- 힌트·풀이 버튼 고정: 내용이 길어져도 스크롤 없이 바로 누를 수 있게 ---- */
 @media (min-width:960px){
-  .tv-board{--bp:20px;display:flex;flex-direction:column}
+  .tv-board{--bp:20px;display:flex;flex-direction:column;padding-bottom:0}
   .tv-board>*{flex:none}
   .tv-board>.tv-wait{flex:1 1 auto;min-height:96px}
   .tv-board>:nth-last-child(2){margin-bottom:14px}
-  .tv-board>.tv-next{position:sticky;bottom:0;z-index:1;margin:auto calc(var(--bp)*-1) calc(var(--bp)*-1);padding:12px var(--bp) var(--bp);background:#fff;border-top:1px solid var(--line)}
+  .tv-board>.tv-next{position:sticky;bottom:0;z-index:1;margin:auto calc(var(--bp)*-1) 0;padding:12px var(--bp) var(--bp);background:#fff;border-top:1px solid var(--line)}
 }
 @media (min-width:960px) and (max-width:1240px){.tv-board{--bp:16px}}
 @media (max-width:959px) and (min-height:521px){
   .tv-board{padding-bottom:92px}
   .tv-board>.tv-next{position:fixed;left:0;right:0;bottom:calc(63px + env(safe-area-inset-bottom));z-index:3;margin:0;padding:10px 14px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 14px rgba(0,0,0,.07)}
 }
+
+/* 막힌 버튼은 눌리지 않는 것처럼 보이게 */
+.tv-next button:disabled{opacity:.4;cursor:not-allowed}
