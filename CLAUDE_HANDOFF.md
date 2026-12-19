@@ -3965,3 +3965,6 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 ## 2026-12-19 LEVEL UP 학습 도우미: 새 판서 따라가기
 - `levelup/app.js` `showNewest`/`followNewest`: 「다음 단계」·자동 보기로 새 판서(.mv)가 나올 때 PC·태블릿은 왼쪽 문제 칸을, 세로 화면은 쪽을 옮겨 새 판서가 보이게 함(휴대폰 가로는 기존 방식에 같은 보정 추가). 전 단원 판서 문제의 모든 단계 1572회 측정에서 화면 밖 28회 → 0회. 캐시 토큰 `app.js?v=20261219-follow`.
 - 알려진 것: 풀이로 바로 들어가 힌트를 열지 않았으면 정답 뒤에도 아래 버튼이 「힌트 보기」로 나옴(이전부터, 미수정).
+
+## 2026-12-19 LEVEL UP 4단원 MISSION: 모든 문제 풀이 보기 열기
+- `levelup/data-u4-mission.js`의 `u4-m1`·`u4-m2` 섹션에 `walkAll: true`, `levelup/app.js`의 `mayWalk`·`openWalk`가 이 값이 있으면 쪽당 1문제 제한(`MISSION_WALK_LIMIT`)을 적용하지 않음. 1~3단원 MISSION은 그대로 쪽당 1문제. 캐시 토큰 `app.js?v=20261219-walkall`.

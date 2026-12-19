@@ -7,7 +7,7 @@
     unit: 4, name: '평면도형의 이동', lecture: '4-1-4',
     sections: [
       {
-        id: 'u4-m1', kind: 'mission', title: 'MISSION 8쪽 · 평면도형의 이동 응용문제', page: 8,
+        id: 'u4-m1', kind: 'mission', walkAll: true, title: 'MISSION 8쪽 · 평면도형의 이동 응용문제', page: 8,
         items: [
           {
             id: 'u4-m1-1', no: '1', img: 'img/u4/m1-1.jpg', answer: '7개', accept: [[7]],
@@ -78,7 +78,7 @@
         ]
       },
       {
-        id: 'u4-m2', kind: 'mission', title: 'MISSION 9쪽 · 평면도형의 이동 응용문제', page: 9,
+        id: 'u4-m2', kind: 'mission', walkAll: true, title: 'MISSION 9쪽 · 평면도형의 이동 응용문제', page: 9,
         items: [
           {
             id: 'u4-m2-1', no: '1', img: 'img/u4/m2-1.jpg', answer: '그림 참고(좌우를 뒤집은 모양)', accept: ['그림참고좌우를뒤집은모양'],

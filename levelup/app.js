@@ -82,7 +82,7 @@
 
   /* ---------- 오른쪽 TV 화면 ---------- */
   function owners(sec) { return mine().walk[sec.id] || []; }
-  function mayWalk(f) { var o = owners(f.section); return f.section.kind !== 'mission' || o.indexOf(f.item.id) >= 0 || o.length < MISSION_WALK_LIMIT; }
+  function mayWalk(f) { var o = owners(f.section); return f.section.kind !== 'mission' || f.section.walkAll || o.indexOf(f.item.id) >= 0 || o.length < MISSION_WALK_LIMIT; }
 
   /* 사다리에서 다음 칸이 무엇인지: 'hint' | 'key' | 'step' | 'answer' | '' (더 없음) */
   function nextRung(it) {
@@ -206,7 +206,7 @@
 
   function openWalk(f) {
     if (!mayWalk(f)) return false;
-    if (f.section.kind === 'mission' && owners(f.section).indexOf(f.item.id) < 0) {
+    if (f.section.kind === 'mission' && !f.section.walkAll && owners(f.section).indexOf(f.item.id) < 0) {
       var me = mine(), sid = f.section.id;
       me.walk[sid] = (me.walk[sid] || []).concat(f.item.id); me.walkT[sid] = Date.now(); save(me);
       if (root.LEVELUP_STORE) root.LEVELUP_STORE.push('walk:' + sid, { ids: me.walk[sid], t: me.walkT[sid] });
