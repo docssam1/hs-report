@@ -1,0 +1,4 @@
+# GitHub Pages(Jekyll) 빌드에서 제외: 인수인계 문서는 사이트에 공개하지 않는다.
+exclude:
+  - CLAUDE_HANDOFF.md
+  - HANDOVER.md
