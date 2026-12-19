@@ -19,16 +19,16 @@
     ] });
   })();
 
-  /* u4-m1-2: 돌린 것을 되돌린 뒤, 거울 시계는 12시간에서 빼기 */
+  /* u4-m1-2: 거울에 비친 시계 되돌리기 */
   (function () {
     var A = [535, 668], B = [535, 888], R = 58;
     function hands(h, m, r) { return [{ deg: h, len: r * 0.52, w: 7 }, { deg: m, len: r * 0.82, w: 4 }]; }
-    L.add('u4-m1-2', { w: 640, h: 448, more: 620, steps: [
-      S(K.circles([[391, 291]], 13, RED), K.circles([[484, 330]], 13, BLUE), text(20, 490, '짧은바늘은 12 가까이, 긴바늘은 3', { size: 40 }), text(20, 545, '시계 방향 90°×3=270° 돌린 것', { size: 42 })),
-      S(text(20, 612, '90° 더 돌려서 되돌리기', { size: 42, color: RED }), text(20, 668, '짧은바늘 12→2, 긴바늘 3→6', { size: 40 }), text(20, 722, '→ 2시 30분쯤', { size: 46, color: RED }), mid(A[0], 590, '되돌린 시계', { size: 34, color: GREEN }), K.clock(A, R, hands(61, 180, R), GREEN)),
-      S(K.arrow([A[0], A[1] + R + 10], [B[0], B[1] - R - 14], RED, { h: 12, w: 4 }), text(20, 800, '거울 시계+진짜 시계=12시간', { size: 38, color: RED }), text(40, 856, '12시 00분', { size: 44 }), text(20, 906, '−2시 30분', { size: 44 }), line([[20, 922], [280, 922]], BLUE, { w: 3 }),
-        text(40, 972, ' 9시 30분', { size: 44, color: GREEN }), K.clock(B, R, hands(285, 180, R), BLUE)),
-      S(text(20, 1042, '처음 시계는 9시 30분', { size: 50, color: GREEN }), ring('9시 30분'))
+    L.add('u4-m1-2', { w: 640, h: 448, more: 580, steps: [
+      S(K.circles([[391, 291]], 13, RED), K.circles([[484, 330]], 13, BLUE), text(20, 490, '짧은바늘은 12 가까이, 긴바늘은 3', { size: 40 }), text(20, 545, '→ 11시 15분쯤', { size: 46, color: RED })),
+      S(text(20, 612, '거울 시계+진짜 시계=12시간', { size: 38, color: RED }), text(40, 668, '12시 00분', { size: 44 }), text(20, 718, '−11시 15분', { size: 44 }), line([[20, 734], [280, 734]], BLUE, { w: 3 }),
+        text(40, 784, ' 0시 45분 → 12시 45분쯤', { size: 42, color: GREEN }), mid(A[0], 590, '비치기 전', { size: 34, color: GREEN }), K.clock(A, R, hands(29, 270, R), GREEN)),
+      S(K.arrow([A[0], A[1] + R + 10], [B[0], B[1] - R - 14], RED, { h: 12, w: 4 }), text(20, 862, '시계 방향 90°로 되돌리기', { size: 40 }), text(20, 914, '짧은바늘 1→4, 긴바늘 9→12', { size: 40 }), K.clock(B, R, hands(119, 0, R), BLUE)),
+      S(text(20, 990, '처음 시계는 4시', { size: 50, color: GREEN }), ring('4시'))
     ] });
   })();
 
