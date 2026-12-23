@@ -8747,7 +8747,7 @@ window.GFIELD_DATA = {
       "장하연",
       "김루아"
     ],
-    "currentWeekId": "feb-w05",
+    "currentWeekId": "feb-w06",
     "weeks": {
       "박선우": [
         "feb-w01",
