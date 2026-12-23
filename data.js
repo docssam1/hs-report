@@ -3501,7 +3501,7 @@ window.GFIELD_DATA = {
     },
     {
       "folder": "승급 복습강의",
-      "title": "LEVEL UP심화 4-1-4 평면도형의 이동 1,2차시",
+      "title": "LEVEL UP심화 4-1-4 평면도형의 이동",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/levelup-4-1-4-textbook.pdf",
       "video": "https://youtu.be/MwE3GHm7vDo",
       "cover": "",
