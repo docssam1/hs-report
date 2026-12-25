@@ -1,5 +1,5 @@
-/* 단원평가 자료실: unit-test/data.js의 시험 목록을 그리고, 문제를 누르면 같은 화면에서 강의를 튼다.
-   강의가 끝나거나 「유사문제」를 누르면 같은 창에서 유사문제를 푼다(기록은 창이 열려 있는 동안만).
+/* 단원평가 자료실: HS 어드바이저와 같은 틀. 시험을 누르면 화면 전체가 열리고
+   왼쪽에서 문제를 고르면 오른쪽에 문제와 힌트 · 풀이 강의 · 유사문제가 나온다(기록은 창이 열려 있는 동안만).
    자리와 열람 권한은 upgrade-course.js가 정한다(「승급·편입 자료실」 폴더 권한). */
 (function () {
   'use strict';
@@ -103,101 +103,106 @@
 
   var style = document.createElement('style');
   style.textContent =
-    '.ut-list{display:grid;gap:10px;}body .ut-list .up-fold-sum{padding-left:8px;padding-right:8px;}' +
-    '.ut-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;}' +
-    '.ut-paper{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line2,#8d99b8);border-radius:10px;background:#fff;color:#141b5d;font-size:14px;font-weight:700;text-decoration:none;}' +
-    '.ut-mode{display:inline-flex;padding:3px;border-radius:12px;background:#e8ecf4;}' +
-    '.ut-mode button{min-height:44px;padding:0 18px;border:0;border-radius:9px;background:none;color:#4e5878;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}' +
-    '.ut-mode button[aria-pressed="true"]{background:#141b5d;color:#fff;}' +
-    '.ut-unit{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px;font-size:16px;font-weight:700;color:#1b2340;}.ut-unit small{font-size:13px;font-weight:400;color:#5f6a86;}' +
-    '.ut-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px;}.ut-items li{display:flex;}' +
-    '.ut-q{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:64px;padding:8px 12px;border:1px solid var(--line,#d6e2f5);border-radius:10px;background:#fff;color:#1b2340;font-family:inherit;text-align:left;cursor:pointer;}' +
-    '.ut-q b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#141b5d;}.ut-q span{font-size:13px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;}' +
-    '@media (hover:hover){.ut-q:not(:disabled):hover{border-color:#141b5d;background:var(--raise,#f3f7ff);}}' +
-    '.ut-q:disabled{cursor:default;background:#f4f5f8;}.ut-q:disabled b,.ut-q:disabled span{color:#5f6a86;}.ut-q em{display:none;font-style:normal;}.ut-q:disabled em{display:block;}' +
-    '@media (max-width:560px){.ut-items{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}.ut-q{display:flex;justify-content:center;min-height:52px;padding:0;}.ut-q b{font-size:19px;}.ut-q span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}.ut-items li{position:relative;}.ut-mode{width:100%;}.ut-mode button{flex:1;padding:0 6px;}.ut-paper{width:100%;justify-content:center;}}' +
-    '.ut-mode button:focus-visible,.ut-q:focus-visible,.ut-paper:focus-visible,.utp button:focus-visible{outline:3px solid #2456c4;outline-offset:2px;}' +
-    '.utp{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,14,36,.82);}' +
-    '.utp[hidden]{display:none;}' +
-    '.utp-box{display:flex;flex-direction:column;width:min(960px,100%);max-height:100%;border-radius:16px;background:#fff;color:#1b2340;overflow:hidden;}' +
-    '.utp-bar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;}' +
-    '.utp-t{flex:1;min-width:0;margin:0;font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere;}' +
-    '.utp button{min-height:44px;min-width:44px;padding:0 16px;border:1px solid #8d99b8;border-radius:10px;background:#fff;color:#141b5d;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}' +
-    '.utp button:disabled{opacity:.4;cursor:default;}' +
-    '.utp-stage{flex:1;min-height:0;background:#000;display:flex;justify-content:center;}' +
-    '.utp-stage video,.utp-stage iframe{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);border:0;}' +
-    '.utp-msg{margin:0;padding:8px 16px 0;font-size:13.5px;color:#a3261b;}.utp-msg:empty{display:none;}' +
-    '.utp-nav{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;}.utp-nav button{flex:1;max-width:220px;padding:0 6px;}' +
-    '.utp [hidden]{display:none!important;}' +
-    '.utp button.utp-main{background:#141b5d;border-color:#141b5d;color:#fff;}' +
-    '.utp-box{position:relative;}.utp-view{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;}' +
-    '.utp-end{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;padding:12px;background:rgba(10,14,36,.84);}' +
-    '.utp .utp-end button.utp-main{flex:0 0 min(320px,100%);min-height:52px;font-size:16px;background:#fff;border-color:#fff;color:#141b5d;}' +
-    '.utp-end button:not(.utp-main){flex:0 1 155px;}' +
-    '.utp-box.sim{height:100%;width:min(720px,100%);}.utp-box.sim .utp-view{display:none;}' +
-    '.utp-sim{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 24px;border-top:1px solid #d6e2f5;font-size:16px;line-height:1.65;}' +
-    '.ut-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;}' +
-    '.ut-head h5{margin:0;font-size:18px;font-weight:700;}.ut-head h5:focus{outline:none;}' +
-    '.ut-scope{max-width:100%;overflow-x:auto;font-size:16px;}.ut-scope svg,.ut-scope img{max-width:100%;height:auto;}.ut-scope .ad-layer{display:none;}' +
-    '.ut-ans{display:grid;gap:10px;margin:14px 0 0;}' +
-    '.ut-f{display:flex;align-items:center;gap:8px;font-weight:700;}' +
-    '.ut-f input{flex:1;min-width:0;max-width:280px;min-height:48px;padding:0 12px;border:2px solid #8d99b8;border-radius:10px;background:#fff;color:#1b2340;font-family:inherit;font-size:18px;scroll-margin:80px 0;}' +
-    '.ut-f input:focus{outline:3px solid #2456c4;outline-offset:1px;}.ut-f input[readonly]{background:#eef1f7;}' +
-    '.ut-opts{display:flex;flex-wrap:wrap;gap:8px;}' +
-    '.utp .ut-opts button{min-width:56px;min-height:48px;font-size:16px;}' +
-    '.utp .ut-opts button[aria-pressed="true"]{background:#141b5d;border-color:#141b5d;color:#fff;}' +
-    '.ut-opts i{display:inline-block;min-width:22px;margin-right:6px;border-radius:999px;background:#fff;color:#141b5d;font-style:normal;text-align:center;}' +
-    '.ut-hint{margin:0;font-size:16px;color:#4e5878;}' +
-    '.ut-say{min-height:27px;margin:10px 0 6px;font-weight:700;}.ut-say.good{color:#17663a;}.ut-say.again{color:#a3261b;}' +
-    '.ut-acts{display:flex;flex-wrap:wrap;gap:8px;}.utp .ut-acts button{flex:1 1 140px;min-height:48px;font-size:16px;}' +
-    '.ut-sol{margin-top:16px;border-top:1px solid #d6e2f5;padding-top:12px;}' +
-    '.utp .ut-pic{display:block;width:100%;height:auto;padding:0;overflow:hidden;cursor:zoom-in;}.ut-pic img{display:block;width:100%;height:auto;}' +
-    '.ut-sol ol{margin:12px 0 0;padding-left:22px;}.ut-sol li{margin:0 0 8px;}' +
-    '.utp .utp-sim button{font-size:16px;}' +
-    '.ut-result{font-size:20px;font-weight:700;margin:24px 0 4px;}' +
-    '.ut-zoom{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;background:#fff;}' +
-    '.ut-zoom-bar{display:flex;justify-content:flex-end;padding:8px;}' +
-    '.ut-zoom-pan{flex:1;min-height:0;overflow:auto;}.ut-zoom-pan:focus-visible{outline:3px solid #2456c4;outline-offset:-3px;}' +
-    '.ut-zoom-pan img{display:block;width:max(100%,900px);max-width:none;height:auto;}';
+    ".ut-list{display:grid;gap:10px;}" +
+    ".ut-card{display:flex;align-items:center;gap:10px;}" +
+    ".ut-open{display:flex;align-items:center;gap:14px;flex:1;min-width:0;min-height:72px;padding:12px 18px;border:1px solid var(--line,#d6e2f5);border-radius:16px;background:#fff;color:#1b2340;font-family:inherit;text-align:left;cursor:pointer;}" +
+    ".ut-open span{flex:1;min-width:0;}.ut-open b{display:block;font-size:16px;line-height:1.4;word-break:keep-all;}.ut-open small{display:block;margin-top:2px;font-size:13px;color:#5f6a86;}" +
+    ".ut-open em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:var(--link,#2456c4);}.ut-open:disabled{cursor:default;background:#f4f5f8;}.ut-open:disabled em{color:#5f6a86;}" +
+    "@media (hover:hover){.ut-open:not(:disabled):hover{border-color:#141b5d;background:var(--raise,#f3f7ff);}}" +
+    ".ut-paper{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--line2,#8d99b8);border-radius:10px;background:#fff;color:#141b5d;font-size:14px;font-weight:700;text-decoration:none;}" +
+    "@media (max-width:560px){.ut-card{flex-direction:column;align-items:stretch;}}" +
+    ".ut-open:focus-visible,.ut-paper:focus-visible,.utp button:focus-visible,.utp a:focus-visible{outline:3px solid #2456c4;outline-offset:2px;}" +
+    ".utp{position:fixed;inset:0;z-index:2100;background:#f3f3f4;color:#1a1a1a;}.utp[hidden],.utp [hidden]{display:none!important;}" +
+    ".utp h4,.utp h5,.utp p{margin:0;}.utp button{font-family:inherit;color:inherit;cursor:pointer;}" +
+    ".utp-box{position:relative;display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px;height:100%;padding:12px;box-sizing:border-box;}" +
+    ".utp-lib,.utp-les{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border-radius:24px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.05);}" +
+    ".utp-eye{font-size:13px;font-weight:700;color:#b8430f;line-height:1.4;}" +
+    ".utp-lh{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 10px;}.utp-lh div{flex:1;min-width:0;}.utp-lh h4{font-size:18px;font-weight:800;line-height:1.4;word-break:keep-all;}" +
+    ".utp .utp-pill,.utp a.utp-pill{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 16px;border:0;border-radius:999px;background:#f1f1f1;color:#1a1a1a;font-size:14px;font-weight:700;text-decoration:none;}" +
+    ".utp .utp-pill:disabled{opacity:.4;cursor:default;}" +
+    ".utp-lp{padding:0 18px 12px;}.utp-lp .utp-pill{width:100%;box-sizing:border-box;}" +
+    ".utp-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px;display:grid;align-content:start;grid-auto-rows:max-content;gap:10px;}" +
+    ".utp-unit{border-radius:20px;background:#f7f7f7;overflow:hidden;}" +
+    ".utp-unit>button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 16px;border:0;background:none;text-align:left;}" +
+    ".utp-unit>button span{font-size:12px;font-weight:700;color:#b8430f;}.utp-unit>button b{flex:1;font-size:16px;font-weight:800;}.utp-unit>button small{font-size:13px;color:#6b6b6b;}" +
+    ".utp-unit>button i{width:8px;height:8px;border:solid #8a8a8a;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s;}.utp-unit>button[aria-expanded=\"true\"] i{transform:rotate(45deg);}" +
+    ".utp-unit ol{list-style:none;margin:0;padding:0 8px 8px;display:grid;gap:6px;}" +
+    ".utp-row{display:grid;grid-template-columns:42px minmax(0,1fr);gap:6px;align-items:baseline;width:100%;min-height:48px;padding:12px;border:0;border-radius:14px;background:#fff;text-align:left;}" +
+    ".utp-row b{font-size:14px;font-weight:700;color:#b8430f;white-space:nowrap;}.utp-row span{font-size:14px;font-weight:600;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;}" +
+    ".utp-row small{grid-column:2;font-size:12px;color:#6b6b6b;}" +
+    "@media (hover:hover){.utp-row:not(:disabled):hover{box-shadow:0 0 0 1.5px #d0d0d0;}}" +
+    ".utp-row[aria-current=\"true\"]{box-shadow:0 0 0 2px #111;}.utp-row:disabled{background:none;cursor:default;}.utp-row:disabled b,.utp-row:disabled span{color:#6b6b6b;}" +
+    ".utp-bar{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;}.utp-tt{flex:1;min-width:0;}" +
+    ".utp-t{font-size:18px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.utp-t:focus{outline:none;}" +
+    ".utp-back{display:none!important;}" +
+    ".utp-cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px;padding:0 12px 12px;}" +
+    ".utp-q,.utp-b{display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:22px;padding:12px 16px;box-sizing:border-box;}" +
+    ".utp-q{background:#f7f7f7;}.utp-b{background:#fff;box-shadow:inset 0 0 0 1.5px #e6e6e6;}" +
+    ".utp-cl{padding-bottom:10px;border-bottom:1px solid #e3e3e3;}.utp-badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#fff;font-size:13px;font-weight:700;}" +
+    ".utp[data-mode=\"sim\"] .utp-badge{background:#b8430f;color:#fff;}" +
+    ".utp-qs{flex:1;min-height:0;overflow:auto;padding:12px 0 4px;}" +
+    ".utp[data-mode=\"video\"] .utp-q,.utp[data-mode=\"done\"] .utp-q{display:none;}.utp[data-mode=\"video\"] .utp-cols,.utp[data-mode=\"done\"] .utp-cols{grid-template-columns:minmax(0,1fr);}" +
+    ".utp-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:999px;background:#f1f1f1;}" +
+    ".utp-tabs button{min-height:44px;padding:0 4px;border:0;border-radius:999px;background:none;color:#5c5c5c;font-size:15px;font-weight:800;white-space:nowrap;}" +
+    ".utp-tabs button[aria-pressed=\"true\"]{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.14);}" +
+    ".utp-hint{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-top:12px;}" +
+    ".utp-hs{flex:1;min-height:0;overflow-y:auto;}.utp-wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;min-height:150px;text-align:center;}" +
+    ".utp-wait b{font-size:17px;}.utp-wait span{font-size:15px;color:#5c5c5c;}" +
+    ".utp-hs ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;}.utp-hs li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:14px;border-radius:16px;background:#f7f7f7;}" +
+    ".utp-hs i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font-style:normal;font-size:13px;font-weight:700;}" +
+    ".utp-hs strong{display:block;font-size:13.5px;color:#b8430f;}.utp-hs li p{margin-top:2px;font-size:16.5px;line-height:1.6;white-space:pre-line;word-break:keep-all;}" +
+    ".utp-ha{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#5c5c5c;}" +
+    ".utp button.utp-main{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#16161c;color:#fff;font-size:16px;font-weight:800;}" +
+    ".utp-view{position:relative;flex:1;min-height:0;margin-top:12px;border-radius:16px;overflow:hidden;background:#f3f6f6;}" +
+    ".utp-stage{height:100%;display:flex;align-items:center;justify-content:center;}.utp-stage video,.utp-stage iframe{display:block;width:100%;height:100%;border:0;object-fit:contain;}" +
+    ".utp-end{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;padding:12px;background:rgba(16,16,20,.86);}" +
+    ".utp .utp-end button{min-height:48px;padding:0 20px;border:1px solid #fff;border-radius:999px;background:none;color:#fff;font-size:15px;font-weight:700;}" +
+    ".utp .utp-end button.utp-main{flex:0 0 min(320px,100%);background:#fff;color:#111;}.utp .utp-end button:disabled{opacity:.4;}" +
+    ".utp-msg{padding-top:8px;font-size:14px;color:#a3261b;}.utp-msg:empty{display:none;}" +
+    ".utp-sim{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 2px 6px;font-size:16px;line-height:1.65;}" +
+    ".utp-sim h5{font-size:17px;font-weight:800;}.utp-sim h5:focus{outline:none;}" +
+    ".ut-scope{max-width:100%;font-size:17px;line-height:1.7;}.ut-scope svg,.ut-scope img{max-width:100%;height:auto;}.ut-scope .ad-layer{display:none;}" +
+    ".ut-ans{display:grid;gap:10px;margin:14px 0 0;}.ut-f{display:flex;align-items:center;gap:8px;font-weight:700;}" +
+    ".ut-f input{flex:1;min-width:0;max-width:280px;min-height:48px;padding:0 14px;box-sizing:border-box;border:2px solid #8a8a8a;border-radius:14px;background:#fff;color:#1a1a1a;font-family:inherit;font-size:18px;scroll-margin:80px 0;}" +
+    ".ut-f input:focus{outline:3px solid #2456c4;outline-offset:1px;}.ut-f input[readonly]{background:#f1f1f1;}" +
+    ".ut-opts{display:flex;flex-wrap:wrap;gap:8px;}.utp .ut-opts button{min-width:52px;min-height:48px;padding:0 14px;border:1px solid #8a8a8a;border-radius:14px;background:#fff;font-size:16px;font-weight:700;}" +
+    ".utp .ut-opts button[aria-pressed=\"true\"]{background:#16161c;border-color:#16161c;color:#fff;}.ut-opts i{display:inline-block;min-width:22px;margin-right:6px;border-radius:999px;background:#fff;color:#111;font-style:normal;text-align:center;}" +
+    ".ut-hint{font-size:16px;color:#5c5c5c;}" +
+    ".utp .ut-say{min-height:27px;margin:10px 0 6px;font-weight:700;}.ut-say.good{color:#17663a;}.ut-say.again{color:#a3261b;}" +
+    ".ut-acts{display:flex;flex-wrap:wrap;gap:8px;}.utp .ut-acts button{flex:1 1 130px;min-height:48px;padding:0 14px;border-radius:999px;font-size:16px;font-weight:800;}" +
+    ".utp .ut-acts button:not(.utp-main){border:0;background:#f1f1f1;}" +
+    ".ut-sol{margin-top:16px;border-top:1px solid #e3e3e3;padding-top:12px;}" +
+    ".utp .ut-pic{display:block;width:100%;padding:0;border:1px solid #e3e3e3;border-radius:14px;background:#fff;overflow:hidden;cursor:zoom-in;}.ut-pic img{display:block;width:100%;height:auto;}" +
+    ".ut-sol ol{margin:12px 0 0;padding-left:22px;}.ut-sol li{margin:0 0 8px;white-space:pre-line;}" +
+    ".utp .ut-result{font-size:20px;font-weight:800;margin:20px 0 4px;}.ut-hint+.ut-acts,.ut-result+.ut-acts{margin-top:16px;}" +
+    ".ut-zoom{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;background:#fff;}.ut-zoom-bar{display:flex;justify-content:flex-end;padding:8px;}" +
+    ".ut-zoom-pan{flex:1;min-height:0;overflow:auto;}.ut-zoom-pan:focus-visible{outline:3px solid #2456c4;outline-offset:-3px;}.ut-zoom-pan img{display:block;width:max(100%,900px);max-width:none;height:auto;}" +
+    "@media (min-width:1101px){.ut-scope{font-size:19px;}}@media (max-width:1100px){.utp-box{grid-template-columns:270px minmax(0,1fr);}}" +
+    "@media (max-width:860px){" +
+    ".utp-box{display:block;padding:0;}.utp-lib,.utp-les{height:100%;border-radius:0;box-shadow:none;}" +
+    ".utp[data-pane=\"list\"] .utp-les,.utp[data-pane=\"lesson\"] .utp-lib{display:none;}" +
+    ".utp-back{display:inline-flex!important;}.utp-bar{padding:8px 10px;}.utp-t{font-size:16px;}.utp .utp-pill{padding:0 12px;}.utp-step span{display:none;}" +
+    ".utp-cols,.utp[data-mode] .utp-cols{display:block;overflow-y:auto;padding:0 10px 16px;overscroll-behavior:contain;}" +
+    ".utp-q{margin-bottom:10px;border-radius:18px;padding:10px 12px;}.utp-b{border-radius:18px;padding:10px 12px;}.utp-qs,.utp-sim,.utp-hs{overflow:visible;}.utp-qs{overflow-x:auto;}" +
+    ".utp-view{aspect-ratio:16/9;}}" +
+    "@media (max-width:860px) and (orientation:landscape) and (max-height:480px){.utp-view{aspect-ratio:auto;height:calc(100dvh - 130px);}}" +
+    "@media (prefers-reduced-motion:reduce){.utp-unit>button i{transition:none;}}";
   document.head.appendChild(style);
 
-  /* ---------- 목록 ---------- */
+  /* ---------- 자료실에 보이는 시험 ---------- */
+  function ready(q, t) { return !!(source(q.video) || simSrc(q) || (t && safeLink(t.page))); }
   function draw(host) {
     var list = tests();
     if (!list.length) { host.innerHTML = '<div class="up-empty">단원평가를 준비하고 있습니다.</div>'; return; }
     host.innerHTML = '<div class="ut-list">' + list.map(function (t, ti) {
-      var items = (t.items || []).filter(Boolean), paper = safeLink(t.paper);
+      var items = (t.items || []).filter(Boolean), paper = safeLink(t.paper), ok = items.some(function (q) { return ready(q, t); });
       var sub = [t.unit, t.date, items.length ? items.length + '문제' : ''].filter(Boolean).join(' · ');
-      return '<details class="up-fold"><summary class="up-fold-sum"><span class="up-fold-ic">' + icon('clipboard') + '</span>' +
-        '<span class="up-fold-t"><b class="disp">' + esc(t.title || '단원평가') + '</b><small>' + esc(sub) + '</small></span>' +
-        '<span class="up-fold-chev">' + icon('chevron') + '</span></summary><div class="up-fold-body">' +
-        '<div class="ut-tools">' + (items.some(simSrc) ? '<div class="ut-mode" role="group" aria-label="번호를 누르면 열릴 것">' +
-          '<button type="button" data-mode="q" aria-pressed="true">풀이 강의</button><button type="button" data-mode="s" aria-pressed="false">유사문제</button></div>' : '') +
-        (paper ? '<a class="ut-paper" href="' + esc(paper) + '" target="_blank" rel="noopener">시험지 보기</a>' : '') + '</div>' +
-        (items.length ? units(items).map(function (u) {
-          var a = items[u.from], z = items[u.to];
-          return (u.name ? '<h4 class="ut-unit">' + esc(u.name) + '<small>' + esc((a.no || u.from + 1) + '~' + (z.no || u.to + 1) + '번') + '</small></h4>' : '') +
-            '<ol class="ut-items">' + items.slice(u.from, u.to + 1).map(function (q, n) {
-              var qi = u.from + n;
-              return '<li><button type="button" class="ut-q" data-ut="' + ti + '" data-q="' + qi + '"' + (source(q.video) ? '' : ' disabled') + '><b>' + esc(String(q.no || qi + 1)) + '</b><span>' + esc(q.title || '') + '<em>준비 중</em></span></button></li>';
-            }).join('') + '</ol>';
-        }).join('') : '<div class="up-empty">문제를 준비하고 있습니다.</div>') +
-        '</div></details>';
+      return '<div class="ut-card"><button type="button" class="ut-open" data-ut="' + ti + '"' + (ok ? '' : ' disabled') + '><span><b>' + esc(t.title || '단원평가') + '</b><small>' + esc(sub) + '</small></span><em>' + (ok ? '문제 고르기 ›' : '준비 중') + '</em></button>' +
+        (paper ? '<a class="ut-paper" href="' + esc(paper) + '" target="_blank" rel="noopener">시험지 보기</a>' : '') + '</div>';
     }).join('') + '</div>';
     host.onclick = function (e) {
-      var m = e.target.closest && e.target.closest('[data-mode]'), b = e.target.closest && e.target.closest('.ut-q');
-      if (m) {
-        var fold = m.closest('details'), sim = m.getAttribute('data-mode') === 's';
-        Array.prototype.forEach.call(fold.querySelectorAll('[data-mode]'), function (x) { x.setAttribute('aria-pressed', String(x === m)); });
-        Array.prototype.forEach.call(fold.querySelectorAll('.ut-q'), function (x) {
-          var q = list[Number(x.getAttribute('data-ut'))].items.filter(Boolean)[Number(x.getAttribute('data-q'))];
-          x.disabled = !(sim ? simSrc(q) : source(q.video));
-        });
-        return;
-      }
-      if (!b || b.disabled) return;
-      var on = b.closest('details').querySelector('[data-mode="s"]');
-      open(list[Number(b.getAttribute('data-ut'))], Number(b.getAttribute('data-q')), b, !!on && on.getAttribute('aria-pressed') === 'true');
+      var b = e.target.closest && e.target.closest('.ut-open');
+      if (b && !b.disabled) open(list[Number(b.getAttribute('data-ut'))], b);
     };
   }
   /* 이어진 문항을 단원끼리 묶는다 */
@@ -210,31 +215,40 @@
     return out;
   }
 
-  /* ---------- 강의·유사문제 창 ---------- */
+  /* ---------- 어드바이저 창 ---------- */
   var box, cur = null;
   function $(s) { return box.querySelector(s); }
+  function narrow() { return window.matchMedia('(max-width:860px)').matches; }
   function build() {
     box = document.createElement('div');
     box.className = 'utp'; box.hidden = true;
-    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'utp-t');
-    box.innerHTML = '<div class="utp-box"><div class="utp-bar"><h4 class="utp-t" id="utp-t" aria-live="polite"></h4><button type="button" data-act="close">닫기</button></div>' +
-      '<div class="utp-view"><div class="utp-stage"></div>' +
-      '<div class="utp-end" hidden><button type="button" class="utp-main" data-act="sim">유사문제 3문제 풀기</button><button type="button" data-act="again">다시 보기</button><button type="button" data-act="next">다음 문제</button></div></div>' +
-      '<div class="utp-sim" hidden></div><p class="utp-msg" role="alert"></p>' +
-      '<div class="utp-nav"><button type="button" data-act="prev">‹ 이전 문제</button><button type="button" class="utp-main" data-act="sim">유사문제 풀기</button><button type="button" data-act="next">다음 문제 ›</button></div></div>';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'utp-lt');
+    box.innerHTML = '<div class="utp-box"><aside class="utp-lib"><div class="utp-lh"><div><p class="utp-eye">단원평가</p><h4 id="utp-lt"></h4></div><button type="button" class="utp-pill" data-act="close">닫기</button></div>' +
+      '<div class="utp-lp"><a class="utp-pill" target="_blank" rel="noopener">시험지 보기</a></div><div class="utp-list" role="group" aria-label="문제 고르기"></div></aside>' +
+      '<section class="utp-les" aria-labelledby="utp-t"><header class="utp-bar"><button type="button" class="utp-pill utp-back" data-act="list" aria-label="문제 목록으로">←</button><div class="utp-tt"><p class="utp-eye"></p><h4 class="utp-t" id="utp-t" tabindex="-1"></h4></div>' +
+      '<button type="button" class="utp-pill utp-step" data-act="prev" aria-label="이전 문제">‹<span>&nbsp;이전</span></button><button type="button" class="utp-pill utp-step" data-act="next" aria-label="다음 문제"><span>다음&nbsp;</span>›</button></header>' +
+      '<div class="utp-cols"><article class="utp-q" aria-label="문제"><div class="utp-cl"><span class="utp-badge"></span></div><div class="utp-qs"></div></article>' +
+      '<article class="utp-b" aria-label="풀이"><div class="utp-tabs"><button type="button" data-act="hint">힌트</button><button type="button" data-act="lecture">풀이 강의</button><button type="button" data-act="sim">유사문제</button></div>' +
+      '<div class="utp-hint"><div class="utp-hs" aria-live="polite"></div><div class="utp-ha"><span></span><button type="button" class="utp-main" data-act="morehint"></button></div></div>' +
+      '<div class="utp-view"><div class="utp-stage"></div><div class="utp-end" hidden><button type="button" class="utp-main" data-act="sim">유사문제 3문제 풀기</button><button type="button" data-act="again">다시 보기</button><button type="button" data-act="next">다음 문제</button></div></div>' +
+      '<div class="utp-sim"></div><p class="utp-msg" role="alert"></p></article></div></section></div>';
     document.body.appendChild(box);
     box.addEventListener('click', function (e) {
       var t = e.target.closest && e.target.closest('[data-act]');
-      if (e.target === box) { close(); return; }
       if (!t || t.disabled || !cur) return;
       var a = t.getAttribute('data-act');
       if (a === 'close') close();
+      else if (a === 'list') toList();
+      else if (a === 'fold') fold(Number(t.getAttribute('data-u')), t.getAttribute('aria-expanded') !== 'true');
+      else if (a === 'go') go(Number(t.getAttribute('data-q')));
       else if (a === 'prev') move(-1);
       else if (a === 'next') move(1);
-      else if (a === 'sim') openSim();
+      else if (a === 'hint') showHint();
+      else if (a === 'morehint') moreHint();
+      else if (a === 'lecture') show(true);
+      else if (a === 'sim' || a === 'retry') openSim();
+      else if (a === 'repage') showHint();
       else if (a === 'again') replay();
-      else if (a === 'lecture') show(cur.i);
-      else if (a === 'retry') openSim();
       else if (a === 'pick') pick(Number(t.getAttribute('data-o')));
       else if (a === 'solve') solution();
       else if (a === 'more') { cur.run.at++; drawSim(); }
@@ -270,20 +284,108 @@
       window.visualViewport.addEventListener('scroll', fit);
     }
   }
-  /* 강의는 영상이 있는 문제만 앞뒤로 오간다 */
+  function item() { return cur.items[cur.i]; }
+  function label(i) { var q = cur.items[i]; return name(q, i) + (q.title ? ' ' + q.title : ''); }
   function neighbor(step) {
-    var items = cur.items;
-    for (var i = cur.i + step; i >= 0 && i < items.length; i += step) if (source(items[i].video)) return i;
+    for (var i = cur.i + step; i >= 0 && i < cur.items.length; i += step) if (ready(cur.items[i], cur)) return i;
     return -1;
   }
-  function move(step) { var i = neighbor(step); if (i >= 0) show(i); }
+  function move(step) { var i = neighbor(step); if (i >= 0) go(i); }
+  function mode(m) {
+    cur.mode = m; box.setAttribute('data-mode', m);
+    $('.utp-hint').hidden = m !== 'hint'; $('.utp-view').hidden = m !== 'video'; $('.utp-sim').hidden = m !== 'sim' && m !== 'done';
+    [['hint', m === 'hint'], ['lecture', m === 'video'], ['sim', m === 'sim' || m === 'done']].forEach(function (x) { $('.utp-tabs [data-act="' + x[0] + '"]').setAttribute('aria-pressed', String(x[1])); });
+    $('.utp-msg').textContent = '';
+    $('.utp-cols').scrollTop = 0; $('.utp-qs').scrollTop = 0;
+  }
+
+  /* 왼쪽: 단원별 문제 목록. 단원은 하나씩 펼친다 */
+  function drawList() {
+    var us = units(cur.items);
+    $('.utp-list').innerHTML = us.map(function (u, n) {
+      return '<section class="utp-unit">' + (u.name ? '<button type="button" data-act="fold" data-u="' + n + '" aria-expanded="false"><span>단원 ' + (n + 1) + '</span><b>' + esc(u.name) + '</b><small>' + (u.to - u.from + 1) + '문제</small><i aria-hidden="true"></i></button>' : '') +
+        '<ol' + (u.name ? ' hidden' : ' style="padding-top:8px"') + '>' + cur.items.slice(u.from, u.to + 1).map(function (q, k) {
+          var i = u.from + k, ok = ready(q, cur);
+          return '<li><button type="button" class="utp-row" data-act="go" data-q="' + i + '"' + (ok ? '' : ' disabled') + '><b>' + esc(name(q, i)) + '</b><span>' + esc(q.title || '') + '</span>' + (ok ? '' : '<small>준비 중</small>') + '</button></li>';
+        }).join('') + '</ol></section>';
+    }).join('');
+  }
+  function fold(n, on) {
+    Array.prototype.forEach.call(box.querySelectorAll('.utp-unit'), function (s, k) {
+      var b = s.querySelector('[data-act="fold"]'); if (!b) return;
+      var yes = on && k === n; b.setAttribute('aria-expanded', String(yes)); s.querySelector('ol').hidden = !yes;
+    });
+  }
+  function toList() {
+    stop(); box.setAttribute('data-pane', 'list');
+    var r = $('.utp-row[aria-current="true"]'); if (r) { r.focus({ preventScroll: true }); r.scrollIntoView({ block: 'center' }); }
+  }
+  /* 문제 하나 열기: 먼저 스스로 풀도록 문제와 힌트부터 보인다 */
+  function go(i, quiet) {
+    cur.i = i; cur.token++; stop();
+    var q = item(), n = units(cur.items).findIndex(function (u) { return i >= u.from && i <= u.to; });
+    fold(n, true);
+    Array.prototype.forEach.call(box.querySelectorAll('.utp-row'), function (r) {
+      var on = Number(r.getAttribute('data-q')) === i;
+      if (on) { r.setAttribute('aria-current', 'true'); var L = $('.utp-list'), a = r.getBoundingClientRect(), b = L.getBoundingClientRect(); if (a.height && (a.top < b.top || a.bottom > b.bottom)) L.scrollTop += a.top - b.top - b.height / 2; }
+      else r.removeAttribute('aria-current');
+    });
+    if (!quiet) box.setAttribute('data-pane', 'lesson');
+    $('.utp-bar .utp-eye').textContent = [q.unit, name(q, i)].filter(Boolean).join(' · ');
+    $('.utp-t').textContent = q.title || name(q, i);
+    $('.utp-bar [data-act="prev"]').disabled = neighbor(-1) < 0; $('.utp-bar [data-act="next"]').disabled = neighbor(1) < 0;
+    $('.utp-tabs [data-act="hint"]').hidden = !cur.page; $('.utp-tabs [data-act="lecture"]').hidden = !source(q.video); $('.utp-tabs [data-act="sim"]').hidden = !simSrc(q);
+    if (cur.page) showHint(); else if (source(q.video)) show(!quiet); else openSim();
+    if (!quiet) $('.utp-t').focus({ preventScroll: true });
+  }
+
+  /* ---------- 문제와 힌트 ---------- */
+  function page() { var p = window.UPG_PAGE && window.UPG_PAGE[cur.id]; return p && p[String(item().no || cur.i + 1)]; }
+  function showHint() {
+    var token = ++cur.token, q = item();
+    stop(); mode('hint'); $('.utp-badge').textContent = '시험 문제';
+    if (!page() || !styled[cur.id]) $('.utp-qs').innerHTML = '<p class="ut-hint" role="status">문제를 불러오고 있습니다.</p>';
+    $('.utp-hs').innerHTML = ''; $('.utp-ha').hidden = true;
+    Promise.all([loadSim(cur.page), simSrc(q) ? loadSim(simSrc(q)) : null]).then(function () {
+      if (!cur || cur.token !== token) return;
+      var set = window.UPG_SIM && window.UPG_SIM[cur.id], p = page();
+      if (set) addSimCss(cur.id, set.css);
+      if (p) problem(p.html); else $('.utp-qs').innerHTML = '<p class="ut-hint">문제를 준비하고 있습니다. 시험지를 함께 봐 주세요.</p>';
+      drawHints();
+    }).catch(function () {
+      if (!cur || cur.token !== token) return;
+      $('.utp-qs').innerHTML = '<p class="ut-hint">문제를 불러오지 못했습니다.</p><div class="ut-acts"><button type="button" class="utp-main" data-act="repage">다시 불러오기</button></div>';
+    });
+  }
+  /* 문제를 그린다. 긴 수 카드처럼 칸보다 넓은 것은 너비에 맞게 줄인다 */
+  function problem(html) {
+    var q = $('.utp-qs'), s;
+    q.innerHTML = '<div class="ut-scope"><div class="question-prompt">' + html + '</div></div>';
+    s = q.firstChild;
+    for (var z = .95; z >= .6 && q.clientWidth && q.scrollWidth > q.clientWidth; z -= .05) s.style.zoom = z;
+  }
+  function drawHints() {
+    var H = (page() || {}).hints || [], n = Math.min(cur.hints[cur.i] || 0, H.length), last = n >= H.length, video = !!source(item().video);
+    $('.utp-hs').innerHTML = n ? '<ol>' + H.slice(0, n).map(function (h, k) { return '<li><i>' + (k + 1) + '</i><div><strong>' + esc(h.t) + '</strong><p>' + esc(h.x) + '</p></div></li>'; }).join('') + '</ol>'
+      : '<div class="utp-wait"><b>먼저 스스로 풀어 보세요</b><span>막히면 힌트를 하나씩 열어 보세요</span></div>';
+    $('.utp-ha').hidden = last && !video;
+    $('.utp-ha span').textContent = n ? '힌트 ' + n + ' / ' + H.length : '';
+    $('.utp-ha button').textContent = last ? '풀이 강의 보기' : n ? '힌트 하나 더' : '힌트 보기';
+  }
+  function moreHint() {
+    var H = (page() || {}).hints || [], n = cur.hints[cur.i] || 0;
+    if (n >= H.length) { show(true); return; }
+    cur.hints[cur.i] = n + 1; drawHints();
+    var li = $('.utp-hs li:last-child'); if (li) li.scrollIntoView({ block: 'nearest' });
+  }
+
+  /* ---------- 풀이 강의 ---------- */
   function stop() {
     var stage = $('.utp-stage'), v = stage.querySelector('video');
     if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
     stage.innerHTML = '';
     $('.utp-end').hidden = true;
   }
-  function label(i) { var q = cur.items[i]; return name(q, i) + (q.title ? ' ' + q.title : ''); }
   function replay() {
     var v = $('.utp-stage video');
     if (!v) return;
@@ -297,21 +399,17 @@
     else if (v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen();
     $('.utp-end').hidden = false;
     $('.utp-end [data-act="next"]').disabled = neighbor(1) < 0;
-    $('.utp-end .utp-main').focus();
+    if ($('.utp-stage').contains(document.activeElement) || document.activeElement === document.body) $('.utp-end .utp-main').focus();
   }
-  /* 강의 화면 */
-  function show(i) {
-    cur.i = i; cur.mode = 'video'; cur.token++;
-    var q = cur.items[i], s = source(q.video);
-    var stage = $('.utp-stage'), msg = $('.utp-msg');
-    stop(); msg.textContent = '';
-    $('.utp-box').classList.remove('sim'); $('.utp-sim').hidden = true; $('.utp-sim').innerHTML = ''; $('.utp-nav').hidden = false;
-    $('.utp-t').textContent = cur.title + ' · ' + label(i);
+  function show(play) {
+    var i = cur.i, q = item(), s = source(q.video), stage = $('.utp-stage'), msg = $('.utp-msg');
+    if (!s) return;
+    cur.token++; stop(); mode('video');
     if (s.yt) {
-      stage.innerHTML = '<iframe src="https://www.youtube.com/embed/' + s.yt + '?autoplay=1&rel=0&playsinline=1" title="' + esc(label(i)) + ' 강의" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+      stage.innerHTML = '<iframe src="https://www.youtube.com/embed/' + s.yt + '?autoplay=' + (play ? 1 : 0) + '&rel=0&playsinline=1" title="' + esc(label(i)) + ' 강의" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
     } else {
       var v = document.createElement('video');
-      v.controls = true; v.autoplay = true; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.setAttribute('controlsList', 'nodownload');
+      v.controls = true; v.autoplay = !!play; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.setAttribute('controlsList', 'nodownload');
       v.setAttribute('aria-label', label(i) + ' 강의');
       v.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       v.addEventListener('error', function () { if (v.getAttribute('src')) msg.textContent = '영상을 불러오지 못했습니다. 선생님께 알려 주세요.'; });
@@ -321,21 +419,13 @@
       v.src = s.mp4;
       stage.appendChild(v);
     }
-    var prev = $('.utp-nav [data-act="prev"]'), next = $('.utp-nav [data-act="next"]');
-    prev.disabled = neighbor(-1) < 0; next.disabled = neighbor(1) < 0;
-    $('.utp-nav [data-act="sim"]').hidden = !simSrc(q);
-    var a = document.activeElement;
-    if (!box.contains(a) || a.disabled || !a.getClientRects().length) $('[data-act="close"]').focus();
   }
 
   /* ---------- 유사문제 ---------- */
   function openSim() {
-    var i = cur.i, q = cur.items[i], host = $('.utp-sim'), token = ++cur.token;
-    stop(); cur.mode = 'sim'; $('.utp-msg').textContent = '';
-    $('.utp-box').classList.add('sim'); $('.utp-nav').hidden = true; host.hidden = false;
-    $('.utp-t').textContent = cur.title + ' · ' + label(i);
+    var i = cur.i, q = item(), host = $('.utp-sim'), token = ++cur.token;
+    stop(); mode('sim'); $('.utp-badge').textContent = '유사문제'; $('.utp-qs').innerHTML = '';
     host.innerHTML = '<p class="ut-hint" role="status">유사문제를 불러오고 있습니다.</p>';
-    $('[data-act="close"]').focus();
     loadSim(simSrc(q)).then(function () {
       if (!cur || cur.token !== token) return;
       var set = window.UPG_SIM && window.UPG_SIM[cur.id];
@@ -350,23 +440,22 @@
       cur.run = run; drawSim();
     }).catch(function () { if (cur && cur.token === token) fail('유사문제를 불러오지 못했습니다.', true); });
     function fail(text, retry) {
-      host.innerHTML = '<p class="ut-result">' + text + '</p><div class="ut-acts">' +
-        (retry ? '<button type="button" class="utp-main" data-act="retry">다시 불러오기</button>' : '') +
-        (source(q.video) ? '<button type="button" data-act="lecture">강의 보기</button>' : '') + '</div>';
+      mode('done'); host.innerHTML = '<p class="ut-result">' + text + '</p><div class="ut-acts">' +
+        (retry ? '<button type="button" class="utp-main" data-act="retry">다시 불러오기</button>' : '')  + '</div>';
     }
   }
   function prob() { return cur.run.list[cur.run.at]; }
   function state() { return cur.run.st[cur.run.at]; }
   function drawSim() {
     var host = $('.utp-sim'), run = cur.run, q = cur.items[cur.i], no = name(q, cur.i), lecture = !!source(q.video);
-    host.scrollTop = 0;
+    mode(run.at >= run.list.length ? 'done' : 'sim'); host.scrollTop = 0;
     if (run.at >= run.list.length) {
       var hit = run.st.filter(function (x) { return x.first; }).length;
-      host.innerHTML = '<div class="ut-head"><h5 tabindex="-1">' + esc(no) + ' 유사문제를 마쳤어요</h5></div>' +
+      host.innerHTML = '<h5 tabindex="-1">' + esc(no) + ' 유사문제를 마쳤어요</h5>' +
         '<p class="ut-result">' + run.list.length + '문제 중 ' + hit + '문제를 맞혔어요</p><p class="ut-hint">처음 「정답 확인」에서 맞힌 문제를 셌어요.</p>' +
         '<div class="ut-acts">' + (lecture ? '<button type="button" data-act="lecture">강의 다시 보기</button>' : '') +
-        (neighbor(1) >= 0 ? '<button type="button" class="utp-main" data-act="next">다음 문제 강의</button>' : '') + '</div>';
-      host.querySelector('h5').focus();
+        (neighbor(1) >= 0 ? '<button type="button" class="utp-main" data-act="next">다음 문제</button>' : '') + '</div>';
+      host.querySelector('h5').focus({ preventScroll: true });
       return;
     }
     var p = prob(), s = state(), k = p['in'] || { t: 'num', f: [{ v: p.answer }] }, ans = '';
@@ -381,15 +470,15 @@
       ans = '<p class="ut-hint">' + (k.t === 'order' ? '순서대로 눌러 주세요. 다시 누르면 빠집니다.' : '답을 모두 골라 주세요.') + '</p><div class="ut-opts" role="group" aria-label="답 고르기">' +
         k.o.map(function (o, n) { return '<button type="button" data-act="pick" data-o="' + n + '">' + esc(o) + '</button>'; }).join('') + '</div>';
     }
-    host.innerHTML = '<div class="ut-head"><h5 tabindex="-1">' + esc(no) + ' 유사문제 ' + (run.at + 1) + ' / ' + run.list.length + '</h5>' +
-      (lecture ? '<button type="button" data-act="lecture">강의 보기</button>' : '') + '</div>' +
-      '<div class="ut-scope"><div class="question-prompt">' + p.html + '</div></div>' +
+    $('.utp-badge').textContent = '유사문제 ' + (run.at + 1) + ' / ' + run.list.length;
+    problem(p.html);
+    host.innerHTML = '<h5 tabindex="-1">' + esc(no) + ' 유사문제 ' + (run.at + 1) + ' / ' + run.list.length + '</h5>' +
       '<form novalidate><div class="ut-ans">' + ans + '</div><p class="ut-say" role="status"></p>' +
       '<div class="ut-acts"><button type="submit" class="utp-main" data-check>정답 확인</button><button type="button" data-act="solve">풀이 보기</button>' +
       '<button type="button" data-act="more">' + (run.at + 1 < run.list.length ? '다음 유사문제' : '결과 보기') + '</button></div></form><div class="ut-sol" hidden></div>';
     marks(); status();
     if (s.open) solution(true);
-    host.querySelector('h5').focus();
+    host.querySelector('h5').focus({ preventScroll: true });
   }
   function marks() {
     var k = prob()['in'], s = state();
@@ -448,7 +537,7 @@
     if (img) img.onerror = function () { img.parentNode.outerHTML = '<p class="ut-hint">풀이 그림을 불러오지 못했습니다.</p>'; };
     host.hidden = false;
     $('[data-act="solve"]').hidden = true;
-    if (again !== true) { var h = $('.utp-sim'); h.scrollTop += host.getBoundingClientRect().top - h.getBoundingClientRect().top; (host.querySelector('button') || $('[data-act="more"]')).focus({ preventScroll: true }); }
+    if (again !== true) { host.scrollIntoView({ block: 'start' }); (host.querySelector('button') || $('[data-act="more"]')).focus({ preventScroll: true }); }
   }
   function zoom() {
     var img = $('.ut-pic img'), z = document.createElement('div');
@@ -465,17 +554,21 @@
     var b = $('.ut-pic'); if (b) b.focus({ preventScroll: true });
   }
 
-  function open(test, i, from, sim) {
+  function open(test, from) {
     if (!box) build();
-    cur = { id: test.id, title: test.title || '단원평가', items: (test.items || []).filter(Boolean), i: i, from: from, overflow: document.body.style.overflow, runs: {}, run: null, token: 0, mode: '' };
+    var paper = safeLink(test.paper), first;
+    cur = { id: test.id, title: test.title || '단원평가', page: safeLink(test.page), items: (test.items || []).filter(Boolean), i: 0, from: from, overflow: document.body.style.overflow, runs: {}, hints: {}, run: null, token: 0, mode: '' };
     box.hidden = false; document.body.style.overflow = 'hidden';
+    $('#utp-lt').textContent = cur.title; $('.utp-lp').hidden = !paper; if (paper) $('.utp-lp a').href = paper;
+    $('.utp-list').scrollTop = 0; box.setAttribute('data-pane', 'list'); drawList();
+    first = cur.items.findIndex(function (q) { return ready(q, cur); });
+    go(first, true);   // 넓은 화면은 첫 문제가 함께 보이고, 좁은 화면은 목록부터 보인다
     $('[data-act="close"]').focus();
-    if (sim) openSim(); else show(i);
   }
   function close() {
     if (!cur) return;
     var from = cur.from;
-    unzoom(); stop(); $('.utp-sim').innerHTML = ''; box.style.top = box.style.bottom = box.style.height = '';
+    unzoom(); stop(); $('.utp-sim').innerHTML = $('.utp-qs').innerHTML = ''; box.style.top = box.style.bottom = box.style.height = '';
     box.hidden = true; document.body.style.overflow = cur.overflow; cur = null;
     if (from && document.contains(from)) from.focus();
   }

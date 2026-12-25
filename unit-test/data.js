@@ -11,6 +11,7 @@ window.UPG_UNIT_TESTS = [
   "unit": "각도 · 큰 수",
   "date": "",
   "paper": "unit-test/4-1/paper.pdf",
+  "page": "unit-test/4-1/page.js?v=39089",
   "items": [
    {
     "no": 1,
