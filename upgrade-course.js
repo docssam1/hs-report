@@ -263,7 +263,7 @@
         '<a class="up-manual" href="manual-upg.html" target="_blank" rel="noopener">' + (I ? I.icon('clipboard') : '') + '사용법 보기</a></div></section>';
     if (canFolder(F.lec)) h += lecHtml();
     if (canFolder(F.bank) || canFolder(F.book) || canFolder(F.lec)) h += programHtml(canFolder(F.bank), canFolder(F.book), canFolder(F.lec));
-    if (canFolder(F.book)) h += '<section class="up-sec" aria-labelledby="up-h-unit">' + head('book', 'up-h-unit', '단원평가 자료실', '단원평가 문제를 하나씩 눌러 풀이 강의를 봐요.') + '<div class="up-unit-host"></div></section>';
+    if (canFolder(F.book)) h += '<section class="up-sec" aria-labelledby="up-h-unit">' + head('book', 'up-h-unit', '단원평가 자료실', '틀린 번호를 누르면 풀이 강의가 나와요. 유사문제로도 바로 풀 수 있어요.') + '<div class="up-unit-host"></div></section>';
     if (canFolder(F.book)) h += bookHtml();
     panel.innerHTML = h;
     var fold = panel.querySelector('#up-daily');

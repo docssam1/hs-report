@@ -104,18 +104,19 @@
   var style = document.createElement('style');
   style.textContent =
     '.ut-list{display:grid;gap:10px;}body .ut-list .up-fold-sum{padding-left:8px;padding-right:8px;}' +
-    '.ut-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}' +
+    '.ut-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;}' +
     '.ut-paper{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line2,#8d99b8);border-radius:10px;background:#fff;color:#141b5d;font-size:14px;font-weight:700;text-decoration:none;}' +
-    '.ut-items{list-style:none;margin:0;padding:0;}' +
-    '.ut-items li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line,#d6e2f5);}' +
-    '.ut-s{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--line2,#8d99b8);border-radius:10px;background:#fff;color:#141b5d;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}' +
-    '.ut-q{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:52px;padding:8px 4px;border:0;background:none;color:#1b2340;font-family:inherit;font-size:14.5px;text-align:left;cursor:pointer;}' +
-    '.ut-q:hover{background:var(--raise,#f3f7ff);}' +
-    '.ut-q b{flex:none;min-width:44px;}.ut-q span{flex:1;min-width:0;overflow-wrap:anywhere;}' +
-    '.ut-q em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:var(--link,#2456c4);}' +
-    '.ut-q:disabled{cursor:default;background:none;color:#5f6a86;}.ut-q:disabled em{color:#5f6a86;font-weight:400;}' +
-    '@media (max-width:480px){.ut-q{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 8px;}.ut-q em{grid-column:2;}}' +
-    '.ut-s:focus-visible,.ut-q:focus-visible,.ut-paper:focus-visible,.utp button:focus-visible{outline:3px solid #2456c4;outline-offset:2px;}' +
+    '.ut-mode{display:inline-flex;padding:3px;border-radius:12px;background:#e8ecf4;}' +
+    '.ut-mode button{min-height:44px;padding:0 18px;border:0;border-radius:9px;background:none;color:#4e5878;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}' +
+    '.ut-mode button[aria-pressed="true"]{background:#141b5d;color:#fff;}' +
+    '.ut-unit{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px;font-size:16px;font-weight:700;color:#1b2340;}.ut-unit small{font-size:13px;font-weight:400;color:#5f6a86;}' +
+    '.ut-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px;}.ut-items li{display:flex;}' +
+    '.ut-q{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:64px;padding:8px 12px;border:1px solid var(--line,#d6e2f5);border-radius:10px;background:#fff;color:#1b2340;font-family:inherit;text-align:left;cursor:pointer;}' +
+    '.ut-q b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#141b5d;}.ut-q span{font-size:13px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;}' +
+    '@media (hover:hover){.ut-q:not(:disabled):hover{border-color:#141b5d;background:var(--raise,#f3f7ff);}}' +
+    '.ut-q:disabled{cursor:default;background:#f4f5f8;}.ut-q:disabled b,.ut-q:disabled span{color:#5f6a86;}.ut-q em{display:none;font-style:normal;}.ut-q:disabled em{display:block;}' +
+    '@media (max-width:560px){.ut-items{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}.ut-q{display:flex;justify-content:center;min-height:52px;padding:0;}.ut-q b{font-size:19px;}.ut-q span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}.ut-items li{position:relative;}.ut-mode{width:100%;}.ut-mode button{flex:1;padding:0 6px;}.ut-paper{width:100%;justify-content:center;}}' +
+    '.ut-mode button:focus-visible,.ut-q:focus-visible,.ut-paper:focus-visible,.utp button:focus-visible{outline:3px solid #2456c4;outline-offset:2px;}' +
     '.utp{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,14,36,.82);}' +
     '.utp[hidden]{display:none;}' +
     '.utp-box{display:flex;flex-direction:column;width:min(960px,100%);max-height:100%;border-radius:16px;background:#fff;color:#1b2340;overflow:hidden;}' +
@@ -170,19 +171,43 @@
       return '<details class="up-fold"><summary class="up-fold-sum"><span class="up-fold-ic">' + icon('clipboard') + '</span>' +
         '<span class="up-fold-t"><b class="disp">' + esc(t.title || '단원평가') + '</b><small>' + esc(sub) + '</small></span>' +
         '<span class="up-fold-chev">' + icon('chevron') + '</span></summary><div class="up-fold-body">' +
-        (paper ? '<div class="ut-tools"><a class="ut-paper" href="' + esc(paper) + '" target="_blank" rel="noopener">시험지 보기</a></div>' : '') +
-        (items.length ? '<ol class="ut-items">' + items.map(function (q, qi) {
-          var ok = !!source(q.video);
-          return '<li><button type="button" class="ut-q" data-ut="' + ti + '" data-q="' + qi + '"' + (ok ? '' : ' disabled') + '><b>' + esc(name(q, qi)) + '</b>' +
-            '<span>' + esc(q.title || '') + '</span><em>' + (ok ? '강의 보기' : '준비 중') + '</em></button>' +
-            (simSrc(q) ? '<button type="button" class="ut-s" data-ut="' + ti + '" data-q="' + qi + '" aria-label="' + esc(name(q, qi)) + ' 유사문제">유사문제</button>' : '') + '</li>';
-        }).join('') + '</ol>' : '<div class="up-empty">문제를 준비하고 있습니다.</div>') +
+        '<div class="ut-tools">' + (items.some(simSrc) ? '<div class="ut-mode" role="group" aria-label="번호를 누르면 열릴 것">' +
+          '<button type="button" data-mode="q" aria-pressed="true">풀이 강의</button><button type="button" data-mode="s" aria-pressed="false">유사문제</button></div>' : '') +
+        (paper ? '<a class="ut-paper" href="' + esc(paper) + '" target="_blank" rel="noopener">시험지 보기</a>' : '') + '</div>' +
+        (items.length ? units(items).map(function (u) {
+          var a = items[u.from], z = items[u.to];
+          return (u.name ? '<h4 class="ut-unit">' + esc(u.name) + '<small>' + esc((a.no || u.from + 1) + '~' + (z.no || u.to + 1) + '번') + '</small></h4>' : '') +
+            '<ol class="ut-items">' + items.slice(u.from, u.to + 1).map(function (q, n) {
+              var qi = u.from + n;
+              return '<li><button type="button" class="ut-q" data-ut="' + ti + '" data-q="' + qi + '"' + (source(q.video) ? '' : ' disabled') + '><b>' + esc(String(q.no || qi + 1)) + '</b><span>' + esc(q.title || '') + '<em>준비 중</em></span></button></li>';
+            }).join('') + '</ol>';
+        }).join('') : '<div class="up-empty">문제를 준비하고 있습니다.</div>') +
         '</div></details>';
     }).join('') + '</div>';
     host.onclick = function (e) {
-      var b = e.target.closest && e.target.closest('.ut-q,.ut-s');
-      if (b && !b.disabled) open(list[Number(b.getAttribute('data-ut'))], Number(b.getAttribute('data-q')), b, b.classList.contains('ut-s'));
+      var m = e.target.closest && e.target.closest('[data-mode]'), b = e.target.closest && e.target.closest('.ut-q');
+      if (m) {
+        var fold = m.closest('details'), sim = m.getAttribute('data-mode') === 's';
+        Array.prototype.forEach.call(fold.querySelectorAll('[data-mode]'), function (x) { x.setAttribute('aria-pressed', String(x === m)); });
+        Array.prototype.forEach.call(fold.querySelectorAll('.ut-q'), function (x) {
+          var q = list[Number(x.getAttribute('data-ut'))].items.filter(Boolean)[Number(x.getAttribute('data-q'))];
+          x.disabled = !(sim ? simSrc(q) : source(q.video));
+        });
+        return;
+      }
+      if (!b || b.disabled) return;
+      var on = b.closest('details').querySelector('[data-mode="s"]');
+      open(list[Number(b.getAttribute('data-ut'))], Number(b.getAttribute('data-q')), b, !!on && on.getAttribute('aria-pressed') === 'true');
     };
+  }
+  /* 이어진 문항을 단원끼리 묶는다 */
+  function units(items) {
+    var out = [];
+    items.forEach(function (q, i) {
+      var n = q.unit || '', last = out[out.length - 1];
+      if (last && last.name === n) last.to = i; else out.push({ name: n, from: i, to: i });
+    });
+    return out;
   }
 
   /* ---------- 강의·유사문제 창 ---------- */
