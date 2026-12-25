@@ -3994,3 +3994,7 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 - 시험을 누르면 전체 화면 창이 열린다. 왼쪽은 단원별 문제 목록, 오른쪽은 문제와 「힌트 / 풀이 강의 / 유사문제」. 휴대폰은 목록 → 문제, ← 로 돌아온다. 번호판 배치는 없앴다.
 - 고친 파일: unit-test/room.js, unit-test/data.js(시험에 page 추가), unit-test/4-1/page.js(새 파일: 문항 본문과 힌트), upgrade-course.js(안내 문장), index.html(버전 표시).
 - 새 시험에 page 가 없으면 힌트 탭을 숨기고 바로 풀이 강의를 연다. room.js·upgrade-course.js 를 고치면 index.html 의 `?v=` 도 올릴 것.
+
+## 2026-12-26 단원평가 시험지 이름 워터마크
+- 「시험지 보기」가 PDF를 바로 열던 것을 자료실 책넘김 창(upgrade-course.js 의 `window.GFIELD_FLIP`)으로 바꿨다. 화면과 인쇄 모두 학생 이름 워터마크가 들어간다.
+- 시험지는 쪽 그림 `materials/unit-test-4-1-ilpum-2/001~011.jpg`, data.js 의 `paper:{dir,pages}` 로 적는다. 워터마크 없는 `unit-test/4-1/paper.pdf` 는 뺐다. 새 시험도 PDF를 올리지 말 것.

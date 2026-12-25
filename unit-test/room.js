@@ -109,7 +109,7 @@
     ".ut-open span{flex:1;min-width:0;}.ut-open b{display:block;font-size:16px;line-height:1.4;word-break:keep-all;}.ut-open small{display:block;margin-top:2px;font-size:13px;color:#5f6a86;}" +
     ".ut-open em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:var(--link,#2456c4);}.ut-open:disabled{cursor:default;background:#f4f5f8;}.ut-open:disabled em{color:#5f6a86;}" +
     "@media (hover:hover){.ut-open:not(:disabled):hover{border-color:#141b5d;background:var(--raise,#f3f7ff);}}" +
-    ".ut-paper{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--line2,#8d99b8);border-radius:10px;background:#fff;color:#141b5d;font-size:14px;font-weight:700;text-decoration:none;}" +
+    ".ut-paper{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--line2,#8d99b8);border-radius:10px;background:#fff;color:#141b5d;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}" +
     "@media (max-width:560px){.ut-card{flex-direction:column;align-items:stretch;}}" +
     ".ut-open:focus-visible,.ut-paper:focus-visible,.utp button:focus-visible,.utp a:focus-visible{outline:3px solid #2456c4;outline-offset:2px;}" +
     ".utp{position:fixed;inset:0;z-index:2100;background:#f3f3f4;color:#1a1a1a;}.utp[hidden],.utp [hidden]{display:none!important;}" +
@@ -191,17 +191,21 @@
 
   /* ---------- 자료실에 보이는 시험 ---------- */
   function ready(q, t) { return !!(source(q.video) || simSrc(q) || (t && safeLink(t.page))); }
+  /* 시험지는 학생 이름 워터마크가 들어가는 자료실 책넘김 창으로만 연다(보기·인쇄 모두). 파일을 바로 여는 링크는 두지 않는다 */
+  function hasPaper(t) { return !!(t.paper && t.paper.dir && t.paper.pages); }
+  function openPaper(t) { if (window.GFIELD_FLIP) window.GFIELD_FLIP({ title: t.title, imgdir: t.paper.dir, pages: t.paper.pages }); }
   function draw(host) {
     var list = tests();
     if (!list.length) { host.innerHTML = '<div class="up-empty">단원평가를 준비하고 있습니다.</div>'; return; }
     host.innerHTML = '<div class="ut-list">' + list.map(function (t, ti) {
-      var items = (t.items || []).filter(Boolean), paper = safeLink(t.paper), ok = items.some(function (q) { return ready(q, t); });
+      var items = (t.items || []).filter(Boolean), paper = hasPaper(t), ok = items.some(function (q) { return ready(q, t); });
       var sub = [t.unit, t.date, items.length ? items.length + '문제' : ''].filter(Boolean).join(' · ');
       return '<div class="ut-card"><button type="button" class="ut-open" data-ut="' + ti + '"' + (ok ? '' : ' disabled') + '><span><b>' + esc(t.title || '단원평가') + '</b><small>' + esc(sub) + '</small></span><em>' + (ok ? '문제 고르기 ›' : '준비 중') + '</em></button>' +
-        (paper ? '<a class="ut-paper" href="' + esc(paper) + '" target="_blank" rel="noopener">시험지 보기</a>' : '') + '</div>';
+        (paper ? '<button type="button" class="ut-paper" data-paper="' + ti + '">시험지 보기</button>' : '') + '</div>';
     }).join('') + '</div>';
     host.onclick = function (e) {
-      var b = e.target.closest && e.target.closest('.ut-open');
+      var b = e.target.closest && e.target.closest('.ut-open'), s = e.target.closest && e.target.closest('[data-paper]');
+      if (s) openPaper(list[Number(s.getAttribute('data-paper'))]);
       if (b && !b.disabled) open(list[Number(b.getAttribute('data-ut'))], b);
     };
   }
@@ -224,7 +228,7 @@
     box.className = 'utp'; box.hidden = true;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'utp-lt');
     box.innerHTML = '<div class="utp-box"><aside class="utp-lib"><div class="utp-lh"><div><p class="utp-eye">단원평가</p><h4 id="utp-lt"></h4></div><button type="button" class="utp-pill" data-act="close">닫기</button></div>' +
-      '<div class="utp-lp"><a class="utp-pill" target="_blank" rel="noopener">시험지 보기</a></div><div class="utp-list" role="group" aria-label="문제 고르기"></div></aside>' +
+      '<div class="utp-lp"><button type="button" class="utp-pill" data-act="paper">시험지 보기</button></div><div class="utp-list" role="group" aria-label="문제 고르기"></div></aside>' +
       '<section class="utp-les" aria-labelledby="utp-t"><header class="utp-bar"><button type="button" class="utp-pill utp-back" data-act="list" aria-label="문제 목록으로">←</button><div class="utp-tt"><p class="utp-eye"></p><h4 class="utp-t" id="utp-t" tabindex="-1"></h4></div>' +
       '<button type="button" class="utp-pill utp-step" data-act="prev" aria-label="이전 문제">‹<span>&nbsp;이전</span></button><button type="button" class="utp-pill utp-step" data-act="next" aria-label="다음 문제"><span>다음&nbsp;</span>›</button></header>' +
       '<div class="utp-cols"><article class="utp-q" aria-label="문제"><div class="utp-cl"><span class="utp-badge"></span></div><div class="utp-qs"></div></article>' +
@@ -238,6 +242,7 @@
       if (!t || t.disabled || !cur) return;
       var a = t.getAttribute('data-act');
       if (a === 'close') close();
+      else if (a === 'paper') { var v = $('video'); if (v) v.pause(); openPaper(cur.test); }
       else if (a === 'list') toList();
       else if (a === 'fold') fold(Number(t.getAttribute('data-u')), t.getAttribute('aria-expanded') !== 'true');
       else if (a === 'go') go(Number(t.getAttribute('data-q')));
@@ -265,7 +270,7 @@
       if (el.tagName === 'INPUT') setTimeout(function () { if (document.activeElement === el) el.scrollIntoView({ block: 'center' }); }, 350);
     });
     document.addEventListener('keydown', function (e) {
-      if (!cur || e.isComposing) return;
+      if (!cur || e.isComposing || document.querySelector('.ufb.open')) return;   // 시험지 창이 위에 떠 있으면 그 창이 받는다
       var z = $('.ut-zoom');
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (z) unzoom(); else close(); return; }
       if (e.key !== 'Tab') return;   // 대화상자 안에서만 초점 이동
@@ -556,10 +561,10 @@
 
   function open(test, from) {
     if (!box) build();
-    var paper = safeLink(test.paper), first;
-    cur = { id: test.id, title: test.title || '단원평가', page: safeLink(test.page), items: (test.items || []).filter(Boolean), i: 0, from: from, overflow: document.body.style.overflow, runs: {}, hints: {}, run: null, token: 0, mode: '' };
+    var first;
+    cur = { test: test, id: test.id, title: test.title || '단원평가', page: safeLink(test.page), items: (test.items || []).filter(Boolean), i: 0, from: from, overflow: document.body.style.overflow, runs: {}, hints: {}, run: null, token: 0, mode: '' };
     box.hidden = false; document.body.style.overflow = 'hidden';
-    $('#utp-lt').textContent = cur.title; $('.utp-lp').hidden = !paper; if (paper) $('.utp-lp a').href = paper;
+    $('#utp-lt').textContent = cur.title; $('.utp-lp').hidden = !hasPaper(test);
     $('.utp-list').scrollTop = 0; box.setAttribute('data-pane', 'list'); drawList();
     first = cur.items.findIndex(function (q) { return ready(q, cur); });
     go(first, true);   // 넓은 화면은 첫 문제가 함께 보이고, 좁은 화면은 목록부터 보인다

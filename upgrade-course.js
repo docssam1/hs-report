@@ -117,7 +117,7 @@
     '.up-hero .hs-scene{height:190px;}.up-hero-c h2{font-size:24px;}}' +
     '@media (prefers-reduced-motion: reduce){#rm-upg .book:hover .cover.drawn{transform:none;}}' +
     /* 책넘김 뷰어 */
-    '.ufb{position:fixed;inset:0;z-index:2000;background:#2b2d31;display:none;flex-direction:column;color:#fff;}' +
+    '.ufb{position:fixed;inset:0;z-index:2200;background:#2b2d31;display:none;flex-direction:column;color:#fff;}' +
     '.ufb.open{display:flex;}' +
     '.ufb-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#141b5d;}' +
     '.ufb-t{flex:1;min-width:0;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
@@ -388,7 +388,7 @@
   }
   function openFlip(b) {
     if (!student()) { if (typeof toast === 'function') toast('로그인이 필요합니다'); return; }
-    cur.b = b; cur.idx = 0; cur.busy = false; cur.lastFocus = document.activeElement;
+    cur.b = b; cur.idx = 0; cur.busy = false; cur.lastFocus = document.activeElement; cur.overflow = document.body.style.overflow;
     fb.querySelector('.ufb-t').textContent = b.title || '교재';
     fb.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -398,9 +398,10 @@
     cur.spread = null; fit();
     fb.querySelector('[data-act="close"]').focus();
   }
+  window.GFIELD_FLIP = openFlip;   // 단원평가 시험지도 같은 창(이름 워터마크)으로 연다
   function closeFlip() {
     fb.classList.remove('open'); bookEl.innerHTML = ''; cur.b = null;
-    document.body.style.overflow = '';
+    document.body.style.overflow = cur.overflow || '';
     if (cur.lastFocus && cur.lastFocus.focus) cur.lastFocus.focus();
   }
   fb.addEventListener('click', function (e) {
@@ -415,7 +416,7 @@
   range.addEventListener('input', function () { if (!cur.busy) { cur.idx = Number(range.value); draw(); } });
   document.addEventListener('keydown', function (e) {
     if (!fb.classList.contains('open')) return;
-    if (e.key === 'Escape') { e.stopPropagation(); closeFlip(); }
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); closeFlip(); }   // 아래에 열린 단원평가 창까지 닫히지 않게
     else if (e.key === 'ArrowRight' && e.target !== range) go(1);
     else if (e.key === 'ArrowLeft' && e.target !== range) go(-1);
     else if (e.key === 'Tab') {   // 대화상자 안에서만 초점 이동

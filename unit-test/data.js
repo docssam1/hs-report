@@ -10,7 +10,10 @@ window.UPG_UNIT_TESTS = [
   "title": "4-1 생각하는 황소 일품 1차 단평 모의고사 2회",
   "unit": "각도 · 큰 수",
   "date": "",
-  "paper": "unit-test/4-1/paper.pdf",
+  "paper": {
+   "dir": "unit-test-4-1-ilpum-2",
+   "pages": 11
+  },
   "page": "unit-test/4-1/page.js?v=39089",
   "items": [
    {
