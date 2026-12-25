@@ -263,10 +263,16 @@
         '<a class="up-manual" href="manual-upg.html" target="_blank" rel="noopener">' + (I ? I.icon('clipboard') : '') + '사용법 보기</a></div></section>';
     if (canFolder(F.lec)) h += lecHtml();
     if (canFolder(F.bank) || canFolder(F.book) || canFolder(F.lec)) h += programHtml(canFolder(F.bank), canFolder(F.book), canFolder(F.lec));
+    if (canFolder(F.book)) h += '<section class="up-sec" aria-labelledby="up-h-unit">' + head('book', 'up-h-unit', '단원평가 자료실', '단원평가 문제를 하나씩 눌러 풀이 강의를 봐요.') + '<div class="up-unit-host"></div></section>';
     if (canFolder(F.book)) h += bookHtml();
     panel.innerHTML = h;
     var fold = panel.querySelector('#up-daily');
     if (fold) fold.addEventListener('toggle', function () { try { localStorage.setItem('gfield_upg_daily_open', fold.open ? '1' : '0'); } catch (e) {} });
+    var unit = panel.querySelector('.up-unit-host');
+    if (unit) {
+      if (window.GFIELD_UNIT_TEST) window.GFIELD_UNIT_TEST.draw(unit);
+      else unit.innerHTML = '<div class="up-empty">단원평가를 불러오지 못했습니다. 새로고침해 주세요.</div>';
+    }
     var host = panel.querySelector('.up-bank-host');
     if (host) {
       if (window.GFIELD_UPGRADE_BANK) window.GFIELD_UPGRADE_BANK.draw(host);
