@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초4-2 황소 편입 대비 연습문제 · 평행선과 각</title>
+<script src="../data.js"></script>
+<script src="../student-access-policy.js"></script>
+<script src="../elementary4/gate.js?v=20261128-testbank"></script>
+<style>
+:root{--ink:#0f172a;--sub:#475569;--line:#cbd5e1;--bg:#f5f8fd;--card:#fff;--amber:#92400e;--amberbg:#fef3c7;--ind:#3730a3;--indbg:#e0e7ff;--teal:#0f766e;--blue:#1d4ed8}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.65;font-size:17px}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top h1{margin:0 0 4px;font-size:1.45rem;line-height:1.35}
+.top p{margin:0;color:var(--sub);font-size:.95rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button,.chip{font:inherit;font-size:.95rem;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid #94a3b8;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:700}
+button.pr{border-color:#1d4ed8;color:#1d4ed8;font-weight:700}
+nav.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;text-decoration:none;min-height:40px;padding:4px 12px;font-size:.9rem}
+.chip.i{background:var(--amberbg);border-color:#f59e0b;color:var(--amber)}
+.chip.s{background:var(--indbg);border-color:#818cf8;color:var(--ind)}
+.page{margin:18px 0}
+.pagehead{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--sub);font-size:.92rem;padding:4px 2px}
+.prob{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.prob.lv-i{border-top:6px solid #f59e0b}
+.prob.lv-s{border-top:6px solid #6366f1}
+.ph h2{margin:6px 0 2px;font-size:1.15rem;line-height:1.4}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badges span{font-size:.82rem;font-weight:800;padding:2px 10px;border-radius:999px;border:1.5px solid}
+.b-lv{background:#fff}
+.lv-i .b-lv{color:var(--amber);border-color:#f59e0b;background:var(--amberbg)}
+.lv-s .b-lv{color:var(--ind);border-color:#818cf8;background:var(--indbg)}
+.b-ex{color:#0f172a;border-color:#64748b}
+.b-kind{color:#0f766e;border-color:#0f766e}
+.b-kind.sim{color:#9d174d;border-color:#9d174d}
+.src{margin:0;color:var(--sub);font-size:.8rem;word-break:break-all}
+.sw{display:inline-block;margin-top:6px;font-weight:700;font-size:.92rem}
+.pb{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px}
+@media (min-width:900px){.pb{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.pfig{border:1px solid #e2e8f0;border-radius:14px;padding:6px;background:#fff}
+svg.fig{width:100%;height:auto;display:block;max-width:620px;margin:0 auto}
+.stmt{margin:0 0 8px}
+ol.qs{margin:0 0 8px;padding-left:1.5em}
+ol.qs li{margin:4px 0}
+.ablank{display:inline-block;min-width:7em;border-bottom:1.5px solid #64748b;margin-left:6px}
+.ans{display:inline-block;margin-left:6px;padding:0 8px;border-radius:8px;background:#fee2e2;color:#991b1b;font-weight:800}
+.steps{margin:8px 0 0;padding-left:1.5em;font-size:.95rem}
+.steps li{margin:3px 0}
+.work{grid-column:1/-1;min-height:96px;border:1.5px dashed #94a3b8;border-radius:12px;padding:4px 10px;color:#64748b;font-size:.85rem}
+.audit{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:18px 0;overflow-x:auto}
+.audit h2{margin:0 0 8px;font-size:1.1rem}
+.audit table{border-collapse:collapse;width:100%;min-width:640px;font-size:.88rem}
+.audit th,.audit td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.audit th{background:#f1f5f9}
+.note0{color:var(--sub);font-size:.88rem}
+/* 그림 */
+svg text{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+.ln{stroke:#334155;stroke-width:1.4;fill:none;stroke-linecap:round}
+.ga{stroke:#0f172a;stroke-width:1.3;fill:none}
+.qa{stroke:#7c3aed;stroke-width:1.6;fill:none}
+.sa{stroke:#1d4ed8;stroke-width:1.7;fill:none;stroke-linecap:round}
+.sc{stroke:#1d4ed8;stroke-width:1.5;fill:none;stroke-linecap:round}
+.pm{stroke:#334155;stroke-width:1.4;fill:none;stroke-linecap:round}
+.ra{stroke:#334155;stroke-width:1.2;fill:none}
+.aux{stroke:#0f766e;stroke-width:1.4;stroke-dasharray:3 4;fill:none}
+.tri{fill:#dbeafe;fill-opacity:.6;stroke:none}
+.board{fill:#fffdf0;stroke:#f1dd91;stroke-width:1.2}
+.gl,.ql,.sl,.nl{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.gl{font-size:14px;font-weight:700;fill:#0f172a}
+.ql{font-size:16px;font-weight:800;fill:#6d28d9}
+.sl{font-size:15px;font-weight:800;fill:#1d4ed8;font-family:"Nanum Pen Script","Gamja Flower","Segoe Print","Bradley Hand","Marker Felt","Apple SD Gothic Neo",cursive}
+.nl{font-size:14px;font-weight:700;fill:#64748b}
+.note{font-size:16.5px;fill:#1d4ed8;font-weight:700;font-family:"Nanum Pen Script","Gamja Flower","Segoe Print","Bradley Hand","Marker Felt","Apple SD Gothic Neo",cursive}
+.noteans{fill:#dc2626}
+.pagehead,.prob{break-inside:avoid}
+@media print{
+ @page{size:A4;margin:10mm}
+ html,body{background:#fff;font-size:9.5pt;line-height:1.45}
+ .noprint,.top,.audit{display:none!important}
+ .wrap{max-width:none;padding:0}
+ .page{margin:0;height:274mm;overflow:hidden;break-after:page;page-break-after:always}
+ .page:last-of-type{break-after:auto;page-break-after:auto}
+ .pagehead{height:8mm;padding:0;font-size:9pt;border-bottom:.3mm solid #94a3b8}
+ .prob{height:129mm;overflow:hidden;margin:0;padding:2mm 0 0;border:0;border-bottom:.3mm dashed #94a3b8;border-radius:0;box-shadow:none}
+ .prob.lv-i,.prob.lv-s{border-top:0}
+ .ph{display:flex;align-items:center;gap:3mm;flex-wrap:wrap}
+ .ph h2{font-size:10.5pt;margin:0}
+ .src{font-size:7pt;width:100%}
+ .pb{display:grid;grid-template-columns:100mm 1fr;gap:5mm;margin-top:1.5mm}
+ .pfig{border:0;padding:0}
+ svg.fig{max-width:none;width:100mm}
+ .steps{font-size:9pt;margin-top:2mm}
+ .steps li{margin:1mm 0}
+ ol.qs li{margin:1mm 0}
+ .work{min-height:0;height:30mm;font-size:8pt}
+ .ans{background:#fff;border:.3mm solid #991b1b}
+}
+</style>
+</head>
+<body>
+<header class="top noprint">
+ <div class="wrap">
+  <h1>초4-2 황소 편입 대비 연습문제 · 평행선과 각</h1>
+  <a href="./">← 4-2 편입 모의고사</a>
+  <p>일품 선발은 실력 교재, 실력 이상은 심화 교재의 유형을 바탕으로 구성했습니다.</p>
+  <div class="bar" role="group" aria-label="보기와 인쇄">
+   <button type="button" id="btnQ" aria-pressed="true">문제만 보기</button>
+   <button type="button" id="btnS" aria-pressed="false">풀이 함께 보기</button>
+   <button type="button" id="prQ" class="pr">문제지 인쇄(A4)</button>
+   <button type="button" id="prS" class="pr">해설지 인쇄(A4)</button>
+  </div>
+  <nav class="jump" aria-label="문제 바로가기" id="jump"></nav>
+ </div>
+</header>
+<main class="wrap" id="root"></main>
+<noscript><p class="wrap">이 문제집은 그림을 그리기 위해 자바스크립트를 사용합니다.</p></noscript>
+<script>
+"use strict";
+/* 좌표는 수학 좌표(y가 위쪽)로 계산하고 출력할 때 뒤집습니다 */
+const DH=320;
+const rad=a=>a*Math.PI/180;
+const f1=n=>(Math.round(n*10)/10).toString();
+const pol=(p,a,r)=>[p[0]+r*Math.cos(rad(a)),p[1]+r*Math.sin(rad(a))];
+const sx=p=>f1(p[0]), sy=p=>f1(DH-p[1]);
+const sweep=(a1,a2)=>((a2-a1)%360+360)%360;
+const seg=(a,b,c)=>`<line class="${c}" x1="${sx(a)}" y1="${sy(a)}" x2="${sx(b)}" y2="${sy(b)}"/>`;
+function lineX(p,d,x1,x2,c){const t=Math.tan(rad(d));return seg([x1,p[1]+(x1-p[0])*t],[x2,p[1]+(x2-p[0])*t],c);}
+function txt(p,s,c,anchor){return `<text class="${c}" x="${sx(p)}" y="${sy(p)}" text-anchor="${anchor||"middle"}" dominant-baseline="central">${s}</text>`;}
+function arc(v,a1,a2,r,c){const s=sweep(a1,a2),A=pol(v,a1,r),B=pol(v,a2,r);
+ return `<path class="${c}" d="M${sx(A)} ${sy(A)}A${r} ${r} 0 ${s>180?1:0} 0 ${sx(B)} ${sy(B)}"/>`;}
+function ticks(v,mid,r,n,c){let o="";for(let i=0;i<n;i++){const a=mid+(i-(n-1)/2)*6;o+=seg(pol(v,a,r-4),pol(v,a,r+4),c);}return o;}
+function ra(v,a,b,s){const p1=pol(v,a,s),p3=pol(v,b,s),p2=[p1[0]+p3[0]-v[0],p1[1]+p3[1]-v[1]];
+ return `<path class="ra" d="M${sx(p1)} ${sy(p1)}L${sx(p2)} ${sy(p2)}L${sx(p3)} ${sy(p3)}"/>`;}
+function chev(p,d,n,c){let o="";for(let i=0;i<n;i++){const tip=pol(p,d,i*7-(n-1)*3.5),b=pol(tip,d,-6),a1=pol(b,d+90,5),a2=pol(b,d-90,5);
+ o+=`<path class="${c}" d="M${sx(a1)} ${sy(a1)}L${sx(tip)} ${sy(tip)}L${sx(a2)} ${sy(a2)}"/>`;}return o;}
+function twOf(t){const s=String(t);return s.replace(/[^0-9]/g,"").length*7.6+(s.indexOf("°")>=0?5:0)+(/[㉠-㉿]/.test(s)?16:0);}
+/* 각 호와 크기 표시 (a1에서 a2로 반시계 방향) 라벨은 가능하면 각 안쪽에 둡니다 */
+function ang(v,a1,a2,t,o){o=o||{};const s=sweep(a1,a2),mid=a1+s/2;let r,lr;
+ if(o.r){r=o.r;lr=o.lr!=null?o.lr:r+14;}
+ else{const need=(twOf(t)+14)/(2*Math.tan(rad(Math.min(s,170)/2)))+4;
+  if(need<=40){lr=Math.max(22,need);r=lr+16;}else{r=38;lr=r+14;}
+  if(o.lr!=null)lr=o.lr;}
+ const ld=o.ld!=null?o.ld:mid,c=o.c||"ga";let svg=arc(v,a1,a2,r,c);
+ if(o.ticks)svg+=ticks(v,mid,r,o.ticks,c);
+ if(t)svg+=txt(pol(v,ld,lr),t,o.lc||"gl");
+ return {svg,r,mid,s};}
+function angAt(v,p,q){const a=[p[0]-v[0],p[1]-v[1]],b=[q[0]-v[0],q[1]-v[1]];
+ const d=(a[0]*b[0]+a[1]*b[1])/(Math.hypot(a[0],a[1])*Math.hypot(b[0],b[1]));return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI;}
+
+/* 그림 A 세 직선과 한 가로선 (평행선 찾기) */
+function figA(c){
+ const T=c.T,tn=Math.tan(rad(T)),nm=["가","나","다"];
+ const pts=c.ys.map(y=>[c.x1+(y-c.ys[0])/tn,y]);
+ const yAt=(i,x)=>pts[i][1]+(x-pts[i][0])*Math.tan(rad(c.ds[i]));
+ let base="",sol="";
+ for(let i=0;i<3;i++){base+=lineX(pts[i],c.ds[i],50,330,"ln")+txt([344,yAt(i,330)],nm[i],"nl","start");}
+ const top=pol(pts[0],T,56);
+ base+=seg(pol(pts[2],T,-46),top,"ln")+txt([top[0]+12,top[1]],"라","nl","start");
+ const g=[];
+ for(let i=0;i<3;i++){g[i]=ang(pts[i],c.ds[i],T,(T-c.ds[i])+"°");base+=g[i].svg;}
+ const k=c.ask,i0=c.par[0],j0=c.par[1];
+ const q=ang(pts[k],T,c.ds[k]+180,"㉠",{c:"qa",lc:"ql"});base+=q.svg;
+ for(const m of [i0,j0])sol+=chev([290,yAt(m,290)],c.ds[m],1,"sc");
+ for(const m of [i0,j0])sol+=ticks(pts[m],g[m].mid,g[m].r,2,"sa");
+ const lowv=180-(T-c.ds[i0]);
+ sol+=ang(pts[i0],T+180,c.ds[i0]+360,lowv+"°",{c:"sa",lc:"sl",ticks:1}).svg;
+ sol+=ticks(pts[k],q.mid,q.r,1,"sa");
+ const L=[50,yAt(k,50)];
+ return {base,sol,notes:c.notes,hn:124,chk:[{n:"㉠",got:angAt(pts[k],L,top),want:c.want}]};
+}
+
+/* 그림 B 평행한 두 쌍의 직선 (동위각 찾기) */
+function figB(c){
+ const d=c.d,yl=230,ym=90,P=[c.px,yl],Q=[c.px+150,yl],dx=(ym-yl)/Math.tan(rad(d)),R=[P[0]+dx,ym],S=[Q[0]+dx,ym];
+ let base="",sol="";
+ const rng=p=>({UR:[0,d],UL:[d,180],LL:[180,d+180],LR:[d+180,360]})[p];
+ for(const [y,n] of [[yl,"가"],[ym,"나"]]){base+=seg([30,y],[350,y],"ln")+txt([362,y],n,"nl","start")+chev([60,y],0,1,"pm");}
+ for(const [U,Lw,n] of [[P,R,"다"],[Q,S,"라"]]){
+  base+=seg(pol(Lw,d,-44),pol(U,d,44),"ln")+txt(pol(U,d,58),n,"nl");
+  base+=chev([(U[0]+Lw[0])/2,(U[1]+Lw[1])/2],d,n==="다"?1:2,"pm");}
+ const [a1,a2]=rng(c.pos),gv=sweep(a1,a2),[b1,b2]=rng(c.pos5);
+ const g1=ang(P,a1,a2,gv+"°"),g2=ang(Q,a1,a2,"㉡",{c:"qa",lc:"ql"}),g3=ang(R,a1,a2,"㉢",{c:"qa",lc:"ql"}),g4=ang(S,a1,a2,"㉣",{c:"qa",lc:"ql"}),g5=ang(R,b1,b2,"㉤",{c:"qa",lc:"ql"});
+ base+=g1.svg+txt(pol(P,g1.mid,g1.r+16),"㉠","ql")+g2.svg+g3.svg+g4.svg+g5.svg;
+ sol+=ticks(P,g1.mid,g1.r,2,"sa")+ticks(Q,g2.mid,g2.r,2,"sa")+ticks(R,g3.mid,g3.r,2,"sa");
+ sol+=txt(pol(Q,g2.mid,g2.r+24),gv+"°","sl")+txt(pol(R,g3.mid,g3.r+24),gv+"°","sl");
+ const m=(V,x,y)=>angAt(V,pol(V,x,50),pol(V,y,50));
+ return {base,sol,notes:c.notes,hn:124,chk:[{n:"㉡+㉢",got:m(Q,a1,a2)+m(R,a1,a2),want:c.want}]};
+}
+
+/* 그림 C 두 평행선 사이에서 두 번 꺾인 선 (네 각의 합) */
+function figC(c){
+ const a=c.a,b=c.b,e=c.c,yl=262,ym=52,dr=70;
+ let A=[0,yl];const P0=pol(A,-a,dr/Math.sin(rad(a))),Q0=pol(P0,-b,dr/Math.sin(rad(b))),B0=pol(Q0,-e,dr/Math.sin(rad(e)));
+ const xs=[A[0],P0[0],Q0[0],B0[0]],sh=200-(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,mv=p=>[p[0]+sh,p[1]];
+ A=mv(A);const P=mv(P0),Q=mv(Q0),B=mv(B0);
+ let base="",sol="";
+ base+=seg([30,yl],[370,yl],"ln")+txt([382,yl],"가","nl","start")+seg([30,ym],[370,ym],"ln")+txt([382,ym],"나","nl","start");
+ base+=chev([320,yl],0,1,"pm")+chev([320,ym],0,1,"pm");
+ base+=seg(A,P,"ln")+seg(P,Q,"ln")+seg(Q,B,"ln");
+ const gA=ang(A,360-a,360,a+"°"),gP=ang(P,180-a,360-b,(180-b+a)+"°",{r:32,lr:22,ld:270-b/2}),
+  gQ=ang(Q,360-e,180-b,"㉢",{c:"qa",lc:"ql",r:32,lr:22,ld:90-b/2}),gB=ang(B,180-e,180,e+"°");
+ base+=gA.svg+gP.svg+gQ.svg+gB.svg;
+ for(const V of [P,Q])sol+=lineX(V,0,30,370,"aux")+chev([320,V[1]],0,1,"sc");
+ sol+=ticks(A,gA.mid,gA.r,1,"sa")+ticks(B,gB.mid,gB.r,3,"sa");
+ sol+=ang(P,180-a,180,a+"°",{c:"sa",lc:"sl",r:58,ticks:1}).svg;
+ sol+=ang(P,180,360-b,(180-b)+"°",{c:"sa",lc:"sl",r:58,ticks:2}).svg;
+ sol+=ang(Q,0,180-b,(180-b)+"°",{c:"sa",lc:"sl",r:58,ticks:2}).svg;
+ sol+=ang(Q,360-e,360,e+"°",{c:"sa",lc:"sl",r:58,ticks:3}).svg;
+ const e3=angAt(Q,B,P),sum=angAt(A,[A[0]+50,yl],P)+angAt(P,A,Q)+e3+angAt(B,[B[0]-50,ym],Q);
+ return {base,sol,notes:c.notes,hn:124,chk:[{n:"㉢",got:e3,want:c.w3},{n:"네 각의 합",got:sum,want:c.sum}]};
+}
+
+/* 그림 D 평행선과 수직선, 비스듬한 선 (두 각의 차) */
+function figD(c){
+ const yl=250,ym=70,sd=c.sd,B=[c.bx,ym],A=pol(B,sd,(yl-ym)/Math.sin(rad(sd))),C=[c.xv,yl],H=[c.xv,ym],P=pol(B,sd,(c.xv-B[0])/Math.cos(rad(sd)));
+ let base="",sol="";
+ base+=seg([30,yl],[370,yl],"ln")+txt([382,yl],"가","nl","start")+seg([30,ym],[370,ym],"ln")+txt([382,ym],"나","nl","start");
+ base+=chev([60,yl],0,1,"pm")+chev([60,ym],0,1,"pm");
+ base+=seg([c.xv,ym-24],[c.xv,yl+24],"ln")+seg(pol(B,sd,-26),pol(A,sd,26),"ln");
+ base+=ra(C,270,c.rc,10)+ra(H,90,c.rh,10);
+ const nm=c.nm,put=(p,o,s)=>txt([p[0]+o[0],p[1]+o[1]],s,"nl");
+ base+=put(A,nm.A,"ㄱ")+put(B,nm.B,"ㄴ")+put(C,nm.C,"ㄷ")+put(H,nm.H,"ㄹ")+put(P,nm.P,"ㅁ");
+ const al=sd>90?180-sd:sd,big=sd>90;
+ const gB=ang(B,0,sd,sd+"°",big?{}:{r:46,lr:34});
+ const gA=big?ang(A,360-al,360,"㉠",{c:"qa",lc:"ql",r:34,lr:22}):ang(A,180,180+al,"㉠",{c:"qa",lc:"ql",r:34,lr:22});
+ const gP=big?ang(P,270,sd+180,"㉡",{c:"qa",lc:"ql",r:30,lr:48}):ang(P,sd+180,270,"㉡",{c:"qa",lc:"ql",r:30,lr:48});
+ base+=gB.svg+gA.svg+gP.svg;
+ sol+=`<path class="tri" d="M${sx(A)} ${sy(A)}L${sx(C)} ${sy(C)}L${sx(P)} ${sy(P)}Z"/>`;
+ if(big)sol+=ang(B,sd,180,al+"°",{c:"sa",lc:"sl",r:34,lr:24,ticks:1}).svg;else sol+=ticks(B,gB.mid,gB.r,1,"sa");
+ sol+=ticks(A,gA.mid,gA.r,1,"sa")+ticks(P,gP.mid,gP.r,2,"sa");
+ const ap=90-al;
+ sol+=big?ang(P,90,sd,ap+"°",{c:"sa",lc:"sl",r:30,lr:48,ticks:2}).svg:ang(P,sd,90,ap+"°",{c:"sa",lc:"sl",r:30,lr:48,ticks:2}).svg;
+ const m1=angAt(A,[A[0]+(big?50:-50),yl],B),m2=angAt(P,H,B);
+ return {base,sol,notes:c.notes,hn:150,chk:[{n:"㉠",got:m1,want:c.w1},{n:"㉡",got:m2,want:c.w2},{n:"㉠−㉡",got:m1-m2,want:c.w1-c.w2}]};
+}
+
+const LVD={"일품":"실력 교재 유형","심화":"심화 교재 유형"};
+const courseName=lv=>lv==="일품"?"일품 선발":"실력 이상";
+const PROBS=[
+{id:"i-o1",lv:"일품",kind:"대표문제",n:1,type:"평행선을 찾고 엇각의 크기 구하기",
+ src:"4-2s-u4-e2-exploration · 개념탐구 2 본문 · 42쪽 (실력 유형 12 · 여섯 직선에서 평행선 찾기와 동위각·엇각)",
+ F:figA({T:70,x1:190,ys:[250,156,62],ds:[10,10,-10],par:[0,1],ask:1,want:120,notes:["① 동위각 60° = 60°",">→ 가 ∥ 나","② 180° − 60° = 120°","③ 엇각이므로 ㉠ = 120°"]}),
+ alt:"직선 라가 위에서부터 직선 가, 나, 다와 차례로 만나는 그림입니다. 세 교점의 위쪽 오른쪽 각이 60도, 60도, 80도로 표시되어 있고 나의 위쪽 왼쪽 각이 ㉠입니다.",
+ stmt:"직선 라가 직선 가, 나, 다와 각각 만나고 있습니다. 그림에 표시한 세 각의 크기는 60°, 60°, 80°입니다. 그림의 모양만 보지 말고 각의 크기로 따져 봅니다.",
+ qs:["서로 평행한 두 직선을 찾아 쓰시오.","㉠의 크기를 구하시오."],ans:["가와 나","120°"],
+ steps:["같은 위치에 놓인 각(동위각)을 찾습니다. 가와 나에서 표시한 각이 모두 60°로 같으므로 가와 나는 평행합니다. 다는 80°로 달라서 평행하지 않습니다.","직선 가 위에서 두 이웃한 각의 합은 180°이므로 가의 아래쪽 오른쪽 각은 180° − 60° = 120°입니다.","㉠은 이 120° 각과 엇각 위치입니다. 가와 나가 평행하므로 두 각의 크기가 같아 ㉠ = 120°입니다."]},
+{id:"i-s1",lv:"일품",kind:"유사문제",n:1,type:"평행선을 찾고 엇각의 크기 구하기",
+ src:"4-2s-u4-e2-exploration · 개념탐구 2 본문 · 42쪽 (실력 유형 12와 같은 기능)",
+ F:figA({T:115,x1:150,ys:[250,156,62],ds:[5,-10,5],par:[0,2],ask:2,want:70,notes:["① 동위각 110° = 110°",">→ 가 ∥ 다","② 180° − 110° = 70°","③ 엇각이므로 ㉠ = 70°"]}),
+ alt:"직선 라가 위에서부터 직선 가, 나, 다와 차례로 만나는 그림입니다. 세 교점의 위쪽 오른쪽 각이 110도, 125도, 110도로 표시되어 있고 다의 위쪽 왼쪽 각이 ㉠입니다.",
+ stmt:"직선 라가 직선 가, 나, 다와 각각 만나고 있습니다. 그림에 표시한 세 각의 크기는 110°, 125°, 110°입니다. 그림의 모양만 보지 말고 각의 크기로 따져 봅니다.",
+ qs:["서로 평행한 두 직선을 찾아 쓰시오.","㉠의 크기를 구하시오."],ans:["가와 다","70°"],
+ steps:["같은 위치에 놓인 각(동위각)을 찾습니다. 가와 다의 표시각이 모두 110°로 같으므로 가와 다는 평행합니다. 나는 125°로 달라서 평행하지 않습니다.","직선 가 위에서 두 이웃한 각의 합은 180°이므로 가의 아래쪽 오른쪽 각은 180° − 110° = 70°입니다.","㉠은 이 70° 각과 엇각 위치입니다. 가와 다가 평행하므로 두 각의 크기가 같아 ㉠ = 70°입니다."]},
+{id:"i-o2",lv:"일품",kind:"대표문제",n:2,type:"한 각의 동위각을 모두 찾아 합하기",
+ src:"4-2s-u4-e2-mission-3 · Mission 3 · 43쪽 (실력 유형 19 · 한 각의 동위각을 모두 찾아 합하기)",
+ F:figB({d:110,px:110,pos:"UR",pos5:"UL",want:220,notes:["① ㉡ = 110° (동위각)","② ㉢ = 110° (동위각)","③ ㉣, ㉤은 짝이 아님","④ 110° + 110° = 220°"]}),
+ alt:"평행한 두 가로선 가와 나, 평행한 두 비스듬한 선 다와 라가 서로 만나는 그림입니다. 다와 가가 만나는 점의 위쪽 오른쪽 각 ㉠이 110도이고 다른 교점에 ㉡, ㉢, ㉣, ㉤이 표시되어 있습니다.",
+ stmt:"직선 가와 나는 서로 평행하고 직선 다와 라도 서로 평행합니다. 110°로 표시한 각을 ㉠이라 할 때 ㉡, ㉢, ㉣, ㉤ 가운데 ㉠의 동위각을 모두 찾으려 합니다.",
+ qs:["㉠의 동위각을 모두 찾아 기호를 쓰시오.","찾은 각의 크기를 모두 더하시오."],ans:["㉡, ㉢","220°"],
+ steps:["동위각은 한 직선이 두 직선과 만날 때 같은 위치에 생기는 각입니다. ㉠은 가와 다 사이의 각입니다.","직선 가가 다와 라를 가로지르는 곳에서 ㉡이 ㉠과 같은 위치입니다. 다와 라가 평행하므로 ㉡ = 110°입니다.","직선 다가 가와 나를 가로지르는 곳에서 ㉢이 ㉠과 같은 위치입니다. 가와 나가 평행하므로 ㉢ = 110°입니다.","㉣은 나와 라 사이의 각이라 ㉠과 한 직선을 함께 쓰지 않고 ㉤은 위치가 달라서 둘 다 ㉠의 동위각이 아닙니다.","110° + 110° = 220°입니다."]},
+{id:"i-s2",lv:"일품",kind:"유사문제",n:2,type:"한 각의 동위각을 모두 찾아 합하기",
+ src:"4-2s-u4-e2-mission-3 · Mission 3 · 43쪽 (실력 유형 19와 같은 기능)",
+ F:figB({d:65,px:190,pos:"LR",pos5:"LL",want:230,notes:["① ㉡ = 115° (동위각)","② ㉢ = 115° (동위각)","③ ㉣, ㉤은 짝이 아님","④ 115° + 115° = 230°"]}),
+ alt:"평행한 두 가로선 가와 나, 평행한 두 비스듬한 선 다와 라가 서로 만나는 그림입니다. 다와 가가 만나는 점의 아래쪽 오른쪽 각 ㉠이 115도이고 다른 교점에 ㉡, ㉢, ㉣, ㉤이 표시되어 있습니다.",
+ stmt:"직선 가와 나는 서로 평행하고 직선 다와 라도 서로 평행합니다. 115°로 표시한 각을 ㉠이라 할 때 ㉡, ㉢, ㉣, ㉤ 가운데 ㉠의 동위각을 모두 찾으려 합니다.",
+ qs:["㉠의 동위각을 모두 찾아 기호를 쓰시오.","찾은 각의 크기를 모두 더하시오."],ans:["㉡, ㉢","230°"],
+ steps:["동위각은 한 직선이 두 직선과 만날 때 같은 위치에 생기는 각입니다. ㉠은 가와 다 사이의 각입니다.","직선 가가 다와 라를 가로지르는 곳에서 ㉡이 ㉠과 같은 위치입니다. 다와 라가 평행하므로 ㉡ = 115°입니다.","직선 다가 가와 나를 가로지르는 곳에서 ㉢이 ㉠과 같은 위치입니다. 가와 나가 평행하므로 ㉢ = 115°입니다.","㉣은 나와 라 사이의 각이라 ㉠과 한 직선을 함께 쓰지 않고 ㉤은 위치가 달라서 둘 다 ㉠의 동위각이 아닙니다.","115° + 115° = 230°입니다."]},
+{id:"h-o1",lv:"심화",kind:"대표문제",n:1,type:"두 평행선 사이에서 꺾인 선의 네 각의 합",
+ src:"4-2-advanced-quad-2-example-2-3 · 예제 2-3 · 4-2 심화",
+ F:figC({a:50,b:80,c:40,w3:140,sum:380,notes:["① 점선 ∥ 가 ∥ 나, 엇각이 같음","② 150° − 50° = 100°","③ ㉢ = 100° + 40° = 140°","④ 50°+150°+140°+40° = 380°"]}),
+ alt:"평행한 두 직선 가와 나 사이에 두 번 꺾인 선이 있습니다. 가 위의 점에서 50도, 위쪽 꺾임점에서 150도, 아래쪽 꺾임점에서 ㉢, 나 위의 점에서 40도로 각이 표시되어 있습니다.",
+ stmt:"두 직선 가와 나는 서로 평행합니다. 두 직선 사이에서 두 번 꺾인 선을 그리고 네 각을 표시했습니다. 50°, 150°, 40°로 표시한 세 각의 크기가 주어졌습니다.",
+ qs:["㉢의 크기를 구하시오.","그림에 표시한 네 각의 크기의 합을 구하시오."],ans:["140°","380°"],
+ steps:["꺾인 두 점을 지나며 가, 나와 평행한 점선을 긋습니다. 점선들도 서로 평행합니다.","위쪽 꺾임점에서 50°와 엇각 위치인 각은 평행하므로 50°입니다. 그러므로 150° 가운데 나머지는 150° − 50° = 100°입니다.","아래쪽 꺾임점에서 100°와 엇각 위치인 각도 100°이고 40°와 엇각 위치인 각은 40°입니다.","㉢ = 100° + 40° = 140°입니다.","네 각의 합은 50° + 150° + 140° + 40° = 380°입니다."]},
+{id:"h-s1",lv:"심화",kind:"유사문제",n:1,type:"두 평행선 사이에서 꺾인 선의 네 각의 합",
+ src:"4-2-advanced-quad-2-example-2-3 · 예제 2-3 · 4-2 심화",
+ F:figC({a:65,b:100,c:30,w3:110,sum:350,notes:["① 점선 ∥ 가 ∥ 나, 엇각이 같음","② 145° − 65° = 80°","③ ㉢ = 80° + 30° = 110°","④ 65°+145°+110°+30° = 350°"]}),
+ alt:"평행한 두 직선 가와 나 사이에 두 번 꺾인 선이 있습니다. 가 위의 점에서 65도, 위쪽 꺾임점에서 145도, 아래쪽 꺾임점에서 ㉢, 나 위의 점에서 30도로 각이 표시되어 있습니다.",
+ stmt:"두 직선 가와 나는 서로 평행합니다. 두 직선 사이에서 두 번 꺾인 선을 그리고 네 각을 표시했습니다. 65°, 145°, 30°로 표시한 세 각의 크기가 주어졌습니다.",
+ qs:["㉢의 크기를 구하시오.","그림에 표시한 네 각의 크기의 합을 구하시오."],ans:["110°","350°"],
+ steps:["꺾인 두 점을 지나며 가, 나와 평행한 점선을 긋습니다. 점선들도 서로 평행합니다.","위쪽 꺾임점에서 65°와 엇각 위치인 각은 평행하므로 65°입니다. 그러므로 145° 가운데 나머지는 145° − 65° = 80°입니다.","아래쪽 꺾임점에서 80°와 엇각 위치인 각도 80°이고 30°와 엇각 위치인 각은 30°입니다.","㉢ = 80° + 30° = 110°입니다.","네 각의 합은 65° + 145° + 110° + 30° = 350°입니다."]},
+{id:"h-o2",lv:"심화",kind:"대표문제",n:2,type:"평행선과 수직선에서 두 각의 차 구하기",
+ src:"4-2-advanced-quad-2-mission-2 · Mission 2 · 4-2 심화",
+ F:figD({sd:116,bx:260,xv:222,rc:0,rh:180,w1:64,w2:26,nm:{A:[13,13],B:[-14,-13],C:[12,13],H:[12,-13],P:[16,14]},notes:["① 180° − 116° = 64°",">엇각이므로 ㉠ = 64°","② 180° − 90° − 64° = 26°",">맞꼭지각이므로 ㉡ = 26°","③ 64° − 26° = 38°"]}),
+ alt:"평행한 두 직선 가와 나가 있고 직선 ㄷㄹ이 두 직선에 수직으로 만납니다. 직선 ㄱㄴ이 점 ㄴ에서 116도로 표시되어 있고 ㄱ에서의 각 ㉠과 ㄱㄴ과 ㄷㄹ이 만나는 점 ㅁ에서의 각 ㉡이 표시되어 있습니다.",
+ stmt:"직선 가와 나는 서로 평행하고 직선 ㄷㄹ은 두 직선에 수직으로 만납니다. 직선 ㄱㄴ은 직선 ㄷㄹ과 점 ㅁ에서 만나며 점 ㄴ에서 표시한 각은 116°입니다.",
+ qs:["㉠의 크기를 구하시오.","㉡의 크기를 구하시오.","㉠과 ㉡의 크기의 차를 구하시오."],ans:["64°","26°","38°"],
+ steps:["점 ㄴ에서 평각은 180°이므로 116°의 옆각은 180° − 116° = 64°입니다.","㉠과 이 64° 각은 엇각 위치이고 가와 나가 평행하므로 ㉠ = 64°입니다.","삼각형 ㄱㄷㅁ에서 점 ㄷ의 각은 90°이고 내각의 합은 180°이므로 각 ㄱㅁㄷ = 180° − 90° − 64° = 26°입니다.","㉡은 각 ㄱㅁㄷ과 맞꼭지각이므로 ㉡ = 26°입니다.","㉠ − ㉡ = 64° − 26° = 38°입니다."]},
+{id:"h-s2",lv:"심화",kind:"유사문제",n:2,type:"평행선과 수직선에서 두 각의 차 구하기",
+ src:"4-2-advanced-quad-2-mission-2 · Mission 2 · 4-2 심화",
+ F:figD({sd:54,bx:130,xv:200,rc:180,rh:0,w1:54,w2:36,nm:{A:[-13,13],B:[14,-13],C:[12,13],H:[12,-13],P:[-16,14]},notes:["① 엇각이므로 ㉠ = 54°","② 180° − 90° − 54° = 36°",">맞꼭지각이므로 ㉡ = 36°","③ 54° − 36° = 18°"]}),
+ alt:"평행한 두 직선 가와 나가 있고 직선 ㄷㄹ이 두 직선에 수직으로 만납니다. 직선 ㄱㄴ이 점 ㄴ에서 54도로 표시되어 있고 ㄱ에서의 각 ㉠과 ㄱㄴ과 ㄷㄹ이 만나는 점 ㅁ에서의 각 ㉡이 표시되어 있습니다.",
+ stmt:"직선 가와 나는 서로 평행하고 직선 ㄷㄹ은 두 직선에 수직으로 만납니다. 직선 ㄱㄴ은 직선 ㄷㄹ과 점 ㅁ에서 만나며 점 ㄴ에서 표시한 각은 54°입니다.",
+ qs:["㉠의 크기를 구하시오.","㉡의 크기를 구하시오.","㉠과 ㉡의 크기의 차를 구하시오."],ans:["54°","36°","18°"],
+ steps:["㉠과 점 ㄴ에서 표시한 54° 각은 엇각 위치입니다. 가와 나가 평행하므로 ㉠ = 54°입니다.","삼각형 ㄱㄷㅁ에서 점 ㄷ의 각은 90°이고 내각의 합은 180°이므로 각 ㄱㅁㄷ = 180° − 90° − 54° = 36°입니다.","㉡은 각 ㄱㅁㄷ과 맞꼭지각이므로 ㉡ = 36°입니다.","㉠ − ㉡ = 54° − 36° = 18°입니다."]}
+];
+PROBS.forEach((p,i)=>{p.i=i;});
+/* 두 번째 노트 줄 앞의 > 는 들여쓰기 표시입니다 */
+function noteBlock(F){let o=`<rect class="board" x="4" y="326" width="392" height="${F.hn-10}" rx="10"/>`;
+ F.notes.forEach((t,i)=>{const ind=t.charAt(0)===">";const s=ind?t.slice(1):t;
+  o+=`<text class="note${i===F.notes.length-1?" noteans":""}" x="${ind?44:16}" y="${350+i*26}">${s}</text>`;});return o;}
+function svgOf(p,mode){const F=p.F;const h=mode==="s"?DH+F.hn:DH;let body=F.base;if(mode==="s")body+=F.sol+noteBlock(F);
+ return `<svg class="fig" viewBox="0 0 400 ${h}" role="img" aria-labelledby="t-${p.id}"><title id="t-${p.id}">${p.alt}</title>${body}</svg>`;}
+let mode="q",prev=null;
+function probHtml(p){
+ const pair=p.i%2===0?PROBS[p.i+1]:PROBS[p.i-1];
+ const sw=p.kind==="대표문제"?`<a class="sw noprint" href="#${pair.id}">유사문제로 바로 가기 →</a>`:`<a class="sw noprint" href="#${pair.id}">← 대표문제로 돌아가기</a>`;
+ let qs="";p.qs.forEach((q,i)=>{qs+=`<li>${q} ${mode==="s"?`<span class="ans">정답 ${p.ans[i]}</span>`:`<span class="ablank" aria-label="답 쓰는 곳"></span>`}</li>`;});
+ let steps="";if(mode==="s"){steps=`<ol class="steps" aria-label="풀이">`+p.steps.map(s=>`<li>${s}</li>`).join("")+`</ol>`;}
+ return `<article class="prob ${p.lv==="일품"?"lv-i":"lv-s"}" id="${p.id}" aria-labelledby="h-${p.id}">
+ <header class="ph"><div class="badges"><span class="b-lv">${courseName(p.lv)}</span><span class="b-ex">연습문제</span><span class="b-kind ${p.kind==="유사문제"?"sim":""}">${p.kind}</span></div>
+ <h2 id="h-${p.id}">${courseName(p.lv)} ${p.kind} ${p.n}번 · ${p.type}</h2>${sw}</header>
+ <div class="pb"><div class="pfig">${svgOf(p,mode)}</div>
+ <div class="ptx"><p class="stmt">${p.stmt}</p><ol class="qs">${qs}</ol>${steps}</div>
+ ${mode==="q"?`<div class="work">풀이를 쓰는 곳</div>`:""}</div></article>`;}
+function auditHtml(){let r="";
+ PROBS.forEach(p=>{const ok=p.F.chk.every(c=>Math.abs(c.got-c.want)<0.01);
+  r+=`<tr><td>${courseName(p.lv)} ${p.kind} ${p.n}</td><td>${p.src}</td><td>${p.ans.join(" / ")}</td><td>${p.F.chk.map(c=>`${c.n} 측정 ${f1(c.got)}° 기대 ${c.want}°`).join("<br>")}</td><td>${ok?"일치":"불일치 확인 필요"}</td></tr>`;});
+ return `<section class="audit noprint" aria-label="교사용 검수표"><details><summary>교사용 검수표</summary><p class="note0">문항별 교재 유형과 그림에서 측정한 각도입니다.</p>
+ <table><thead><tr><th>문항</th><th>출처 대조</th><th>정답</th><th>좌표로 측정</th><th>판정</th></tr></thead><tbody>${r}</tbody></table></details></section>`;}
+function render(){
+ let html="";
+ [[0,1],[2,3],[4,5],[6,7]].forEach((pg,pi)=>{const lv=PROBS[pg[0]].lv;
+  html+=`<section class="page" aria-label="${courseName(lv)} ${pi%2+1}쪽"><div class="pagehead"><span>초4-2 연습문제 · ${courseName(lv)} (${LVD[lv]})</span><span>${mode==="q"?"문제지":"해설지"} ${pi+1}/4</span></div>${PROBS[pg[0]]&&probHtml(PROBS[pg[0]])}${probHtml(PROBS[pg[1]])}</section>`;});
+ document.getElementById("root").innerHTML=html+(mode==="s"?auditHtml():"");
+ document.querySelectorAll('.pagehead').forEach(header=>{
+  const mark=document.createElement('span');
+  mark.textContent=window.GFIELD_ELEM4_GATE.studentName();
+  header.append(mark);
+ });
+ document.getElementById("btnQ").setAttribute("aria-pressed",String(mode==="q"));
+ document.getElementById("btnS").setAttribute("aria-pressed",String(mode==="s"));
+}
+function setMode(m){mode=m;render();}
+function printAs(m){prev=mode;setMode(m);setTimeout(function(){window.print();},80);}
+document.getElementById("btnQ").addEventListener("click",function(){setMode("q");});
+document.getElementById("btnS").addEventListener("click",function(){setMode("s");});
+document.getElementById("prQ").addEventListener("click",function(){printAs("q");});
+document.getElementById("prS").addEventListener("click",function(){printAs("s");});
+window.addEventListener("afterprint",function(){if(prev){const m=prev;prev=null;setMode(m);}});
+document.getElementById("jump").innerHTML=PROBS.map(p=>`<a class="chip ${p.lv==="일품"?"i":"s"}" href="#${p.id}">${courseName(p.lv)} ${p.n}${p.kind==="유사문제"?" 유사":""}</a>`).join("");
+document.addEventListener("DOMContentLoaded",()=>{
+ if(!document.documentElement.classList.contains("elem4-pending")&&window.GFIELD_ELEM4_GATE)render();
+},{once:true});
+</script>
+</body>
+</html>
