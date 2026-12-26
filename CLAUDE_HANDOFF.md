@@ -4002,3 +4002,7 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 ## 2026-12-26 단원평가 「4-1 생각하는 황소 실력 1차 단평 모의고사 1회」 추가
 - `unit-test/data.js` 맨 앞에 등록. 파일은 `unit-test/4-1-s1/`(강의 40편 1280x720·음성 48k, page.js 문제·힌트, sim.js 유사문제 40×3), 시험지는 `materials/unit-test-4-1-silryeok-1/001~011.jpg`.
 - 2회와 똑같은 풀이 그림 58장은 `unit-test/4-1/sim/` 파일을 함께 가리킨다. 2회 그림을 고치거나 지우면 1회도 바뀐다.
+
+## 2026-12-26 공개 저장소 용량 정리
+- `assets/original-form/`(모의고사 PDF 원본 그림 157장, 74MB)를 main에서 뺐다. 화면 코드·DB·레테온에서 부르는 곳은 없었고, 커밋 6a7bbfb1 에서 되살릴 수 있다(`git checkout 6a7bbfb1 -- assets/original-form`). `qa/original-form-*validate*` 3개는 그 파일을 읽으므로 되살린 뒤에 돌린다.
+- 2회 강의 `unit-test/4-1/*.mp4` 40편을 1280x720·crf 28·음성 48k로 다시 줄였다(76MB → 37MB). 새 강의도 같은 설정으로 올린다.
