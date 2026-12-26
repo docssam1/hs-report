@@ -242,7 +242,7 @@
     /* 2026-12-02: LEVEL UP 교재 문제마다 힌트·설명·한 문제 다 풀어보기(MISSION 과제 도움). 입장은 '승급 복습강의' 폴더 권한 */
     if (level) h += progButton('a', 'href="levelup/index.html" target="_blank" rel="noopener" data-e4 data-levelup', 't3', 'clipboard', 'LEVEL UP 학습 도우미', '교재 문제를 풀고 힌트·핵심 설명·한 문제 다 풀어보기로 복습해요. MISSION 과제 도움도 있어요.');
     if (test) h += progButton('a', 'href="testbank/index.html" target="_blank" rel="noopener" data-e4 data-testbank', 't1', 'pencil', '테스트 문제은행', '수업 시험지에서 시험지·유형을 골라 유사문제를 만들어요.');
-    if (elem) h += progButton('a', 'href="transfer-42/" target="_blank" rel="noopener" data-e4 data-transfer42', 't2', 'clipboard', '황소 4-2 편입 모의고사', '일품 선발·실력 이상 1회 시험지와 오답 풀이를 확인해요.');
+    if (elem) h += progButton('a', 'href="transfer-42/" target="_blank" rel="noopener" data-e4 data-transfer42', 't2', 'clipboard', '황소 4-2 편입 모의고사', '일품 선발·실력 이상 각 5회 시험지와 오답 풀이를 확인해요.');
     if (elem) h += progButton('a', 'href="elementary4/index.html" target="_blank" rel="noopener" data-e4', 't2', 'book', '4학년 유사문제 은행', '4-1·4-2 단원과 유형을 골라 심화 유사문제를 만들어요.');
     return h + '</div>' + (test ? dailyBox() : '') + '</section>';
   }

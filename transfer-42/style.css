@@ -156,3 +156,11 @@ dialog label{display:block;margin:20px 0}
 .source41-rotated-right-triangle .source41-angle-five-arc.is-target{stroke:#444;stroke-width:1.2}
 .source41-rotated-right-triangle .source41-given-label,.source41-rotated-right-triangle .source41-target-label{paint-order:stroke;stroke:#fffcf2;stroke-width:4px}
 @media print{.source41-rotated-right-triangle .source41-given-label,.source41-rotated-right-triangle .source41-target-label{stroke:white}}
+.rounds{gap:6px}
+.rounds button{min-width:0;padding-inline:4px}
+.playback{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 4px;font:600 16px P,sans-serif}
+.playback button{min-width:116px;padding:8px 10px}
+.playback span{color:#486065}
+@media(max-width:365px){.playback{font-size:14px}.rounds{gap:4px}}
+.triRow{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;align-items:center}
+.triRow svg{width:100%;margin:8px 0}

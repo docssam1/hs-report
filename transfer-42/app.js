@@ -2,13 +2,15 @@
 const app=document.querySelector('#app')
 const sheet=document.querySelector('#print')
 const names=['일품 선발','실력 이상']
+const rounds=['1회','2회','3회','4회','최종회']
 const units=[...new Set(courses[0].map(q=>q.unit))]
 let key,student
 let saved={}
-let course=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=2,finish=false
-const list=()=>courses[course]
-const title=()=>names[course]+' · 1회'
-const historyOf=()=>saved[course]||[]
+let course=0,round=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=2,finish=false
+const list=()=>round===0?courses[course]:extraRounds[course][round-1]
+const title=()=>names[course]+' · '+rounds[round]
+const record=()=>round===0?course:course+'-'+round
+const historyOf=()=>saved[record()]||[]
 const last=()=>historyOf().at(-1)
 const all=()=>list().map((_,i)=>i)
 const button=(act,label,css='',id='')=>'<button data-act="'+act+'" class="'+css+'" data-id="'+id+'">'+label+'</button>'
@@ -62,7 +64,8 @@ function home(){
 }
 function courseDetails(){
  return '<div class="tabs">'+names.map((n,i)=>button('course',n,i===course?'active':'',i)).join('')+'</div>'+
- '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>1회 모의고사</h2></div><strong>'+ (last()?20-last().length+' / 20 정답':'20문항')+'</strong></div>'+
+ '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':'',i)).join('')+'</nav>'+
+ '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+' 모의고사</h2></div><strong>'+ (last()?20-last().length+' / 20 정답':'20문항')+'</strong></div>'+
  '<div class="actions">'+button('print','시험지 인쇄','primary')+button('grade','채점·진단')+button('study','그림 판서')+button('wrongPrint','오답 유사문제 인쇄')+'</div>'+
  '<div class="links"><button data-act="answers">정답·해설 인쇄</button>'+(last()?button('result','최근 진단 보기'):'')+'</div><p class="notice" role="status"></p></section>'+
  '<section class="extra"><div><small>4-2 미리 공부하기</small><h2>평행선과 각</h2><p>동위각과 엇각을 그림으로 익혀요.</p></div><div class="links"><a href="angles.html">그림 판서·인쇄 ↗</a></div></section>'
@@ -93,11 +96,50 @@ function study(){
  return '<div class="row head"><div><small>'+title()+'</small><h2>그림 판서</h2></div>'+button(last()?'result':'home',last()?'진단 보기':'시험지로')+'</div>'+
  '<div class="desk"><aside><div class="tabs">'+button('all','전체',onlyWrong?'':'active')+button('wrong','오답만',onlyWrong?'active':'')+'</div>'+nums(ids,'number')+'<p class="notice" role="status"></p></aside>'+
  '<article class="paper"><small>'+t.unit+' · '+(number+1)+'번</small><h2>'+t.name+'</h2><div class="tabs">'+t.variants.map((v,i)=>button('variant',i?'유사 '+i:'시험 문제',i===variant?'active':'',i)).join('')+'</div>'+
- '<div class="question">'+frac(v.p)+'<div class="board">'+v.steps.slice(0,step).map(s=>'<div>'+frac(s)+'</div>').join('')+(step===v.steps.length?'<strong>답 '+frac(v.a)+'</strong>':'')+'</div></div>'+
+ '<div class="question">'+frac(v.p)+'<div class="playback">'+button('playBoard','▷ 판서 재생','primary')+'<span aria-live="polite">'+step+' / '+v.steps.length+' 단계</span></div><div class="board">'+v.steps.slice(0,step).map(s=>'<div>'+frac(s)+'</div>').join('')+(step===v.steps.length?'<strong>답 '+frac(v.a)+'</strong>':'')+'</div></div>'+
  '<div class="tools">'+button('prevStep','이전 단계')+button('nextStep','다음 단계','primary')+button('show','풀이 전체')+button('hide','풀이 가리기')+'</div>'+
  '<div class="row footer">'+button('prev','← 이전 문제')+button('next','다음 문제 →')+'</div></article></div>'
 }
+let writing=null
+function stopBoard(){
+ if(writing)writing.cancel()
+ writing=null
+}
+function playBoard(){
+ const control=app.querySelector('[data-act="playBoard"]')
+ if(writing){
+  const paused=writing.playState==='paused'
+  if(paused)writing.play()
+  else writing.pause()
+  control.textContent=paused?'Ⅱ 일시정지':'▷ 이어서 보기'
+  return
+ }
+ const v=list()[number].variants[variant]
+ if(step===v.steps.length)step=0
+ function writeLine(){
+  step++
+  draw()
+  const line=app.querySelector('.board div:last-of-type')
+  const answer=app.querySelector('.board strong')
+  if(answer)answer.hidden=true
+  app.querySelector('[data-act="playBoard"]').textContent='Ⅱ 일시정지'
+  line.scrollIntoView({block:'nearest'})
+  const duration=Math.min(3200,Math.max(900,line.textContent.length*65))
+  writing=line.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration, easing:'linear'})
+  writing.onfinish=()=>{
+   writing=null
+   if(step<v.steps.length)writeLine()
+   else{
+    answer.hidden=false
+    answer.scrollIntoView({block:'nearest'})
+    app.querySelector('[data-act="playBoard"]').textContent='↻ 다시 재생'
+   }
+  }
+ }
+ writeLine()
+}
 function draw(){
+ stopBoard()
  const old=app.querySelector('video')
  if(old)old.pause()
  app.innerHTML=({home,grade,result,study})[view]()
@@ -112,7 +154,7 @@ function draw(){
 }
 function annotate(v){
  const q=app.querySelector('.question')
- const labels=[...q.querySelectorAll('svg text')].filter(t=>/°|㉠|㉡|㉮|㉯|\?|월|화|수|목|금/.test(t.textContent))
+ const labels=[...q.querySelectorAll('svg text')].filter(t=>/°|㉠|㉡|㉢|㉮|㉯|\?|월|화|수|목|금/.test(t.textContent))
  for(let t of labels){
   const pos=v.steps.findIndex(s=>s.includes(t.textContent)||s.includes(t.textContent.replace('°','')))
   if(pos<0||pos>=step)continue
@@ -123,6 +165,16 @@ function annotate(v){
   t.after(ring)
  }
  if(step===v.steps.length&&list()[number].unit==='각도'){
+  const target=[...q.querySelectorAll('svg text')].find(t=>t.textContent==='?')
+  if(target&&round){
+   target.textContent=v.a
+   target.setAttribute('fill','#1368ba')
+   target.setAttribute('font-weight','bold')
+   target.setAttribute("font-size","11")
+   target.setAttribute('paint-order','stroke')
+   target.setAttribute('stroke','#fffcf2')
+   target.setAttribute('stroke-width','4')
+  }
   const box=q.querySelector('svg rect[width="40"][height="26"]')
   if(box){
    const s=document.createElementNS('http://www.w3.org/2000/svg','text')
@@ -176,11 +228,13 @@ document.addEventListener('click',e=>{
  if(['print','answers','practice','practiceAnswers'].includes(act))return printItems(act)
  if(act==='wrongPrint')return practice()
  if(act==='close')return b.closest('dialog').close()
- if(act==='course'){
-  course=id
+ if(act==='playBoard')return playBoard()
+ if(act==='course'||act==='round'){
+  if(act==='course')course=id
+  else round=id
   // Keep the opening video running across course changes.
   app.querySelector('#courses').innerHTML=courseDetails()
-  app.querySelector('[data-act="course"][data-id="'+id+'"]').focus({preventScroll:true})
+  app.querySelector('[data-act="'+act+'"][data-id="'+id+'"]').focus({preventScroll:true})
   if(app.querySelector('.avatar[data-blocked]'))play()
   return
  }
@@ -194,7 +248,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(act==='save'){
-  saved[course]=[...historyOf().slice(-1),wrong.slice()]
+  saved[record()]=[...historyOf().slice(-1),wrong.slice()]
   try{localStorage.setItem(key,JSON.stringify(saved))}catch{notice('이 브라우저에서는 기록을 저장할 수 없어요.');return}
   view='result';finish=true
  }
