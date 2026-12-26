@@ -3998,3 +3998,7 @@ Q27 코드·데이터·검수기·2단 부분 페이지 배치 수정은 GitHub 
 ## 2026-12-26 단원평가 시험지 이름 워터마크
 - 「시험지 보기」가 PDF를 바로 열던 것을 자료실 책넘김 창(upgrade-course.js 의 `window.GFIELD_FLIP`)으로 바꿨다. 화면과 인쇄 모두 학생 이름 워터마크가 들어간다.
 - 시험지는 쪽 그림 `materials/unit-test-4-1-ilpum-2/001~011.jpg`, data.js 의 `paper:{dir,pages}` 로 적는다. 워터마크 없는 `unit-test/4-1/paper.pdf` 는 뺐다. 새 시험도 PDF를 올리지 말 것.
+
+## 2026-12-26 단원평가 「4-1 생각하는 황소 실력 1차 단평 모의고사 1회」 추가
+- `unit-test/data.js` 맨 앞에 등록. 파일은 `unit-test/4-1-s1/`(강의 40편 1280x720·음성 48k, page.js 문제·힌트, sim.js 유사문제 40×3), 시험지는 `materials/unit-test-4-1-silryeok-1/001~011.jpg`.
+- 2회와 똑같은 풀이 그림 58장은 `unit-test/4-1/sim/` 파일을 함께 가리킨다. 2회 그림을 고치거나 지우면 1회도 바뀐다.
