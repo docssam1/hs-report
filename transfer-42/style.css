@@ -186,3 +186,22 @@ dialog label{display:block;margin:20px 0}
  .content p:has(svg){margin:0;line-height:1.4}
  .content p svg{max-height:49mm;margin:1mm auto}
 }
+.actions.six{grid-template-columns:repeat(3,1fr)}
+@media(max-width:780px){.actions.six{grid-template-columns:repeat(2,1fr)}}
+dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
+.picker .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.picker .quick button{min-height:44px;padding:6px 12px}
+.picker .nums{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.picker .nums button{min-height:44px}
+.picker [aria-pressed=true]{background:var(--main);border-color:var(--main);color:white}
+.picker label{margin:14px 0 0}
+.picker .tools{position:sticky;bottom:-24px;background:white;padding:12px 0;margin-top:8px}
+@media(max-width:780px){.picker .nums{grid-template-columns:repeat(5,minmax(0,1fr))}.picker .tools button{min-height:46px}}
+@media print{
+ .page{position:relative}
+ .key{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(20,1fr);column-gap:10mm;height:255mm;margin-top:3mm}
+ .key div{display:flex;align-items:center;gap:5mm;min-width:0;border-bottom:1px solid #ccc}
+ .key b{width:13mm;flex-shrink:0}
+ .wm{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-around;justify-items:center;overflow:hidden;pointer-events:none}
+ .wm span{transform:rotate(-30deg);white-space:nowrap;font-size:13pt;font-weight:700;color:#000;opacity:.07}
+}
