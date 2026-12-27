@@ -122,6 +122,13 @@ function diagnosis(misses){
  return '<section class="diagnosis"><h2>학습 진단</h2><p>'+title()+' · '+scope()+' · '+score(misses)+'점 / 100점 · '+(list().length-misses.length)+'개 정답</p>'+summary+
   (groups.length?'<h2>보완할 영역·단원·유형</h2>'+details:'<p>모든 문항을 맞혔어요.</p>')+'</section>'
 }
+function similar(misses){
+ if(!misses.length)return ''
+ const items=misses.flatMap(i=>list()[i].variants.slice(1).map((v,j)=>({v,i,j})))
+ return '<section class="paper similar"><h2>오답 유사문제</h2><p>틀린 '+misses.length+'문제와 같은 유형 '+items.length+'문제예요. 먼저 풀고 정답·풀이를 열어 보세요.</p><div class="links">'+button('simAnswers','유사문제 정답·풀이 인쇄')+'</div>'+
+ items.map(({v,i,j})=>'<article class="sim"><small>'+(i+1)+'번 · 유사 '+(j+1)+' · '+list()[i].name+'</small><div class="question">'+frac(v.p)+'</div><details><summary>정답·풀이 보기</summary><div class="board">'+v.steps.map(s=>'<div>'+frac(s)+'</div>').join('')+'<strong>답 '+frac(v.a)+'</strong></div></details></article>').join('')+
+ '</section>'
+}
 function result(){
  let misses=last(),previous=historyOf().at(-2)||[]
  let repeat=misses.filter(i=>previous.includes(i))
@@ -133,9 +140,9 @@ function result(){
  return '<section class="hero"><div><small>'+title()+' · 채점 결과</small><h1><em>'+score(misses)+'</em> / 100점</h1><p>'+(list().length-misses.length)+' / '+list().length+' 정답 · '+(misses.length?weakest.u+'부터 복습해 보세요.':'모두 맞았어요!')+'</p></div>'+(finish?avatar(true):'')+'</section>'+
  '<section class="paper"><h2>단원별 정답률</h2>'+groups.map(({u,ids,bad,rate})=>'<div class="rate"><b>'+u+'</b><meter min="0" max="100" value="'+rate+'"></meter><strong>'+rate+'%</strong><span>'+(ids.length-bad.length)+' / '+ids.length+'</span></div>').join('')+
  (previous.length?'<p>지난번에도 틀린 문제 · '+(repeat.length?repeat.map(i=>i+1+'번').join(', '):'없음')+'</p>':'')+
- '<div class="actions">'+(misses.length?button('mistakes','오답 한 번에 인쇄','primary')+button('review','오답 판서 보기','',misses[0])+button('wrongPrint','오답 유사문제 인쇄'):button('study','그림 판서 보기'))+button('diagnosis','진단지 인쇄')+'</div>'+
+ '<div class="actions">'+(misses.length?button('mistakes','오답+유사문제 인쇄','primary')+button('review','오답 판서 보기','',misses[0])+button('wrongPrint','유사문제 골라 인쇄'):button('study','그림 판서 보기'))+button('diagnosis','진단지 인쇄')+'</div>'+
  diagnosis(misses)+
- '<div class="links">'+button('grade','다시 채점')+button('home','다른 과정 보기')+'</div><p class="notice" role="status"></p></section>'
+ '<div class="links">'+button('grade','다시 채점')+button('home','다른 과정 보기')+'</div><p class="notice" role="status"></p></section>'+similar(misses)
 }
 function study(){
  const t=list()[number],v=t.variants[variant],ids=onlyWrong?last():all(),pos=ids.indexOf(number)
@@ -147,21 +154,35 @@ function study(){
  '<div class="row footer">'+button('prev','← 이전 문제')+button('next','다음 문제 →')+'</div></article></div>'
 }
 let writing=null
+const voice=new Audio()
+function say(part,done){
+ voice.onended=voice.onerror=done||null
+ voice.src='voice/'+course+'-'+round+'-'+String(number+1).padStart(2,'0')+'-'+part+'.mp3?v=1'
+ voice.play().catch(error=>{if(error.name!=='AbortError'&&done)done()})
+}
+function sayStep(){
+ const v=list()[number].variants[variant]
+ if(variant||!step)return
+ say(step,step===v.steps.length?()=>say('a'):null)
+}
 function stopBoard(){
- if(writing)writing.cancel()
+ voice.onended=voice.onerror=null
+ voice.pause()
+ if(writing)writing.line.cancel()
  writing=null
 }
 function playBoard(){
  const control=app.querySelector('[data-act="playBoard"]')
  if(writing){
-  const paused=writing.playState==='paused'
-  if(paused)writing.play()
-  else writing.pause()
-  control.textContent=paused?'Ⅱ 일시정지':'▷ 이어서 보기'
+  writing.paused=!writing.paused
+  if(!writing.drawn)writing.paused?writing.line.pause():writing.line.play()
+  if(!writing.spoken)writing.paused?voice.pause():voice.play().catch(()=>{})
+  control.textContent=writing.paused?'▷ 이어서 보기':'Ⅱ 일시정지'
+  if(!writing.paused)writing.advance()
   return
  }
  const v=list()[number].variants[variant]
- if(step===v.steps.length)step=0
+ if(step===v.steps.length||step===1)step=0
  function writeLine(){
   step++
   draw()
@@ -171,16 +192,19 @@ function playBoard(){
   app.querySelector('[data-act="playBoard"]').textContent='Ⅱ 일시정지'
   line.scrollIntoView({block:'nearest'})
   const duration=Math.min(3200,Math.max(900,line.textContent.length*65))
-  writing=line.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration, easing:'linear'})
-  writing.onfinish=()=>{
+  const now={line:line.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration, easing:'linear'}),drawn:false,spoken:!!variant,paused:false}
+  now.advance=()=>{
+   if(writing!==now||now.paused||!now.drawn||!now.spoken)return
    writing=null
-   if(step<v.steps.length)writeLine()
-   else{
-    answer.hidden=false
-    answer.scrollIntoView({block:'nearest'})
-    app.querySelector('[data-act="playBoard"]').textContent='↻ 다시 재생'
-   }
+   if(step<v.steps.length)return writeLine()
+   answer.hidden=false
+   answer.scrollIntoView({block:'nearest'})
+   app.querySelector('[data-act="playBoard"]').textContent='↻ 다시 재생'
+   if(!variant)say('a')
   }
+  writing=now
+  now.line.onfinish=()=>{now.drawn=true;now.advance()}
+  if(!variant)say(step,()=>{now.spoken=true;now.advance()})
  }
  writeLine()
 }
@@ -266,10 +290,10 @@ function printItems(mode){
  let items=[]
  for(let i of review?chosen():mistakes?last():all()){
   let q=list()[i]
-  const vs=review?q.variants.slice(1,amount+1):[q.variants[0]]
-  vs.forEach((v,j)=>items.push({v,label:(i+1)+'번'+(review?' · 유사 '+(j+1):' · '+points+'점'),unit:q.unit}))
+  const vs=review?q.variants.slice(1,amount+1):mistakes?q.variants:[q.variants[0]]
+  vs.forEach((v,j)=>items.push({v,label:(i+1)+'번'+(review?' · 유사 '+(j+1):mistakes?(j?' · 유사 '+j:' · 틀린 문제'):' · '+points+'점'),unit:q.unit}))
  }
- const label=mistakes?'오답 복습지':(review?'유사문제 ':'')+(answers?'정답·해설':review?'':'시험지')
+ const label=mistakes?'오답·유사문제':(review?'유사문제 ':'')+(answers?'정답·해설':review?'':'시험지')
  sheet.innerHTML=''
  for(let j=0;j<items.length;j+=4){
   let page=document.createElement('section')
@@ -315,6 +339,7 @@ document.addEventListener('click',e=>{
   return window.print()
  }
  if(act==='wrongPrint')return practice()
+ if(act==='simAnswers'){picked=new Set(last());amount=2;return printItems('practiceAnswers')}
  if(act==='key')return printKey()
  if(['pick','pickAll','pickWrong','pickNone'].includes(act)){
   if(act==='pick')picked.has(id)?picked.delete(id):picked.add(id)
@@ -371,6 +396,7 @@ document.addEventListener('click',e=>{
  if(act==='show')step=list()[number].variants[variant].steps.length
  draw()
  if(act==='save')play()
+ if(act==='nextStep')sayStep()
  if(['prevStep','nextStep','show','hide'].includes(act))app.querySelector('.board').lastElementChild?.scrollIntoView({block:'nearest'})
  else if(view==='study'&&['number','variant','prev','next'].includes(act))app.querySelector('article').scrollIntoView({block:'start'})
  else if(act!=='course')window.scrollTo(0,0)
