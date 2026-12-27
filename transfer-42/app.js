@@ -157,7 +157,7 @@ let writing=null
 const voice=new Audio()
 function say(part,done){
  voice.onended=voice.onerror=done||null
- voice.src='voice/'+course+'-'+round+'-'+String(number+1).padStart(2,'0')+'-'+part+'.mp3?v=1'
+ voice.src='voice/'+course+'-'+round+'-'+String(number+1).padStart(2,'0')+'-'+part+'.mp3?v=2'
  voice.play().catch(error=>{if(error.name!=='AbortError'&&done)done()})
 }
 function sayStep(){
