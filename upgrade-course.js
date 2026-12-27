@@ -19,7 +19,27 @@
   function demo() { return typeof isDemo !== 'undefined' && isDemo; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function canFolder(f) { return !!student() && !demo() && typeof canSeeArchiveFolder === 'function' && canSeeArchiveFolder(f); }
-  function allowed() { return FOLDERS.some(canFolder); }
+  /* HS 어드바이저는 폴더가 아니라 따로 주는 승인이다(어드민의 'HS 어드바이저 승인', 데이터베이스에서 확인). */
+  var advisorFor = '', advisorOk = false;
+  function canAdvisor() {
+    var name = student();
+    if (!name || demo()) return false;
+    if (advisorFor !== name) { advisorFor = name; advisorOk = false; checkAdvisor(name); }
+    return advisorOk;
+  }
+  function checkAdvisor(name) {
+    var A = window.GFIELD_AUTH;
+    if (!A || !A.rest) return;
+    A.rest('rpc/hs_can_use_advisor', {}, 'student')
+      .then(function (r) { return r.ok ? r.json() : false; })
+      .then(function (ok) {
+        if (ok !== true || advisorFor !== name) return;
+        advisorOk = true; refreshTab();
+        if (!panel.classList.contains('hidden')) render();
+      })
+      .catch(function () { if (advisorFor === name) advisorFor = ''; });
+  }
+  function allowed() { var advisor = canAdvisor(); return FOLDERS.some(canFolder) || advisor; }
   function booksOf(f) {
     return (D.books || []).filter(function (b) {
       return b && b.folder === f && (typeof canSeeBook !== 'function' || canSeeBook(b)) && (b.pdf || b.video || (b.imgdir && b.pages) || (b.links && b.links.length));
@@ -236,7 +256,7 @@
     return '<' + tag + ' class="up-pbtn ' + cls + '" ' + attrs + '><span class="up-pbtn-ic">' + (I ? I.icon(icon) : '') + '</span>' +
       '<span class="up-pbtn-t"><b>' + title + '</b><small>' + desc + '</small></span><span class="up-pbtn-go">열기 ›</span></' + tag + '>';
   }
-  function programHtml(test, elem, level) {
+  function programHtml(test, elem, level, advisor) {
     var h = '<section class="up-sec up-program' + (test ? ' up-bank' : '') + '" aria-labelledby="up-h-bank">' +
       head('bank', 'up-h-bank', '문제은행 program', '수업 시험지와 같은 유형을 연습하거나, 4학년 전체 유형에서 문제를 만들어요.') + '<div class="up-prog">';
     /* 2026-12-02: LEVEL UP 교재 문제마다 힌트·설명·한 문제 다 풀어보기(MISSION 과제 도움). 입장은 '승급 복습강의' 폴더 권한 */
@@ -244,6 +264,7 @@
     if (test) h += progButton('a', 'href="testbank/index.html" target="_blank" rel="noopener" data-e4 data-testbank', 't1', 'pencil', '테스트 문제은행', '수업 시험지에서 시험지·유형을 골라 유사문제를 만들어요.');
     if (elem) h += progButton('a', 'href="transfer-42/" target="_blank" rel="noopener" data-e4 data-transfer42', 't2', 'clipboard', '황소 4-2 편입 모의고사', '일품 선발·실력 이상 각 5회 · 40문항 · 100점 만점');
     if (elem) h += progButton('a', 'href="elementary4/index.html" target="_blank" rel="noopener" data-e4', 't2', 'book', '4학년 유사문제 은행', '4-1·4-2 단원과 유형을 골라 심화 유사문제를 만들어요.');
+    if (advisor) h += progButton('a', 'href="advisor/" target="_blank" rel="noopener" data-advisor', 't1', 'pencil', 'HS 어드바이저', '단원별 문제를 선생님 판서로 한 단계씩 풀어요.');
     return h + '</div>' + (test ? dailyBox() : '') + '</section>';
   }
   /* 시험지 목록(보기·인쇄)은 길어서 접히는 상자 하나에 넣는다. 열림 상태는 기기에 기억 */
@@ -263,7 +284,7 @@
       '<div class="up-hero-c"><h2 class="disp">' + (student() ? esc(student()) + '의 ' : '') + '편입·승급과정</h2><p>강의로 복습하고, 시험지로 확인하고,<br>자료실 책으로 다져서 한 칸씩 올라가요.</p>' +
         '<a class="up-manual" href="manual-upg.html" target="_blank" rel="noopener">' + (I ? I.icon('clipboard') : '') + '사용법 보기</a></div></section>';
     if (canFolder(F.lec)) h += lecHtml();
-    if (canFolder(F.bank) || canFolder(F.book) || canFolder(F.lec)) h += programHtml(canFolder(F.bank), canFolder(F.book), canFolder(F.lec));
+    if (canAdvisor() || canFolder(F.bank) || canFolder(F.book) || canFolder(F.lec)) h += programHtml(canFolder(F.bank), canFolder(F.book), canFolder(F.lec), canAdvisor());
     if (canFolder(F.book)) h += '<section class="up-sec" aria-labelledby="up-h-unit">' + head('book', 'up-h-unit', '단원평가 자료실', '시험을 누르고 문제를 고르면 힌트, 풀이 강의, 유사문제가 나와요.') + '<div class="up-unit-host"></div></section>';
     if (canFolder(F.book)) h += bookHtml();
     panel.innerHTML = h;

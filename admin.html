@@ -231,6 +231,12 @@
         <div class="hint">체크한 회원만 설명회 영상을 시청하고 복기 문제·답안을 이름 워터마크로 인쇄합니다. 시크릿 마무리 1·2회는 아래의 회차 승인도 필요합니다. 선택 후 하단 <b>GitHub에 저장</b>을 누르세요. 기존 회원에게 자동 승인하지 않습니다.</div>
         <div class="matrix-scroll"><table id="seminar-acc-matrix" aria-label="2026 황소 설명회 학생별 승인"></table></div>
       </div>
+      <div class="card" id="advisor-approval-panel">
+        <h3>HS 어드바이저 승인</h3>
+        <div class="hint">체크한 회원만 HS 어드바이저를 열 수 있습니다. 체크하면 바로 적용되며 게시는 필요 없습니다. 선생님 로그인은 항상 열립니다.</div>
+        <div id="advisor-acc-note" class="hint" aria-live="polite"></div>
+        <div class="matrix-scroll"><table id="advisor-acc-matrix" aria-label="HS 어드바이저 학생별 승인"></table></div>
+      </div>
       <div class="card signature-round-approvals">
         <h3>시그니처 1·2회 별도 승인</h3>
         <div class="hint">시그니처는 추가 모의고사와 별도로 승인합니다. 서재에 항목이 없어도 각 회차의 학생을 체크할 수 있으며, 같은 회차의 서재 승인과 함께 바뀝니다. 체크한 뒤 하단 <b>GitHub에 저장</b>을 누르세요.</div>
@@ -1044,7 +1050,7 @@
 
   /* ===== ⑤ 자료실 ===== */
   function accArr(f){ if(!Array.isArray(S.archiveAccess[f])) S.archiveAccess[f]=["*"]; return S.archiveAccess[f]; }
-  function renderArchiveAdmin(){ renderFolders(); renderAccMatrix(); renderBankAccessMatrix(); renderFinal7AccessMatrix(); renderBooks(); renderSeminarAccessMatrix(); }
+  function renderArchiveAdmin(){ renderFolders(); renderAccMatrix(); renderBankAccessMatrix(); renderFinal7AccessMatrix(); renderBooks(); renderSeminarAccessMatrix(); renderAdvisorAccessMatrix(); }
   function renderFolders(){
     let h='';
     S.archiveFolders.forEach((f,i)=>{ h+=`<div class="tb-row"><input type="text" value="${esc(f)}" onchange="renameFolder(${i},this.value)"><button class="btn del" onclick="delFolder(${i})">삭제</button></div>`; });
@@ -1074,6 +1080,7 @@
     renderSpAccMatrix();
     renderSignatureAccessMatrix();
     renderSeminarAccessMatrix();
+    renderAdvisorAccessMatrix();
   }
   function accAll(fi){ const f=S.archiveFolders[fi]; S.archiveAccess[f]=S.students.slice();grantScopedAll('folders',f,true); renderAccMatrix(); dirty(); }
   const QUESTION_BANK_ACCESS_KEY='question-bank';
@@ -1224,6 +1231,48 @@
     if(access.includes('*'))access=S.archiveProductAccess[SEMINAR_ACCESS_KEY]=S.students.slice();
     const pos=access.indexOf(student);if(pos>=0)access.splice(pos,1);else access.push(student);
     renderSeminarAccessMatrix();renderBooks();dirty();
+  }
+  /* HS 어드바이저 승인: data.js 가 아니라 hs_advisor_access 표에 바로 저장한다(선생님 로그인만 읽고 쓸 수 있다). */
+  let ADVISOR_SET=null;
+  async function advisorRest(path,options){
+    const response=await window.GFIELD_AUTH.rest(path,options||{},'admin');
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    return response;
+  }
+  function advisorNote(text){const el=document.getElementById('advisor-acc-note');if(el)el.textContent=text}
+  async function renderAdvisorAccessMatrix(){
+    const el=document.getElementById('advisor-acc-matrix');if(!el)return;
+    if(ADVISOR_SET===null){
+      try{const rows=await (await advisorRest('hs_advisor_access?select=student')).json();ADVISOR_SET=new Set(rows.map(row=>row.student))}
+      catch(error){el.innerHTML='';advisorNote('승인 명단을 불러오지 못했습니다. 다시 로그인해 주세요.');return}
+      advisorNote('');
+    }
+    let html='<thead><tr><th>자료</th><th>명단 선택</th>';
+    S.students.forEach(student=>{html+=stuTh(student)});
+    html+='</tr></thead><tbody><tr><th>HS 어드바이저</th><td><button class="mini" onclick="advisorAccessAll()">모두 선택</button> <button class="mini" onclick="advisorAccessClear()">선택 비우기</button></td>';
+    S.students.forEach((student,index)=>{
+      const checked=ADVISOR_SET.has(student);
+      html+=`<td class="cell ${checked?'on':'off'}"><input type="checkbox" aria-label="${esc(student)} 어드바이저 승인" ${checked?'checked':''} onchange="advisorAccessToggleStudent(${index})"></td>`;
+    });
+    el.innerHTML=html+'</tr></tbody>';
+  }
+  async function advisorSave(work){
+    advisorNote('저장 중…');
+    let failed=false;
+    try{await work()}catch(error){failed=true}
+    ADVISOR_SET=null;
+    await renderAdvisorAccessMatrix();
+    advisorNote(failed?'저장하지 못했습니다. 다시 로그인한 뒤 해 주세요.':'저장했습니다.');
+  }
+  function advisorAdd(names){
+    return advisorRest('hs_advisor_access?on_conflict=student',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(names.map(student=>({student})))});
+  }
+  function advisorAccessAll(){return advisorSave(()=>advisorAdd(S.students.slice()))}
+  function advisorAccessClear(){return advisorSave(()=>advisorRest('hs_advisor_access?student=not.is.null',{method:'DELETE'}))}
+  function advisorAccessToggleStudent(index){
+    const student=S.students[index];if(!student||!ADVISOR_SET)return;
+    const on=ADVISOR_SET.has(student);
+    return advisorSave(()=>on?advisorRest('hs_advisor_access?student=eq.'+encodeURIComponent(student),{method:'DELETE'}):advisorAdd([student]));
   }
   const LIBRARY_PRODUCTS=[
     [SEMINAR_ACCESS_KEY,'2026 황소 설명회 영상·자료'],

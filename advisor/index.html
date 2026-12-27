@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HS 어드바이저</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#fff;color:#1f2937;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center}
+a,button{display:inline-block;margin:16px 4px 0;padding:10px 18px;border:1px solid #c9d1dd;border-radius:10px;background:#fff;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<main id="box" aria-live="polite"><p id="msg">승인을 확인하고 있어요</p></main>
+<script src="../hs-auth.js?v=20261117-hf-handoff"></script>
+<script>
+/* 화면 파일은 비공개 저장공간에 있다. 승인된 로그인에게만 데이터베이스 규칙이 읽기를 열어 주고, 3시간짜리 주소로 읽는다. */
+(async function(){
+  'use strict';
+  var A=window.GFIELD_AUTH, LOGIN='../index.html?next=advisor/', BUCKET='hs-advisor', PREFIX='v1-b18209388e9ec69ed717aa94e53b72bc', TTL=10800;
+  var REF=/(<(?:script|link|img)\b[^>]*?\s(?:src|href)=")(\.\/)?([A-Za-z0-9_-][A-Za-z0-9._-]*\.(?:js|css|png))(\?[^"]*)?(")/g;
+  function show(text,retry){
+    document.getElementById('msg').textContent=text;
+    var box=document.getElementById('box');
+    if(retry){var again=document.createElement('button');again.type='button';again.textContent='다시 시도';again.onclick=function(){location.reload()};box.appendChild(again)}
+    var home=document.createElement('a');home.href='../index.html';home.textContent='아카이브로 가기';box.appendChild(home);
+  }
+  if(!A){show('잠시 후 다시 시도해 주세요',true);return}
+
+  async function open(slot){
+    var session=await A.getSession(slot), storage=A.SUPABASE_URL+'/storage/v1';
+    var headers={apikey:A.PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token};
+    var page=await fetch(storage+'/object/authenticated/'+BUCKET+'/'+PREFIX+'/index.html',{headers:headers,cache:'no-store'});
+    if(!page.ok)throw new Error('PAGE_'+page.status);
+    var html=await page.text();
+    var files=Array.from(new Set(Array.from(html.matchAll(REF),function(m){return m[3]})));
+    var res=await fetch(storage+'/object/sign/'+BUCKET,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},headers),
+      body:JSON.stringify({expiresIn:TTL,paths:files.map(function(f){return PREFIX+'/'+f})})});
+    if(!res.ok)throw new Error('SIGN_'+res.status);
+    var urls={};
+    (await res.json()).forEach(function(row){if(row.signedURL)urls[String(row.path).slice(PREFIX.length+1)]=storage+row.signedURL});
+    html=html.replace(REF,function(all,head,dot,file,query,tail){
+      if(!urls[file])throw new Error('MISSING_'+file);
+      return head+urls[file].replace(/"/g,'%22')+tail;
+    });
+    document.open();document.write(html);document.close();
+  }
+
+  /* 선생님 로그인이 있으면 먼저, 없거나 막히면 학생 로그인으로 확인한다. */
+  var slots=['admin','student'], denied=false;
+  for(var i=0;i<slots.length;i++){
+    var session=null;
+    try{session=await A.getSession(slots[i])}catch(e){}
+    if(!session)continue;
+    try{
+      var check=await A.rest('rpc/hs_can_use_advisor',{},slots[i]);
+      if(check.status===401||check.status===403)continue;
+      if(!check.ok)throw new Error('CHECK_'+check.status);
+      if((await check.json())!==true){denied=true;continue}
+      await open(slots[i]);
+      return;
+    }catch(error){show('잠시 후 다시 시도해 주세요',true);return}
+  }
+  if(denied)show('HS 어드바이저는 선생님 승인이 필요해요');
+  else location.replace(LOGIN);
+})();
+</script>
+</body>
+</html>

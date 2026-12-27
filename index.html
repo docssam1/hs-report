@@ -729,7 +729,7 @@
       const path=url.pathname.replace(/^\/+/, '').toLowerCase();
       const page=path.split('/').pop();
       const STUDENT_PAGES=['final.html','mock.html','answer.html','last1-entry.html','last1-analysis.html','last1-result.html'];
-      if(STUDENT_PAGES.indexOf(page)<0&&!/(?:^|\/)bank\/(?:index|catalog|personal-mock|pool)\.html$/.test(path)) return '';
+      if(STUDENT_PAGES.indexOf(page)<0&&!/^advisor\/(?:index\.html)?$/.test(path)&&!/(?:^|\/)bank\/(?:index|catalog|personal-mock|pool)\.html$/.test(path)) return '';
       return url.pathname.replace(/^\//,'')+url.search+url.hash;
     }catch(e){ return ''; }
   }
@@ -1585,7 +1585,7 @@
 <script src="upgrade-bank.js?v=20261128-tb"></script>
 <script>document.write('<script src="unit-test/data.js?v='+Date.now()+'"><\/script>');</script>
 <script src="unit-test/room.js?v=20261226-wm"></script>
-<script src="upgrade-course.js?v=20261227-transfer42-r6"></script>
+<script src="upgrade-course.js?v=20261227-advisor1"></script>
 <script src="bank-saved-store.js?v=20261208-mock"></script>
 <script src="home-hub.js?v=20261208-mock"></script>
 <script src="hs-theme.js?v=20261116-theme"></script>
