@@ -187,6 +187,16 @@
     ".utp-view{aspect-ratio:16/9;}}" +
     "@media (max-width:860px) and (orientation:landscape) and (max-height:480px){.utp-view{aspect-ratio:auto;height:calc(100dvh - 130px);}}" +
     "@media (prefers-reduced-motion:reduce){.utp-unit>button i{transition:none;}}";
+  style.textContent += '#ut-print{display:none}' +
+    '@media print{html.ut-printing,html.ut-printing body{height:auto!important;overflow:visible!important;background:#fff!important}' +
+    'html.ut-printing body>*:not(#ut-print){display:none!important}' +
+    'html.ut-printing #ut-print{display:block;color:#000;font-size:15px;line-height:1.7}' +
+    '#ut-print header{display:flex;justify-content:space-between;gap:12px;padding-bottom:6px;margin-bottom:10px;border-bottom:2px solid #000}' +
+    '#ut-print .utpr-q{break-inside:avoid;margin:0 0 14px}#ut-print h6{margin:0 0 4px;font-size:16px}#ut-print .ut-scope{font-size:15px}' +
+    '#ut-print .utpr-a{margin:34px 0 0;padding-top:4px;border-top:1px solid #999;width:45%;margin-left:auto}' +
+    '#ut-print footer{margin-top:8px;font-size:11px;text-align:center}' +
+    '#ut-print .utpr-wm{position:fixed;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-around;justify-items:center;pointer-events:none;overflow:hidden}' +
+    '#ut-print .utpr-wm span{transform:rotate(-30deg);white-space:nowrap;font-size:17px;font-weight:700;color:#000;opacity:.08}}';
   document.head.appendChild(style);
 
   /* ---------- 자료실에 보이는 시험 ---------- */
@@ -248,6 +258,7 @@
       else if (a === 'go') go(Number(t.getAttribute('data-q')));
       else if (a === 'prev') move(-1);
       else if (a === 'next') move(1);
+      else if (a === 'printsim') printSim();
       else if (a === 'hint') showHint();
       else if (a === 'morehint') moreHint();
       else if (a === 'lecture') show(true);
@@ -426,6 +437,27 @@
     }
   }
 
+  /* 유사문제 인쇄: 지금 3문제를 답 없이, 학생 이름 워터마크를 넣어 인쇄한다. */
+  function printSim() {
+    var run = cur && cur.run; if (!run) return;
+    var q = cur.items[cur.i], who = '';
+    try { who = typeof currentStudent === 'string' ? currentStudent : ''; } catch (e) {}
+    var old = document.getElementById('ut-print'); if (old) old.remove();
+    var sheet = document.createElement('div'), mark = esc((who ? who + ' · ' : '') + '지필드 영재교육');
+    sheet.id = 'ut-print';
+    sheet.innerHTML = '<div class="utpr-wm" aria-hidden="true">' + new Array(22).join('<span>' + mark + '</span>') + '</div>' +
+      '<header><b>' + esc(cur.test.title || '단원평가') + ' · ' + esc(name(q, cur.i)) + ' 유사문제</b><span>이름 ' + esc(who) + '</span></header>' +
+      run.list.map(function (p, n) { return '<section class="utpr-q"><h6>' + (n + 1) + '</h6><div class="ut-scope"><div class="question-prompt">' + p.html + '</div></div><p class="utpr-a">답</p></section>'; }).join('') +
+      '<footer>© 지필드 영재교육 · 무단 복제·배포 금지</footer>';
+    document.body.appendChild(sheet);
+    document.documentElement.classList.add('ut-printing');
+    window.addEventListener('afterprint', function done() {
+      window.removeEventListener('afterprint', done);
+      document.documentElement.classList.remove('ut-printing'); sheet.remove();
+    });
+    window.print();
+  }
+
   /* ---------- 유사문제 ---------- */
   function openSim() {
     var i = cur.i, q = item(), host = $('.utp-sim'), token = ++cur.token;
@@ -459,6 +491,7 @@
       host.innerHTML = '<h5 tabindex="-1">' + esc(no) + ' 유사문제를 마쳤어요</h5>' +
         '<p class="ut-result">' + run.list.length + '문제 중 ' + hit + '문제를 맞혔어요</p><p class="ut-hint">처음 「정답 확인」에서 맞힌 문제를 셌어요.</p>' +
         '<div class="ut-acts">' + (lecture ? '<button type="button" data-act="lecture">강의 다시 보기</button>' : '') +
+        '<button type="button" data-act="printsim">유사문제 인쇄</button>' +
         (neighbor(1) >= 0 ? '<button type="button" class="utp-main" data-act="next">다음 문제</button>' : '') + '</div>';
       host.querySelector('h5').focus({ preventScroll: true });
       return;
@@ -480,7 +513,8 @@
     host.innerHTML = '<h5 tabindex="-1">' + esc(no) + ' 유사문제 ' + (run.at + 1) + ' / ' + run.list.length + '</h5>' +
       '<form novalidate><div class="ut-ans">' + ans + '</div><p class="ut-say" role="status"></p>' +
       '<div class="ut-acts"><button type="submit" class="utp-main" data-check>정답 확인</button><button type="button" data-act="solve">풀이 보기</button>' +
-      '<button type="button" data-act="more">' + (run.at + 1 < run.list.length ? '다음 유사문제' : '결과 보기') + '</button></div></form><div class="ut-sol" hidden></div>';
+      '<button type="button" data-act="more">' + (run.at + 1 < run.list.length ? '다음 유사문제' : '결과 보기') + '</button>' +
+      '<button type="button" data-act="printsim">유사문제 인쇄</button></div></form><div class="ut-sol" hidden></div>';
     marks(); status();
     if (s.open) solution(true);
     host.querySelector('h5').focus({ preventScroll: true });

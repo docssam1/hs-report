@@ -44,6 +44,12 @@
     '.hub-card .nm{font-size:18px;align-self:end;min-width:0}.hub-card .now{align-self:start;font-size:13px;min-width:0}.hub-card .now b{font-size:13px;font-weight:600;color:#3a4366;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hub-card .now i{display:none}' +
     '.hub-card .go{align-self:center;padding:8px 12px}' +
     '.hub-row{flex-wrap:wrap;gap:8px}.hub-row .t{flex-basis:100%}.hub-row:nth-of-type(n+3){display:none}}';
+  css.textContent += '.hub-t42-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:8px 4px 4px}' +
+    '.hub-t42{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:172px;aspect-ratio:1/1;box-sizing:border-box;padding:12px;border:3px solid #1b2340;border-radius:22px;background:#ffd84d;color:#1b2340;font:inherit;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 10px 0 #1b2340,0 18px 26px rgba(27,35,64,.25);transform:translateY(-4px);transition:transform .12s,box-shadow .12s}' +
+    '.hub-t42:hover{transform:translateY(-7px);box-shadow:0 13px 0 #1b2340,0 22px 30px rgba(27,35,64,.28)}.hub-t42:active{transform:translateY(4px);box-shadow:0 3px 0 #1b2340}' +
+    '.hub-t42:focus-visible{outline:3px solid #f97316;outline-offset:4px}' +
+    '.hub-t42 em{font-style:normal;font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:#1b2340;color:#fff}.hub-t42 b{font-size:22px;line-height:1.3}.hub-t42 span{font-size:13px;font-weight:800}' +
+    '.hub-t42-say{margin:0;font-size:16px;font-weight:800;color:#b42318}';
   document.head.appendChild(css);
 
   var hub = document.createElement('div');
@@ -108,10 +114,18 @@
       '<button type="button" class="hub-more" data-hub="news">교육 매거진 전체 보기 →</button></section>';
   }
 
+  /* 4-2 편입 모의고사는 따로 계속 보인다. 열 수 있는 권한은 지금까지와 같이 「승급·편입 자료실」 승인이다. */
+  function transferOpen() { return !demo() && typeof canSeeArchiveFolder === 'function' && canSeeArchiveFolder('승급·편입 자료실'); }
+  function transferHtml() {
+    var ok = transferOpen(), tag = ok ? 'a' : 'button';
+    return '<section class="hub-t42-wrap" aria-label="황소 4-2 편입 모의고사"><' + tag + (ok ? ' href="transfer-42/" target="_blank" rel="noopener"' : ' type="button"') +
+      ' class="hub-t42" data-hub="t42"><em>황소</em><b class="disp">4-2 편입<br>모의고사</b><span>' + (ok ? '열기 →' : '승인 필요') + '</span></' + tag + '>' +
+      '<p class="hub-t42-say" role="status"></p></section>';
+  }
   function draw() {
     if (!student()) { hub.innerHTML = ''; drawn = ''; return; }
     var cards = coursesHtml(), saved = savedHtml(), news = newsHtml();
-    var html = (cards.length ? '<section aria-label="내 과정"><h3 class="hub-h disp">내 과정 <small>열려 있는 과정만 보입니다</small></h3><div class="hub-cards">' + cards.join('') + '</div></section>' : '') +
+    var html = transferHtml() + (cards.length ? '<section aria-label="내 과정"><h3 class="hub-h disp">내 과정 <small>열려 있는 과정만 보입니다</small></h3><div class="hub-cards">' + cards.join('') + '</div></section>' : '') +
       (saved || news ? '<div class="hub-two' + (saved && news ? ' both' : '') + '">' + saved + news + '</div>' : '') +
       (cards.length && document.getElementById('home-card') && document.getElementById('home-card').innerHTML ? '<h3 class="hub-week disp">이번 주 학습</h3>' : '');
     if (html !== drawn) { hub.innerHTML = html; drawn = html; }
@@ -132,6 +146,10 @@
       if (target && target.innerHTML) (hub.querySelector('.hub-week') || target).scrollIntoView({ behavior: 'smooth', block: 'start' });
       else tab(k === 'feb' ? 'rm-tab-feb' : 'rm-tab-nov');
     } else if (k === 'upg') tab('rm-tab-upg');
+    else if (k === 't42') {
+      if (el.tagName === 'A') { try { sessionStorage.setItem('gfield_elem4_handoff', JSON.stringify({ student: student(), issuedAt: Date.now() })); } catch (e) {} }
+      else { hub.querySelector('.hub-t42-say').textContent = '독쌤에게 요청하세요'; if (typeof toast === 'function') toast('독쌤에게 요청하세요'); }
+    }
     else if (k === 'news') { if (typeof nav === 'function') nav('vip'); if (typeof openVipSection === 'function') openVipSection('mag'); }
   });
 
