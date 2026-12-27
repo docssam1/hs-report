@@ -3,11 +3,23 @@ const app=document.querySelector('#app')
 const sheet=document.querySelector('#print')
 const names=['일품 선발','실력 이상']
 const rounds=['1회','2회','3회','4회','최종회']
+const areas=['수와 연산','수와 연산','도형과 측정','도형과 측정','자료와 가능성','변화와 관계']
+const ranges=[
+ ['4-2','4-1','4-1'],
+ ['5-1','4-2','4-1~4-2'],
+ ['5-2','5-1','5-1'],
+ ['6-1','5-2','5-1~5-2']
+]
+const scope=()=>'초'+ranges[0][course+1]+' · 한 학기'
+const cutSource='https://academy.prompie.com/academies/detail/mzgu8sz/생각하는황소학원/'
 const units=[...new Set(courses[0].map(q=>q.unit))]
 let key,student
-let saved={}
+let saved={},previousExams={}
 let course=0,round=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=2,finish=false
-const list=()=>round===0?courses[course]:extraRounds[course][round-1]
+const exams=courses.map((first,c)=>[first,...extraRounds[c]].map((set,r)=>set.concat(additions[c][r])))
+const list=()=>exams[course][round]
+const points=2.5
+const score=misses=>(list().length-misses.length)*points
 const title=()=>names[course]+' · '+rounds[round]
 const record=()=>round===0?course:course+'-'+round
 const historyOf=()=>saved[record()]||[]
@@ -17,11 +29,16 @@ const button=(act,label,css='',id='')=>'<button data-act="'+act+'" class="'+css+
 const frac=s=>s.replace(/(\d+)\/(\d+)/g,'<span class="math-fraction"><span>$1</span><span>$2</span></span>')
 function avatar(end){
  const clip=end?'g4':'t7'
- return '<button class="avatar" data-act="avatar" aria-label="'+(end?'마무리':'시작')+' 인사 듣기"><img alt="" src="assets/'+clip+'.webp"><canvas width="256" height="256" hidden></canvas><video playsinline preload="none" src="assets/'+clip+'.mp4" hidden></video><span>▷ 인사 듣기</span></button>'
+ const audio=end?'':'<audio preload="none" src="assets/welcome-'+(round+1)+'.m4a"></audio>'
+ return '<button class="avatar" data-act="avatar" aria-label="'+(end?'마무리':'시작')+' 인사 듣기"><img alt="" src="assets/'+clip+'.webp"><canvas width="256" height="256" hidden></canvas><video playsinline preload="none" src="assets/'+clip+'.mp4" hidden></video>'+audio+'<span>▷ 인사 듣기</span></button>'
 }
 function play(){
  const box=app.querySelector('.avatar'),v=box.querySelector('video'),img=box.querySelector('img'),canvas=box.querySelector('canvas')
- if(!v.paused){v.pause();return}
+ const voice=box.querySelector('audio')||v
+ if(!voice.paused){voice.pause();return}
+ if(voice.ended)voice.currentTime=0
+ v.muted=voice!==v
+ v.loop=voice!==v
  const status=box.querySelector('span')
  const label=text=>{
   status.textContent=text
@@ -35,19 +52,18 @@ function play(){
   }else label('재생 불가')
  }
  delete box.dataset.blocked
- v.onpause=()=>{
+ voice.onpause=()=>{
+  if(!voice.paused)return
+  if(voice!==v)v.pause()
   v.hidden=true;img.hidden=false;canvas.hidden=true
   label('▷ 인사 듣기')
  }
- if(location.protocol==="file:"){
-  v.play().then(()=>{img.hidden=true;v.hidden=false;label('Ⅱ 멈추기')}).catch(failed)
-  return
- }
+ const file=location.protocol==='file:'
  const temp=document.createElement('canvas')
  temp.width=256;temp.height=512
  const g=temp.getContext('2d',{willReadFrequently:true}),out=canvas.getContext('2d')
  function draw(){
-  if(!box.isConnected||v.paused)return
+  if(!box.isConnected||voice.paused||v.paused)return
   if(v.readyState>=2&&v.videoHeight===v.videoWidth*2){
    g.drawImage(v,0,0,256,512)
    const pic=g.getImageData(0,0,256,256),alpha=g.getImageData(0,256,256,256).data
@@ -57,25 +73,53 @@ function play(){
   }
   requestAnimationFrame(draw)
  }
- v.play().then(()=>{label('Ⅱ 멈추기');draw()}).catch(failed)
+ const playback=voice.play()
+ if(voice!==v)v.play().catch(()=>{})
+ playback.then(()=>{
+  if(!box.isConnected||voice.paused)return
+  label('Ⅱ 멈추기')
+  if(file){img.hidden=true;v.hidden=false}
+  else draw()
+ }).catch(error=>{v.pause();failed(error)})
 }
 function home(){
  return '<section class="hero"><div><small>초등 4-1 여섯 단원</small><h1>4-2 편입 모의고사</h1><p>응시할 과정을 골라 주세요.</p></div>'+avatar(false)+'</section><div id="courses">'+courseDetails()+'</div>'
 }
+function rangeGuide(){
+ return '<details class="ranges"><summary>시작반별 편입 시험 범위</summary><table><thead><tr><th>시작반</th><th>일품</th><th>실력·심화</th></tr></thead><tbody>'+
+ ranges.map(([start,one,two])=>'<tr><th>'+start+'</th><td>'+one+' · 한 학기</td><td>'+two+' · '+(two===one?'한 학기':'두 학기')+'</td></tr>').join('')+
+ '</tbody></table><a href="https://www.gangmom.kr/news/6b200954f4392c9c73e4fb51" target="_blank" rel="noopener">서초 4관 편입 안내 ↗</a></details>'
+}
 function courseDetails(){
+ const previous=previousExams[record()]?.at(-1)
+ const oldResult=previous?'<p>이전 20문항 기록 · '+(20-previous.length)+'개 정답'+(previous.length?' · 오답 '+previous.map(i=>i+1+'번').join(', '):'')+'</p>':''
  return '<div class="tabs">'+names.map((n,i)=>button('course',n,i===course?'active':'',i)).join('')+'</div>'+
  '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':'',i)).join('')+'</nav>'+
- '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+' 모의고사</h2></div><strong>'+ (last()?20-last().length+' / 20 정답':'20문항')+'</strong></div>'+
+ '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+' 모의고사</h2></div><strong>'+(last()?score(last())+'점':'100점 만점')+'</strong></div>'+
+ '<p>'+scope()+' · 110분 · '+list().length+'문항 · 문항당 '+points+'점'+(last()?' · '+(list().length-last().length)+'개 정답':'')+'</p>'+oldResult+
  '<div class="actions">'+button('print','시험지 인쇄','primary')+button('grade','채점·진단')+button('study','그림 판서')+button('wrongPrint','오답 유사문제 인쇄')+'</div>'+
  '<div class="links"><button data-act="answers">정답·해설 인쇄</button>'+(last()?button('result','최근 진단 보기'):'')+'</div><p class="notice" role="status"></p></section>'+
- '<section class="extra"><div><small>4-2 미리 공부하기</small><h2>평행선과 각</h2><p>동위각과 엇각을 그림으로 익혀요.</p></div><div class="links"><a href="angles.html">그림 판서·인쇄 ↗</a></div></section>'
+ rangeGuide()+'<section class="extra"><div><small>4-2 미리 공부하기</small><h2>평행선과 각</h2><p>동위각과 엇각을 그림으로 익혀요.</p></div><div class="links"><a href="angles.html">그림 판서·인쇄 ↗</a></div></section>'
 }
 function nums(ids,act){
  return '<div class="nums">'+ids.map(i=>button(act,i+1,(act==='mark'?wrong.includes(i):i===number)?'active':'',i)).join('')+'</div>'
 }
 function grade(){
- return '<section class="paper"><small>'+title()+'</small><h1>틀린 번호만 골라 주세요.</h1><p>나머지는 맞은 문제로 채점해요.</p>'+units.map(u=>'<div class="group"><b>'+u+'</b>'+nums(all().filter(i=>list()[i].unit===u),'mark')+'</div>').join('')+
+ const pages=[all().slice(0,20),all().slice(20)]
+ return '<section class="paper"><small>'+title()+'</small><h1>틀린 번호만 골라 주세요.</h1><p>'+list().length+'문항 중 틀린 번호를 고르면 나머지는 맞은 문제로 채점해요. 한 문제에 '+points+'점이에요.</p>'+pages.map(ids=>'<div class="group"><b>'+(ids[0]+1)+'~'+(ids.at(-1)+1)+'번</b>'+nums(ids,'mark')+'</div>').join('')+
  '<div class="row footer">'+button('clear','선택 지우기')+button('save',wrong.length?'오답 '+wrong.length+'개로 채점':'모두 맞았어요','primary')+'</div><p class="notice" role="status"></p></section>'
+}
+function diagnosis(misses){
+ const groups=units.map((unit,i)=>{
+  const ids=all().filter(n=>list()[n].unit===unit)
+  return {unit,area:areas[i],total:ids.length,errors:ids.filter(n=>misses.includes(n))}
+ }).filter(g=>g.errors.length).sort((a,b)=>b.errors.length/b.total-a.errors.length/a.total)
+ const summary=course===1?'<p>대전둔산 2027년 1월 편입 합격선 · <a href="'+cutSource+'" target="_blank" rel="noopener">공지 보기 ↗</a></p>'+
+  [['실력',50],['심화',70]].map(([level,cut])=>'<p>'+level+' '+cut+'점 · '+(score(misses)>=cut?'기준 충족':'앞으로 '+(cut-score(misses))/points+'문제 더 맞히면 도달')+'</p>').join(''):''
+ const details=groups.map(({unit,area,total,errors})=>'<section class="weak"><b>'+area+' · '+unit+' · '+errors.length+'/'+total+'개 오답</b>'+
+  errors.map(n=>'<div>'+button('review',(n+1)+'번','',n)+'<span>'+list()[n].name+'</span></div>').join('')+'</section>').join('')
+ return '<section class="diagnosis"><h2>학습 진단</h2><p>'+title()+' · '+scope()+' · '+score(misses)+'점 / 100점 · '+(list().length-misses.length)+'개 정답</p>'+summary+
+  (groups.length?'<h2>보완할 영역·단원·유형</h2>'+details:'<p>모든 문항을 맞혔어요.</p>')+'</section>'
 }
 function result(){
  let misses=last(),previous=historyOf().at(-2)||[]
@@ -85,10 +129,11 @@ function result(){
   return {u,ids,bad,rate:Math.round((ids.length-bad.length)*100/ids.length)}
  })
  const weakest=groups.slice().sort((a,b)=>a.rate-b.rate)[0]
- return '<section class="hero"><div><small>'+title()+' · 채점 결과</small><h1><em>'+(20-misses.length)+'</em> / 20 정답</h1><p>'+(misses.length?weakest.u+'부터 복습해 보세요.':'모두 맞았어요!')+'</p></div>'+(finish?avatar(true):'')+'</section>'+
+ return '<section class="hero"><div><small>'+title()+' · 채점 결과</small><h1><em>'+score(misses)+'</em> / 100점</h1><p>'+(list().length-misses.length)+' / '+list().length+' 정답 · '+(misses.length?weakest.u+'부터 복습해 보세요.':'모두 맞았어요!')+'</p></div>'+(finish?avatar(true):'')+'</section>'+
  '<section class="paper"><h2>단원별 정답률</h2>'+groups.map(({u,ids,bad,rate})=>'<div class="rate"><b>'+u+'</b><meter min="0" max="100" value="'+rate+'"></meter><strong>'+rate+'%</strong><span>'+(ids.length-bad.length)+' / '+ids.length+'</span></div>').join('')+
  (previous.length?'<p>지난번에도 틀린 문제 · '+(repeat.length?repeat.map(i=>i+1+'번').join(', '):'없음')+'</p>':'')+
- (misses.length?'<h2>오답 복습</h2>'+nums(misses,'review')+'<div class="actions">'+button('review','오답 판서 보기','primary',misses[0])+button('wrongPrint','오답 유사문제 인쇄')+'</div>':button('study','그림 판서 보기','primary'))+
+ '<div class="actions">'+(misses.length?button('mistakes','오답 한 번에 인쇄','primary')+button('review','오답 판서 보기','',misses[0])+button('wrongPrint','오답 유사문제 인쇄'):button('study','그림 판서 보기'))+button('diagnosis','진단지 인쇄')+'</div>'+
+ diagnosis(misses)+
  '<div class="links">'+button('grade','다시 채점')+button('home','다른 과정 보기')+'</div><p class="notice" role="status"></p></section>'
 }
 function study(){
@@ -140,8 +185,7 @@ function playBoard(){
 }
 function draw(){
  stopBoard()
- const old=app.querySelector('video')
- if(old)old.pause()
+ app.querySelectorAll('audio,video').forEach(media=>media.pause())
  app.innerHTML=({home,grade,result,study})[view]()
  document.querySelector('.back').hidden=view==='home'
  if(view==='study'){
@@ -190,13 +234,14 @@ function openStudy(i,filter){
 function printItems(mode){
  const review=mode==='practice'||mode==='practiceAnswers'
  const answers=mode==='answers'||mode==='practiceAnswers'
+ const mistakes=mode==='mistakes'
  let items=[]
- for(let i of review?last():all()){
+ for(let i of review||mistakes?last():all()){
   let q=list()[i]
   const vs=review?q.variants.slice(1,amount+1):[q.variants[0]]
-  vs.forEach((v,j)=>items.push({v,label:(i+1)+'번'+(review?' · 유사 '+(j+1):''),unit:q.unit}))
+  vs.forEach((v,j)=>items.push({v,label:(i+1)+'번'+(review?' · 유사 '+(j+1):' · '+points+'점'),unit:q.unit}))
  }
- const label=(review?'오답 유사문제 ':'')+(answers?'정답·해설':'시험지')
+ const label=mistakes?'오답 복습지':(review?'오답 유사문제 ':'')+(answers?'정답·해설':'시험지')
  sheet.innerHTML=''
  for(let j=0;j<items.length;j+=4){
   let page=document.createElement('section')
@@ -225,14 +270,28 @@ document.addEventListener('click',e=>{
  if(!b)return
  const act=b.dataset.act,id=Number(b.dataset.id)
  if(act==='avatar')return play()
- if(['print','answers','practice','practiceAnswers'].includes(act))return printItems(act)
+ if(['print','answers','practice','practiceAnswers','mistakes'].includes(act))return printItems(act)
+ if(act==='diagnosis'){
+  sheet.innerHTML=diagnosis(last())
+  sheet.querySelectorAll('button').forEach(b=>b.replaceWith(b.textContent))
+  const mark=document.createElement('p')
+  mark.textContent=student
+  sheet.querySelector('h2').after(mark)
+  return window.print()
+ }
  if(act==='wrongPrint')return practice()
  if(act==='close')return b.closest('dialog').close()
  if(act==='playBoard')return playBoard()
  if(act==='course'||act==='round'){
   if(act==='course')course=id
-  else round=id
-  // Keep the opening video running across course changes.
+  else if(round!==id){
+   round=id
+   const voice=app.querySelector('audio')
+   const restart=!voice.paused
+   voice.pause()
+   voice.src='assets/welcome-'+(round+1)+'.m4a'
+   if(restart)play()
+  }
   app.querySelector('#courses').innerHTML=courseDetails()
   app.querySelector('[data-act="'+act+'"][data-id="'+id+'"]').focus({preventScroll:true})
   if(app.querySelector('.avatar[data-blocked]'))play()
@@ -278,8 +337,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{
  if(document.documentElement.classList.contains('elem4-pending')||!window.GFIELD_ELEM4_GATE)return
  student=window.GFIELD_ELEM4_GATE.studentName()
- key='gfield-42-transfer-v2:'+student
+ key='gfield-42-transfer-v3:'+student
  try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ try{previousExams=JSON.parse(localStorage.getItem('gfield-42-transfer-v2:'+student))||{}}catch{}
  draw()
  play()
 },{once:true})
