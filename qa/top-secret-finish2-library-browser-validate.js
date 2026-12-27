@@ -22,7 +22,7 @@ async function verifyTopSecretFinishTwo(browser) {
   const book = dataContext.window.GFIELD_DATA.books.find(item => item && item.accessKey === key);
   assert.equal(book?.title, '시크릿 마무리 모의고사 2회');
   assert.equal(book?.pdf, '', '시험지는 페이지별 이미지로만 연결');
-  assert.equal(book?.pages, 7);
+  assert.equal(book?.pages, 9);
   assert.equal(book?.video, '', '강의는 아직 연결하지 않음');
   assert.equal(book?.links?.length, 3, '정답·유사문제·유사문제 풀이 PDF 링크');
   for (const link of book.links) {
@@ -57,7 +57,7 @@ async function verifyTopSecretFinishTwo(browser) {
     if (allowed) {
       await entry.click();
       await page.waitForSelector('#bookviewer.open');
-      assert.equal(await page.locator('#bookviewer .bv-pg img').count(), 7, '시험지 7쪽 미리보기');
+      assert.equal(await page.locator('#bookviewer .bv-pg img').count(), 9, '시험지 9쪽 미리보기');
       await page.waitForFunction(() => [...document.querySelectorAll('#bookviewer .bv-pg img')].every(img => img.complete && img.naturalWidth > 0));
       assert.equal(await page.locator('#bv-actions a[download]').count(), 3, '풀이·유사문제 바로 다운로드');
       for (let i = 0; i < book.links.length; i += 1) {

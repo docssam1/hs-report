@@ -175,7 +175,8 @@
         ready: true,
         paper: {
           imageDir:'original_form_1',
-          imagePages:6,
+          imagePages:9,
+          newForm:true,
           pageRanges:[[1,6],[7,12],[13,18],[19,24],[25,28],[29,30]]
         },
         answerUrl: 'output/pdf/hwangso-original-form-mock-01-rebuilt-answer.pdf',
@@ -188,7 +189,8 @@
         ready: true,
         paper: {
           imageDir:'original_form_2_v2',
-          imagePages:6,
+          imagePages:9,
+          newForm:true,
           pageRanges:[[1,6],[7,12],[13,18],[19,24],[25,28],[29,30]]
         },
         answerUrl: 'output/pdf/hwangso-original-form-mock-02-rebuilt-answer.pdf',

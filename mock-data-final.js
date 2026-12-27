@@ -1766,8 +1766,9 @@ window.GFIELD_MOCK_FINAL = {
       "script": "",
       "paper": {
         "imageDir": "final_5",
-        "imagePages": 7,
-        "copyrightMissingPages": [1]
+        "imagePages": 9,
+        "copyrightMissingPages": [],
+        "newForm": true
       },
       "reportedAverage": 27,
       "scoreGuidance": [
@@ -2222,7 +2223,7 @@ window.GFIELD_MOCK_FINAL = {
     video:'https://youtu.be/NpGefamVXp8',
     script:'영상 해설 문항별 시작 시각 연결 완료',
     answerUrl:'answer.html?set=final&round=7',
-    paper:{imageDir:'final_7',imagePages:8},
+    paper:{imageDir:'final_7_v2',imagePages:9,newForm:true},
     items:rows.map(function(row){return {no:row[0],type:row[1],detailType:row[1],area:row[2],subarea:row[3],answer:row[4],comment:'',taxonomyReviewStatus:'verified-source-bound',curriculumReviewStatus:'pending'};}),
     stats:{},
     ready:true,
@@ -2292,14 +2293,14 @@ window.GFIELD_MOCK_FINAL = {
   model.rounds['8']={
     title:'최종 실전 모의고사 8회',seriesLabel:'최종 실전',standalone:true,cumulative:false,minutes:80,
     video:'https://youtu.be/R-ntnWKyRsQ',script:'영상 해설 연결 예정',answerUrl:'answer.html?set=final&round=8',
-    paper:{imageDir:'final_8',imagePages:8},
+    paper:{imageDir:'final_8',imagePages:9,newForm:true},
     items:rows.map(function(row){return {no:row[0],type:row[1],detailType:row[1],area:row[2],subarea:row[3],answer:row[4],pts:row[0]<=12?2.7:(row[0]<=22?3.4:4.2),comment:'',taxonomyReviewStatus:'verified-source-bound',curriculumReviewStatus:'pending'};}),
     stats:{},ready:true,lockedQuestions:[],
     reviewNote:'원장 확정 답 적용. 11번 ②, 13번 26개, 20번 병호 4개·태영 3개, 21번 수정본 5,300개, 23번 굵은 선 가운데 점 통과 불가 규칙으로 42가지, 25번 220초, 28번 1에서 멈추는 기준 34개, 30번 102개.'
   };
   var q20=model.rounds['8'].items.filter(function(item){return item.no===20;})[0];
   q20.comment='만두는 모두 17+11+9+5+8=50개이므로 한 사람당 10개씩 가집니다. 철수가 병호에게 4개, 태영에게 3개를 주면 철수 10개, 병호 15개, 태영 12개가 됩니다. 이어 병호가 민수에게 5개, 태영이 영희에게 2개를 주면 다섯 명 모두 10개씩 가집니다.';
-  q20.caution='✓ 답안 검수: 2026-10-05 원장 확정 답은 병호 4개·태영 3개입니다. 원본에는 총 전달 수 최소 조건이 없으므로 이 답의 유일성을 주장하거나 원본 지문에 조건을 임의로 추가하지 않습니다.';
+  q20.caution='✓ 답안 검수: 시험지에 「주고받는 만두의 개수의 합이 가장 적게」라는 조건을 넣었습니다.';
 })(window.GFIELD_MOCK_FINAL);
 
 /* 파이널 1회 이원목적 분류: 대영역(area) → 소영역(subarea) → 세부유형(type).

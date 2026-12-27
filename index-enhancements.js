@@ -161,7 +161,7 @@
       desc:'80분 · 30문항 · 100점',
       pdf:'output/pdf/hwangso-original-form-mock-01-rebuilt.pdf',
       imgdir:'original_form_1',
-      pages:6,
+      pages:9,
       video:originalVideos[1],
       date:'2026-08-25',
       links:[
@@ -178,7 +178,7 @@
       desc:'80분 · 30문항 · 100점',
       pdf:'output/pdf/hwangso-original-form-mock-02-rebuilt.pdf',
       imgdir:'original_form_2_v2',
-      pages:6,
+      pages:9,
       video:originalVideos[2],
       date:'2026-08-25',
       links:[
@@ -322,7 +322,7 @@
       if(book.folder==='추가 모의고사'&&/초등선발\s*대비\s*시그니처\s*실전\s*모의고사/.test(String(book.title||''))){
         book.pdf='output/pdf/hwangso-original-form-mock-0'+round+'-rebuilt.pdf';
         book.imgdir=round===2?'original_form_2_v2':'original_form_1';
-        book.pages=6;
+        book.pages=9;
         book.desc='80분 · 30문항 · 100점';
         book.video=originalVideos[round]||'';
         book.links=[

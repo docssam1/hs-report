@@ -2568,7 +2568,7 @@ window.GFIELD_DATA = {
       "accessKey": "mock-final-5",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/%EC%B4%88%EB%93%B1%EA%B3%BC%EC%A0%95%20%EB%8C%80%EB%B9%84%20%EC%B5%9C%EC%A2%85%20%EB%AA%A8%EC%9D%98%EA%B3%A0%EC%82%AC%205%ED%9A%8C.pdf",
       "imgdir": "final_5",
-      "pages": 7,
+      "pages": 9,
       "video": "https://www.youtube.com/watch?v=1uhIx_l04EA",
       "cover": "",
       "date": "2026-07-28",
@@ -2610,9 +2610,9 @@ window.GFIELD_DATA = {
       "title": "최종 실전 모의고사 7회",
       "accessKey": "mock-final-7",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/%EC%B4%88%EB%93%B1%EA%B3%BC%EC%A0%95%20%EB%8C%80%EB%B9%84%20%EC%B5%9C%EC%A2%85%20%EB%AA%A8%EC%9D%98%EA%B3%A0%EC%82%AC%207%ED%9A%8C.pdf",
-      "imgdir": "final_7",
-      "pages": 8,
-      "cover": "materials/final_7/001.jpg",
+      "imgdir": "final_7_v2",
+      "pages": 9,
+      "cover": "materials/final_7_v2/001.jpg",
       "date": "2026-07-28",
       "links": [
         {
@@ -2635,7 +2635,7 @@ window.GFIELD_DATA = {
       "accessKey": "mock-final-8",
       "pdf": "",
       "imgdir": "final_8",
-      "pages": 8,
+      "pages": 9,
       "cover": "materials/final_8/001.jpg",
       "date": "2026-07-28",
       "links": [
@@ -2677,7 +2677,7 @@ window.GFIELD_DATA = {
       "accessKey": "mock-top-secret-finish-1",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/top-secret-finish-1-questions.pdf",
       "imgdir": "top-secret-finish-1",
-      "pages": 7,
+      "pages": 9,
       "cover": "materials/top-secret-finish-1/001.jpg",
       "desc": "30문항 · 100점",
       "video": "",
@@ -2706,7 +2706,7 @@ window.GFIELD_DATA = {
       "accessKey": "mock-top-secret-finish-2",
       "pdf": "",
       "imgdir": "top-secret-finish-2",
-      "pages": 7,
+      "pages": 9,
       "cover": "materials/top-secret-finish-2/001.jpg",
       "desc": "30문항 · 100점",
       "video": "",
@@ -2951,7 +2951,7 @@ window.GFIELD_DATA = {
       ],
       "video": "https://youtu.be/_DDz_JTccso",
       "imgdir": "bk_ms6emb3e",
-      "pages": 6
+      "pages": 9
     },
     {
       "folder": "중급 모의고사",
@@ -2979,7 +2979,7 @@ window.GFIELD_DATA = {
       ],
       "video": "https://youtu.be/CvYfiAsb4Mc",
       "imgdir": "bk_ms6ensul",
-      "pages": 6
+      "pages": 9
     },
     {
       "folder": "중급 모의고사",
@@ -3006,7 +3006,7 @@ window.GFIELD_DATA = {
         }
       ],
       "imgdir": "bk_ms6eqsbs",
-      "pages": 6,
+      "pages": 9,
       "video": "https://youtu.be/U5Kk7reqz4Q"
     },
     {
@@ -3035,7 +3035,7 @@ window.GFIELD_DATA = {
       ],
       "video": "https://youtu.be/cBZ7iS4keIo",
       "imgdir": "bk_ms6f4ue6",
-      "pages": 6
+      "pages": 9
     },
     {
       "folder": "개념 교재",

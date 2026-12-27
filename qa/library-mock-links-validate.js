@@ -240,7 +240,7 @@ function assertOriginalFormBooks(data) {
     assert.equal(matches.length, 1, `${expected.title} 책은 정확히 하나여야 함`);
     const book = matches[0];
     assert.equal(book.imgdir, expected.imageDir, `${expected.title} imgdir`);
-    assert.equal(book.pages, 6, `${expected.title} pages`);
+    assert.equal(book.pages, 9, `${expected.title} pages`);
     assert.equal(book.pdf, expected.pdf, `${expected.title} 원본 PDF`);
     assert.equal(book.desc, '80분 · 30문항 · 100점', `${expected.title} 시험 정보`);
     assert.equal(book.video, expected.video, `${expected.title} 풀이 강의`);
@@ -258,7 +258,7 @@ function assertOriginalFormBooks(data) {
       { set: 'original', round: String(expected.round), go: 'answer', name: ONSITE_STUDENT },
       `${expected.title} 답 입력`,
     );
-    assertImageSet(expected.imageDir, 6);
+    assertImageSet(expected.imageDir, 9);
     assert.equal(fs.existsSync(path.join(ROOT, expected.pdf)), true, `${expected.title} 원본 PDF 파일`);
     assert.equal(fs.existsSync(path.join(ROOT, expected.answer)), true, `${expected.title} 정답 PDF 파일`);
   });
@@ -325,7 +325,7 @@ check('원본형 진단 데이터와 서재 이미지 경로 일치', () => {
   ORIGINAL_FORM_BOOKS.forEach((expected) => {
     const round = model.rounds[String(expected.round)];
     assert.equal(round.paper.imageDir, expected.imageDir);
-    assert.equal(round.paper.imagePages, 6);
+    assert.equal(round.paper.imagePages, 9);
     assert.equal(round.items.length, 30);
     assert.equal(round.items.reduce((sum, item) => sum + item.pts, 0).toFixed(1), '100.0');
     assert.deepEqual(round.paper.pageRanges, [[1,6],[7,12],[13,18],[19,24],[25,28],[29,30]]);

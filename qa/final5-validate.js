@@ -26,7 +26,7 @@ assert.match(round.video, /1uhIx_l04EA/);
 assert.equal(round.reportedAverage, 27);
 assert.match(round.teacherComment, /일품 컷은 16점/);
 assert.match(round.teacherComment, /실력은 24점/);
-assert.equal(round.paper.imagePages, 7);
+assert.equal(round.paper.imagePages, 9);
 assert.ok(Math.abs(model.blueprint.reduce((sum, row) => sum + row.pts, 0) - 100) < 1e-9);
 
 const byNo = Object.fromEntries(round.items.map(item => [item.no, item]));

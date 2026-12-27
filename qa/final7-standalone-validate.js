@@ -20,7 +20,7 @@ assert.equal(round.minutes,80,'source paper states 80 minutes');
 assert.equal(round.items.length,30,'source paper has 30 questions');
 assert.equal(round.items.filter(item=>item.taxonomyReviewStatus==='verified-source-bound').length,30,'all Final 7 report types must use the reviewed source-bound taxonomy');
 assert.equal(round.items.every(item=>item.area&&item.subarea&&item.detailType),true,'all Final 7 report types must have an explicit area, subarea, and detail type');
-assert.equal(round.paper.imagePages,8,'source paper has 8 pages');
+assert.equal(round.paper.imagePages,9,'new paper has 9 pages');
 assert.equal(round.ready,true,'reviewed Final 7 is released to students with the dedicated round approval');
 assert.deepEqual(Array.from(round.lockedQuestions),[],'no Final 7 source question remains in the review lock');
 assert.equal(round.stats.rankEvidence,undefined,'historical forecast must not be marked as measured Final7 rank');
@@ -66,8 +66,8 @@ assert(q29.caution.startsWith('✓ 필기 해설 정정:'),'Q29 must visibly dis
 const exam=path.join(root,'materials','초등과정 대비 최종 모의고사 7회.pdf');
 assert(fs.existsSync(exam),'public source exam PDF missing');
 const hash=crypto.createHash('sha256').update(fs.readFileSync(exam)).digest('hex').toUpperCase();
-assert.equal(hash,'BFE893C3C3DF1C159CCA3D659DA679A7A6005BA93C53E467AFF043F6BDB73C5F','exam PDF must remain byte-identical to source');
-for(let n=1;n<=8;n++)assert(fs.existsSync(path.join(root,'materials','final_7',String(n).padStart(3,'0')+'.jpg')),'rendered page '+n+' missing');
+assert.equal(hash,'65639145206FFE31463B5358D5928E0A6A533BDB3AAB3AE1EA9BB3ED64BD8BF4','exam PDF must be the approved new-form file');
+for(let n=1;n<=9;n++)assert(fs.existsSync(path.join(root,'materials','final_7_v2',String(n).padStart(3,'0')+'.jpg')),'rendered page '+n+' missing');
 
 const routesWindow={location:{href:'https://hs.gfieldacademy.net/index.html',origin:'https://hs.gfieldacademy.net'}};
 vm.runInNewContext(fs.readFileSync(path.join(root,'final-last-routes.js'),'utf8'),{window:routesWindow,URL});
