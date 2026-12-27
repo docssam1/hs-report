@@ -395,10 +395,12 @@ document.addEventListener('click',e=>{
  if(act==='hide')step=0
  if(act==='show')step=list()[number].variants[variant].steps.length
  draw()
+ // 문제를 열면 판서와 음성을 바로 시작한다. 유사문제는 음성이 없고 답이 먼저 보이면 안 되므로 제외한다.
+ if(view==='study'&&!variant&&['study','all','wrong','review','number','variant','prev','next'].includes(act))playBoard()
  if(act==='save')play()
  if(act==='nextStep')sayStep()
  if(['prevStep','nextStep','show','hide'].includes(act))app.querySelector('.board').lastElementChild?.scrollIntoView({block:'nearest'})
- else if(view==='study'&&['number','variant','prev','next'].includes(act))app.querySelector('article').scrollIntoView({block:'start'})
+ else if(view==='study'&&['study','all','wrong','review','number','variant','prev','next'].includes(act))app.querySelector('article').scrollIntoView({block:'start'})
  else if(act!=='course')window.scrollTo(0,0)
 })
 document.addEventListener('DOMContentLoaded',()=>{
