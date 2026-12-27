@@ -1,7 +1,7 @@
 /* =========================================================
  * 지필드 영재교육 · 생각하는 황소 대비 아카이브 (GFIELD-ON)
  * 공용 데이터 파일 — 관리자 콘솔에서 자동 생성됨
- * 생성: 2026. 12. 12. 오후 5:36:20
+ * 생성: 2026. 12. 27. 오전 11:44:47
  * ========================================================= */
 window.GFIELD_DATA = {
   "meta": {
@@ -738,7 +738,6 @@ window.GFIELD_DATA = {
     "노관호",
     "박서진",
     "박선우",
-    "박재이",
     "변서진",
     "심채안",
     "유호연",
@@ -827,7 +826,8 @@ window.GFIELD_DATA = {
     "최지안",
     "최지우",
     "허유민",
-    "DEMO"
+    "DEMO",
+    "박재이"
   ],
   "attendance": {
     "허유민": [
@@ -8835,7 +8835,8 @@ window.GFIELD_DATA = {
         "feb-w03",
         "feb-w04",
         "feb-w05",
-        "feb-w06"
+        "feb-w06",
+        "feb-w07"
       ],
       "김서현": [
         "feb-w01",
@@ -8843,7 +8844,8 @@ window.GFIELD_DATA = {
         "feb-w03",
         "feb-w04",
         "feb-w05",
-        "feb-w06"
+        "feb-w06",
+        "feb-w07"
       ],
       "이승우": [
         "feb-w01",
@@ -8851,7 +8853,8 @@ window.GFIELD_DATA = {
         "feb-w03",
         "feb-w04",
         "feb-w05",
-        "feb-w06"
+        "feb-w06",
+        "feb-w07"
       ],
       "정준우": [
         "feb-w01",
@@ -8880,7 +8883,8 @@ window.GFIELD_DATA = {
         "feb-w03",
         "feb-w04",
         "feb-w05",
-        "feb-w06"
+        "feb-w06",
+        "feb-w07"
       ],
       "박서진": [],
       "박재이": [],
@@ -8894,7 +8898,8 @@ window.GFIELD_DATA = {
         "feb-w03",
         "feb-w04",
         "feb-w05",
-        "feb-w06"
+        "feb-w06",
+        "feb-w07"
       ],
       "김서후": [
         "feb-w01",
@@ -8902,7 +8907,8 @@ window.GFIELD_DATA = {
         "feb-w03",
         "feb-w04",
         "feb-w05",
-        "feb-w06"
+        "feb-w06",
+        "feb-w07"
       ],
       "장하연": [
         "feb-w01",
@@ -8910,7 +8916,8 @@ window.GFIELD_DATA = {
         "feb-w03",
         "feb-w04",
         "feb-w05",
-        "feb-w06"
+        "feb-w06",
+        "feb-w07"
       ],
       "김루아": [
         "feb-w03",
