@@ -162,7 +162,8 @@
     sourceRevision:'2026-08-24-correction-sheet-q19-unique-90min',
     paper:{
       imageDir:'last_final_4',
-      imagePages:6,
+      imagePages:9,
+      newForm:true,
       corrections:[
         {
           qno:19,

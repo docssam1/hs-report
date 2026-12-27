@@ -315,7 +315,8 @@
         sourceRevision:'2026-11-09-remove-q29-correction-notice',
         paper:{
           imageDir:'last_final_1',
-          imagePages:6,
+          imagePages:9,
+          newForm:true,
           // 2026-11-09: 사용자 확인에 따라 1회 정정 안내지는 표시하지 않습니다. 원문은 보존합니다.
           corrections:[],
           questions:questions,
@@ -337,7 +338,8 @@
         sourceRevision:'2026-08-23-pdf-clean-6pages-answers-verified-90min',
         paper:{
           imageDir:'last_final_2',
-          imagePages:6,
+          imagePages:9,
+          newForm:true,
           questions:round2Questions,
           pages:[
             {page:1,left:[1,2,3],right:[4,5,6],leftRows:'1.05fr .62fr 1.2fr',rightRows:'.92fr 1.25fr 1.15fr',band:'1번부터 12번까지는 [2.7점]짜리 문제입니다.'},

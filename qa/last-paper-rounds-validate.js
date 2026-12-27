@@ -40,10 +40,10 @@ function inspectRound(no) {
   assert.ok(round, `round ${no} missing`);
   assert.ok(round.paper, `round ${no} paper missing`);
   assert.equal(round.paper.imageDir, `last_final_${no}`, `round ${no} image directory`);
-  assert.equal(round.paper.imagePages, 6, `round ${no} image page count`);
+  assert.equal(round.paper.imagePages, 9, `round ${no} image page count`);
   const imageRoot = path.join(ROOT, 'materials', round.paper.imageDir);
   const pageImages = fs.readdirSync(imageRoot).filter(name => /^\d{3}\.jpg$/i.test(name)).sort();
-  assert.deepEqual(pageImages, Array.from({ length: 6 }, (_, index) => `${String(index + 1).padStart(3, '0')}.jpg`));
+  assert.deepEqual(pageImages, Array.from({ length: 9 }, (_, index) => `${String(index + 1).padStart(3, '0')}.jpg`));
   pageImages.forEach(name => assert.ok(fs.statSync(path.join(imageRoot, name)).size > 50000, `round ${no} ${name} is too small`));
   const questions = round.paper.questions;
   assert.equal(questions.length, 30, `round ${no} question count`);

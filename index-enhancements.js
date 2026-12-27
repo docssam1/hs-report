@@ -136,8 +136,8 @@
 (function(){
   var data=window.GFIELD_DATA;
   if(!data||!Array.isArray(data.books)) return;
-  var finalPages={1:8,2:6,3:7,4:6};
-  var finalCopyrightPages={1:[1,2,3,4,5,6],2:[1,2,3,4,5],3:[],4:[1,2,3,4,5]};
+  var finalPages={1:9,2:9,3:9,4:9};
+  var finalCopyrightPages={1:[],2:[],3:[],4:[]};
   var lastVideos={
     1:'https://youtu.be/T9LbJLG2BRQ',
     2:'https://youtu.be/YiKvaYUlIp4',
@@ -305,7 +305,7 @@
         var lastBase=window.GFIELD_FINAL_LAST_ROUTES?window.GFIELD_FINAL_LAST_ROUTES.route('last',round,''):'final.html?set=last&round='+round;
         book.pdf='';
         book.imgdir='last_final_'+round;
-        book.pages=6;
+        book.pages=9;
         book.video=lastVideos[round];
         var lastLinks=[
           {label:'실전 타이머',url:withName(lastBase+'&go=timer')},

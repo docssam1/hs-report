@@ -534,8 +534,8 @@ window.GFIELD_DATA = {
         {
           "title": "파이널 모의고사 1회",
           "url": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/%EC%B4%88%EB%93%B1%EA%B3%BC%EC%A0%95%20%EB%8C%80%EB%B9%84%20%ED%8C%8C%EC%9D%B4%EB%84%90%20%EB%AA%A8%EC%9D%98%EA%B3%A0%EC%82%AC%201%ED%9A%8C.pdf",
-          "folder": "tb_mtnog5pv",
-          "pages": 8
+          "folder": "final_1",
+          "pages": 9
         }
       ]
     },
@@ -558,8 +558,8 @@ window.GFIELD_DATA = {
         {
           "title": "초등과정 대비 파이널 모의고사 2회",
           "url": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/1789103859137_yhkk__________________2_.pdf",
-          "folder": "tb_mtwi9277",
-          "pages": 6
+          "folder": "final_2",
+          "pages": 9
         },
         {
           "title": "초등과정 대비 파이널 모의고사 2회 손필기",
@@ -586,8 +586,8 @@ window.GFIELD_DATA = {
         {
           "title": "파이널 모의고사 3회 모의고사",
           "url": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/1789720382594_1spe__________________3_.pdf",
-          "folder": "tb_mu6pb5a1",
-          "pages": 7
+          "folder": "final_3",
+          "pages": 9
         },
         {
           "title": "초등과정 대비 파이널 모의고사 3회 손필기",
@@ -616,8 +616,8 @@ window.GFIELD_DATA = {
         {
           "title": "파이널 모의고사 4회",
           "url": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/1789987797818_y2fl__________________4_.pdf",
-          "folder": "tb_mub4isz3",
-          "pages": 6
+          "folder": "final_4",
+          "pages": 9
         },
         {
           "title": "초등과정 대비 파이널 모의고사 4회 손필기",
@@ -646,7 +646,7 @@ window.GFIELD_DATA = {
         {
           "title": "최종 실전 모의고사 1회 · 원본 시험지",
           "folder": "last_final_1",
-          "pages": 6
+          "pages": 9
         },
         {
           "title": "최종 실전 모의고사 1회 · 답안·해설",
@@ -665,7 +665,7 @@ window.GFIELD_DATA = {
         {
           "title": "최종 실전 모의고사 2회 · 원본 시험지",
           "folder": "last_final_2",
-          "pages": 6
+          "pages": 9
         },
         {
           "title": "최종 실전 모의고사 2회 · 답안·해설",
@@ -684,7 +684,7 @@ window.GFIELD_DATA = {
         {
           "title": "최종 실전 모의고사 3회 · 원본 시험지",
           "folder": "last_final_3",
-          "pages": 6
+          "pages": 9
         },
         {
           "title": "최종 실전 모의고사 3회 · 답안·해설",
@@ -703,7 +703,7 @@ window.GFIELD_DATA = {
         {
           "title": "최종 실전 모의고사 4회 · 원본 시험지",
           "folder": "last_final_4",
-          "pages": 6
+          "pages": 9
         },
         {
           "title": "최종 실전 모의고사 4회 · 답안·해설",
@@ -2734,15 +2734,8 @@ window.GFIELD_DATA = {
       "title": "파이널 실전 모의고사 1회",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/%EC%B4%88%EB%93%B1%EA%B3%BC%EC%A0%95%20%EB%8C%80%EB%B9%84%20%ED%8C%8C%EC%9D%B4%EB%84%90%20%EB%AA%A8%EC%9D%98%EA%B3%A0%EC%82%AC%201%ED%9A%8C.pdf",
       "imgdir": "final_1",
-      "pages": 8,
-      "copyrightMissingPages": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
+      "pages": 9,
+      "copyrightMissingPages": [],
       "video": "https://youtu.be/bA-ddeRW-mM",
       "cover": "",
       "date": "2026-07-28",
@@ -2766,14 +2759,8 @@ window.GFIELD_DATA = {
       "title": "파이널 실전 모의고사 2회",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/%EC%B4%88%EB%93%B1%EA%B3%BC%EC%A0%95%20%EB%8C%80%EB%B9%84%20%ED%8C%8C%EC%9D%B4%EB%84%90%20%EB%AA%A8%EC%9D%98%EA%B3%A0%EC%82%AC%202%ED%9A%8C.pdf",
       "imgdir": "final_2",
-      "pages": 6,
-      "copyrightMissingPages": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
+      "pages": 9,
+      "copyrightMissingPages": [],
       "video": "https://youtu.be/_dEhSC9ZaKo",
       "cover": "",
       "date": "2026-07-28",
@@ -2797,7 +2784,7 @@ window.GFIELD_DATA = {
       "title": "파이널 실전 모의고사 3회",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/%EC%B4%88%EB%93%B1%EA%B3%BC%EC%A0%95%20%EB%8C%80%EB%B9%84%20%ED%8C%8C%EC%9D%B4%EB%84%90%20%EB%AA%A8%EC%9D%98%EA%B3%A0%EC%82%AC%203%ED%9A%8C.pdf",
       "imgdir": "final_3",
-      "pages": 7,
+      "pages": 9,
       "copyrightMissingPages": [],
       "video": "https://youtu.be/W7J1DnR6W4Y",
       "cover": "",
@@ -2822,14 +2809,8 @@ window.GFIELD_DATA = {
       "title": "파이널 실전 모의고사 4회",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/materials/%EC%B4%88%EB%93%B1%EA%B3%BC%EC%A0%95%20%EB%8C%80%EB%B9%84%20%ED%8C%8C%EC%9D%B4%EB%84%90%20%EB%AA%A8%EC%9D%98%EA%B3%A0%EC%82%AC%204%ED%9A%8C.pdf",
       "imgdir": "final_4",
-      "pages": 6,
-      "copyrightMissingPages": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
+      "pages": 9,
+      "copyrightMissingPages": [],
       "video": "https://youtu.be/VqHjNHMYVs8",
       "cover": "",
       "date": "2026-07-28",
@@ -2853,7 +2834,7 @@ window.GFIELD_DATA = {
       "title": "최종 실전 모의고사 1회",
       "pdf": "",
       "imgdir": "last_final_1",
-      "pages": 6,
+      "pages": 9,
       "video": "https://youtu.be/T9LbJLG2BRQ",
       "cover": "",
       "date": "2026-07-28",
@@ -2877,7 +2858,7 @@ window.GFIELD_DATA = {
       "title": "최종 실전 모의고사 2회",
       "pdf": "",
       "imgdir": "last_final_2",
-      "pages": 6,
+      "pages": 9,
       "video": "https://youtu.be/YiKvaYUlIp4",
       "cover": "",
       "date": "2026-07-28",
@@ -2901,7 +2882,7 @@ window.GFIELD_DATA = {
       "title": "최종 실전 모의고사 3회",
       "pdf": "",
       "imgdir": "last_final_3",
-      "pages": 6,
+      "pages": 9,
       "video": "https://youtu.be/M4EHgd42ReU",
       "cover": "",
       "date": "2026-07-28",
@@ -2925,7 +2906,7 @@ window.GFIELD_DATA = {
       "title": "최종 실전 모의고사 4회",
       "pdf": "",
       "imgdir": "last_final_4",
-      "pages": 6,
+      "pages": 9,
       "video": "https://youtu.be/ZiOpTckV_wM",
       "cover": "",
       "date": "2026-07-28",

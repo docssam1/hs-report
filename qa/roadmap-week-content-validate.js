@@ -42,7 +42,7 @@ assert.equal(String(last1.content.homework || '').trim(), '', '임의 과제 추
 const last1Books = Array.from(last1.content.textbooks || []);
 assert.equal(last1Books.length, 3, '최종 1회 원본·답안·진단 자료');
 assert.equal(last1Books[0].folder, 'last_final_1');
-assert.equal(last1Books[0].pages, 6);
+assert.equal(last1Books[0].pages, 9);
 assert.match(String(last1Books[1].url || ''), /final\.html\?set=last&round=1&go=answer$/);
 assert.match(String(last1Books[2].url || ''), /final\.html\?set=last&round=1&go=report$/);
 

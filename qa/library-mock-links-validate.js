@@ -13,9 +13,9 @@ const ORIGINAL_DATA_FILE = path.join(ROOT, 'mock-data-original.js');
 const FINAL_PAGE_FILE = path.join(ROOT, 'final.html');
 const INDEX_FILE = path.join(ROOT, 'index.html');
 
-const FINAL_PAGE_COUNTS = [8, 6, 7, 6];
-const FINAL_COPYRIGHT_MISSING = [[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5], [], [1, 2, 3, 4, 5]];
-const LAST_PAGE_COUNTS = [6, 6, 6, 6];
+const FINAL_PAGE_COUNTS = [9, 9, 9, 9];
+const FINAL_COPYRIGHT_MISSING = [[], [], [], []];
+const LAST_PAGE_COUNTS = [9, 9, 9, 9];
 const LAST_VIDEOS = [
   'https://youtu.be/T9LbJLG2BRQ',
   'https://youtu.be/YiKvaYUlIp4',

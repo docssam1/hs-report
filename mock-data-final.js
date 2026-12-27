@@ -172,8 +172,9 @@ window.GFIELD_MOCK_FINAL = {
       "script": "",
       "paper": {
         "imageDir": "final_1",
-        "imagePages": 8,
-        "copyrightMissingPages": [1, 2, 3, 4, 5, 6]
+        "imagePages": 9,
+        "copyrightMissingPages": [],
+        "newForm": true
       },
       "items": [
         {
@@ -560,8 +561,9 @@ window.GFIELD_MOCK_FINAL = {
       "script": "",
       "paper": {
         "imageDir": "final_2",
-        "imagePages": 6,
-        "copyrightMissingPages": [1, 2, 3, 4, 5]
+        "imagePages": 9,
+        "copyrightMissingPages": [],
+        "newForm": true
       },
       "items": [
         {
@@ -980,8 +982,9 @@ window.GFIELD_MOCK_FINAL = {
       "script": "",
       "paper": {
         "imageDir": "final_3",
-        "imagePages": 7,
-        "copyrightMissingPages": []
+        "imagePages": 9,
+        "copyrightMissingPages": [],
+        "newForm": true
       },
       "items": [
         {
@@ -1369,8 +1372,9 @@ window.GFIELD_MOCK_FINAL = {
       "script": "",
       "paper": {
         "imageDir": "final_4",
-        "imagePages": 6,
-        "copyrightMissingPages": [1, 2, 3, 4, 5]
+        "imagePages": 9,
+        "copyrightMissingPages": [],
+        "newForm": true
       },
       "week": "9월 2주차",
       "items": [

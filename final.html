@@ -657,6 +657,7 @@ td.weak-cell{white-space:nowrap}
     if(f==='last4-report-practice.js')version='20261022-figures-r2';
     if(f==='last3-report-practice.js')version='20261018-last3-priority9';
     if(f==='mock-rx-data.js')version='20261022-last4-study';
+    if(/^mock-data-(final|last|last3|last4)\.js$/.test(f))version='20261227-newpaper';
     document.write('<scr'+'ipt src="'+f+'?v='+version+'"><\/scr'+'ipt>');
   });
 })();</script>
@@ -2689,7 +2690,7 @@ td.weak-cell{white-space:nowrap}
     var addCopyright=Array.isArray(R.paper.copyrightMissingPages)&&R.paper.copyrightMissingPages.indexOf(pageNo)>=0;
     return '<section class="paper-image-page" data-page="'+pageNo+'" oncontextmenu="return false">'+
       '<img src="'+src+'" alt="'+esc(R.title||roundLabel(roundNum))+' '+pageNo+'쪽" draggable="false">'+
-      (pageNo===1?'<div class="paper-time-correction">제한시간 : '+examMinutes()+'분</div>':'')+
+      (pageNo===1&&!R.paper.newForm?'<div class="paper-time-correction">제한시간 : '+examMinutes()+'분</div>':'')+
       (addCopyright?'<div class="paper-copyright">이 시험지의 전부 또는 일부의 무단전재와 무단복제를<br>금합니다. 저작권 등록번호 C-2025-032626</div>':'')+
       '<div class="paper-image-watermark"><span>'+stamp+'</span><span>'+stamp+'</span><span>'+stamp+'</span></div></section>';
   }
@@ -2726,7 +2727,7 @@ td.weak-cell{white-space:nowrap}
     if(R.ready===false && !preview){ renderStart(); return; }
     var byNo={}; (R.paper.questions||[]).forEach(function(q){byNo[q.no]=q;});
     var imageCount=Number(R.paper.imagePages)||0;
-    var correctionHTML=paperCorrectionsHTML(R);
+    var correctionHTML=R.paper&&R.paper.newForm?'':paperCorrectionsHTML(R);
     var paperHTML=correctionHTML+((R.paper.imageDir&&imageCount)
       ? Array.from({length:imageCount},function(_,i){return paperImagePageHTML(i+1,R);}).join('')
       : R.paper.pages.map(function(p){return paperPageHTML(p,R,byNo);}).join(''));
