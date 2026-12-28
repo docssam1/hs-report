@@ -30,7 +30,7 @@ const tidy=html=>{const box=document.createElement('template');box.innerHTML=htm
 const frac=s=>tidy(s.replace(/(\d+)\/(\d+)/g,'<span class="math-fraction"><span>$1</span><span>$2</span></span>'))
 function avatar(end){
  const clip=end?'g4':'t7'
- const audio=end?'':'<audio preload="none" src="assets/welcome-'+(round+1)+'.m4a"></audio>'
+ const audio=end?'':'<audio preload="none" src="assets/welcome-'+(round+1)+'.m4a?v=2"></audio>'
  return '<button class="avatar" data-act="avatar" aria-label="'+(end?'마무리':'시작')+' 인사 듣기"><img alt="" src="assets/'+clip+'.webp"><canvas width="256" height="256" hidden></canvas><video playsinline preload="none" src="assets/'+clip+'.mp4" hidden></video>'+audio+'<span>▷ 인사 듣기</span></button>'
 }
 function play(){
@@ -355,7 +355,7 @@ document.addEventListener('click',e=>{
    const voice=app.querySelector('audio')
    const restart=!voice.paused
    voice.pause()
-   voice.src='assets/welcome-'+(round+1)+'.m4a'
+   voice.src='assets/welcome-'+(round+1)+'.m4a?v=2'
    if(restart)play()
   }
   app.querySelector('#courses').innerHTML=courseDetails()
