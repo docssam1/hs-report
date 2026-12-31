@@ -1,7 +1,8 @@
 /* 「단원평가 자료실」 내용. 로드맵 > 편입·승급과정 탭에 나온다.
    시험 하나: { id, title, unit, date, paper, items: [{ no, title, video }] }
    - date  : 예) '2026-12-27' (비우면 안 보임)
-   - paper : 시험지 파일이나 주소 (비우면 「시험지 보기」가 안 보임)
+   - paper : { dir, pages, key, sol } materials/<dir>/001.jpg … 쪽 그림 (비우면 「시험지 보기」가 안 보임)
+            key·sol : 답안·풀이 쪽 그림 { dir, pages } — 있으면 시험지 창에 「답안 인쇄」「풀이 인쇄」가 보인다
    - video : mp4 파일 경로(예: 'unit-test/4-1/01.mp4') 또는 유튜브 주소 (비우면 「준비 중」)
 */
 window.UPG_UNIT_TESTS = [
@@ -12,7 +13,15 @@ window.UPG_UNIT_TESTS = [
   "date": "",
   "paper": {
    "dir": "unit-test-4-1-silryeok-1",
-   "pages": 11
+   "pages": 11,
+   "key": {
+    "dir": "unit-test-4-1-silryeok-1-key",
+    "pages": 1
+   },
+   "sol": {
+    "dir": "unit-test-4-1-silryeok-1-sol",
+    "pages": 5
+   }
   },
   "page": "unit-test/4-1-s1/page.js?v=af4ed1bc",
   "items": [
@@ -305,7 +314,15 @@ window.UPG_UNIT_TESTS = [
   "date": "",
   "paper": {
    "dir": "unit-test-4-1-ilpum-2",
-   "pages": 11
+   "pages": 11,
+   "key": {
+    "dir": "unit-test-4-1-ilpum-2-key",
+    "pages": 1
+   },
+   "sol": {
+    "dir": "unit-test-4-1-ilpum-2-sol",
+    "pages": 8
+   }
   },
   "page": "unit-test/4-1/page.js?v=39089",
   "items": [

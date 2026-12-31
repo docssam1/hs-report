@@ -145,6 +145,9 @@
     '.ufb-b .hs-li{width:16px;height:16px;vertical-align:-3px;margin-right:4px;}' +
     '.ufb-b{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:700;}' +
     '.ufb-b:disabled{opacity:.35;}' +
+    '.ufb-prints{display:flex;gap:8px;}' +
+    '@media (max-width:640px){.ufb.has-keys .ufb-bar{flex-wrap:wrap;}.ufb.has-keys .ufb-prints{order:1;width:100%;}.ufb.has-keys .ufb-prints .ufb-b{flex:1;padding:8px 4px;white-space:nowrap;}}' +
+    '@media (max-width:360px){.ufb.has-keys .ufb-prints{gap:6px;}.ufb.has-keys .ufb-prints .hs-li{display:none;}}' +
     '.ufb-b:focus-visible{outline:3px solid #ffd27a;outline-offset:2px;}' +
     '.ufb-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;}' +
     '.ufb-book{position:relative;display:flex;height:100%;max-height:100%;max-width:100%;perspective:2400px;}' +
@@ -327,7 +330,9 @@
   var fb = document.createElement('div');
   fb.className = 'ufb'; fb.setAttribute('role', 'dialog'); fb.setAttribute('aria-modal', 'true'); fb.setAttribute('aria-labelledby', 'ufb-t');
   fb.innerHTML = '<div class="ufb-bar"><span class="ufb-t" id="ufb-t"></span><span class="ufb-pg" aria-live="polite"></span>' +
-    '<button type="button" class="ufb-b" data-act="print">' + (I ? I.LINE.print : '') + '인쇄</button><button type="button" class="ufb-b" data-act="close" aria-label="닫기">✕</button></div>' +
+    '<span class="ufb-prints"><button type="button" class="ufb-b" data-act="print">' + (I ? I.LINE.print : '') + '<span>인쇄</span></button>' +
+    '<button type="button" class="ufb-b" data-act="printkey" hidden>' + (I ? I.LINE.print : '') + '답안 인쇄</button><button type="button" class="ufb-b" data-act="printsol" hidden>' + (I ? I.LINE.print : '') + '풀이 인쇄</button></span>' +
+    '<button type="button" class="ufb-b" data-act="close" aria-label="닫기">✕</button></div>' +
     '<div class="ufb-stage"><div class="ufb-book"></div></div>' +
     '<div class="ufb-nav"><button type="button" class="ufb-b" data-act="prev" aria-label="이전 쪽">‹ 이전</button>' +
     '<input type="range" class="ufb-range" min="0" value="0" aria-label="쪽 이동"><button type="button" class="ufb-b" data-act="next" aria-label="다음 쪽">다음 ›</button></div>';
@@ -412,6 +417,12 @@
     if (!student()) { if (typeof toast === 'function') toast('로그인이 필요합니다'); return; }
     cur.b = b; cur.idx = 0; cur.busy = false; cur.lastFocus = document.activeElement; cur.overflow = document.body.style.overflow;
     fb.querySelector('.ufb-t').textContent = b.title || '교재';
+    /* 답안·풀이 쪽이 있는 시험지(단원평가)만 「답안 인쇄」「풀이 인쇄」를 보인다 */
+    var keys = !!(b.key || b.sol);
+    fb.classList.toggle('has-keys', keys);
+    fb.querySelector('[data-act="print"] span').textContent = keys ? '시험지 인쇄' : '인쇄';
+    fb.querySelector('[data-act="printkey"]').hidden = !b.key;
+    fb.querySelector('[data-act="printsol"]').hidden = !b.sol;
     fb.classList.add('open');
     document.body.style.overflow = 'hidden';
     var probe = new Image();
@@ -434,6 +445,10 @@
     else if (a === 'prev') go(-1);
     else if (a === 'next') go(1);
     else if (a === 'print' && cur.b && typeof printMaterial === 'function') printMaterial(cur.b.imgdir, cur.b.pages, cur.b.title || '교재', cur.b.copyrightMissingPages || []);
+    else if ((a === 'printkey' || a === 'printsol') && cur.b && typeof printMaterial === 'function') {
+      var extra = a === 'printkey' ? cur.b.key : cur.b.sol;
+      if (extra) printMaterial(extra.dir, extra.pages, (cur.b.title || '교재') + (a === 'printkey' ? ' 답안' : ' 풀이'), []);
+    }
   });
   range.addEventListener('input', function () { if (!cur.busy) { cur.idx = Number(range.value); draw(); } });
   document.addEventListener('keydown', function (e) {
@@ -442,7 +457,7 @@
     else if (e.key === 'ArrowRight' && e.target !== range) go(1);
     else if (e.key === 'ArrowLeft' && e.target !== range) go(-1);
     else if (e.key === 'Tab') {   // 대화상자 안에서만 초점 이동
-      var f = Array.prototype.filter.call(fb.querySelectorAll('button,input'), function (x) { return !x.disabled; });
+      var f = Array.prototype.filter.call(fb.querySelectorAll('button,input'), function (x) { return !x.disabled && !x.hidden; });
       if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }

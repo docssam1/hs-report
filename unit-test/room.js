@@ -203,7 +203,7 @@
   function ready(q, t) { return !!(source(q.video) || simSrc(q) || (t && safeLink(t.page))); }
   /* 시험지는 학생 이름 워터마크가 들어가는 자료실 책넘김 창으로만 연다(보기·인쇄 모두). 파일을 바로 여는 링크는 두지 않는다 */
   function hasPaper(t) { return !!(t.paper && t.paper.dir && t.paper.pages); }
-  function openPaper(t) { if (window.GFIELD_FLIP) window.GFIELD_FLIP({ title: t.title, imgdir: t.paper.dir, pages: t.paper.pages }); }
+  function openPaper(t) { if (window.GFIELD_FLIP) window.GFIELD_FLIP({ title: t.title, imgdir: t.paper.dir, pages: t.paper.pages, key: t.paper.key, sol: t.paper.sol }); }
   function draw(host) {
     var list = tests();
     if (!list.length) { host.innerHTML = '<div class="up-empty">단원평가를 준비하고 있습니다.</div>'; return; }
