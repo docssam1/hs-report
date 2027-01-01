@@ -145,6 +145,7 @@
     '.ufb-b .hs-li{width:16px;height:16px;vertical-align:-3px;margin-right:4px;}' +
     '.ufb-b{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:700;}' +
     '.ufb-b:disabled{opacity:.35;}' +
+    '.ufb-b[data-act="printkey"],.ufb-b[data-act="printsol"]{background:#ffd43b;border-color:#ffd43b;color:#141b4d;font-weight:800;}' +
     '.ufb-prints{display:flex;gap:8px;}' +
     '@media (max-width:640px){.ufb.has-keys .ufb-bar{flex-wrap:wrap;}.ufb.has-keys .ufb-prints{order:1;width:100%;}.ufb.has-keys .ufb-prints .ufb-b{flex:1;padding:8px 4px;white-space:nowrap;}}' +
     '@media (max-width:360px){.ufb.has-keys .ufb-prints{gap:6px;}.ufb.has-keys .ufb-prints .hs-li{display:none;}}' +
