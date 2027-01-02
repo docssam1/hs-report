@@ -1,5 +1,6 @@
 @font-face{font-family:P;src:url(../bank/assets/fonts/pretendard-var.woff2);font-weight:100 700;font-display:swap}
 @font-face{font-family:Hand;src:url(../levelup/fonts/nm-lesson-hand.woff2);font-display:swap}
+@font-face{font-family:ExamSerif;src:url(../bank/assets/fonts/noto-serif-kr-korean-400-normal.woff2);font-weight:400;font-display:swap}
 *{box-sizing:border-box}
 :root{--ink:#142f38;--main:#076558;--line:#d6e2df;--soft:#e2f3ee}
 body{margin:0;background:#f4f8f6;color:var(--ink);font:17px/1.45 P,sans-serif;word-break:keep-all}
@@ -113,13 +114,7 @@ dialog label{display:block;margin:20px 0}
  .page{height:274mm;break-after:page}
  .page:last-child{break-after:auto}
  .page header{display:flex;justify-content:space-between;border-bottom:1.5px solid;padding-bottom:3mm;height:12mm}
- .grid{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:260mm}
- .cell{padding:5mm 4mm;min-width:0;min-height:0;line-height:1.5}
- .cell:nth-child(n+3){border-left:1px solid #bbb}
- .cell:nth-child(even){border-top:1px solid #bbb}
- .content{margin-top:3mm;font-size:10.5pt}
- .content p{margin:2mm 0;color:#111}
- .content svg{max-height:66mm}
+ .content{font-size:10.5pt}
  .content .source41-card-row span{padding:2px 5px}
  .content .source41-e4-card-row svg{width:12%!important}
  .content .source41-e4-card-row{gap:3px}
@@ -131,17 +126,11 @@ dialog label{display:block;margin:20px 0}
 .geometry-diagram.source41-overlap-triangles text{font-size:14px}
 @media print{
  .content{overflow-wrap:anywhere}
- .content p{margin:1mm 0}
- .content:has(strong){font-size:10pt;line-height:1.38}
 }
 .avatar video{width:110px;height:110px;object-fit:cover;object-position:top;clip-path:inset(0 round 12px)}
 @media(max-width:780px){.avatar video{width:76px;height:76px}}
 @media(max-width:365px){.avatar video{width:60px;height:60px}}
 .board,.question{overflow-wrap:anywhere}
-@media print{
- .content:has(strong){font-size:10pt;line-height:1.32}
- .content:has(strong) p{margin:0.6mm 0}
-}
 .source41-bar-grid{stroke:#b1b1b1;stroke-width:1}
 .source41-bar-axis{stroke:#303030;stroke-width:1.6}
 .source41-bar-column{fill:#888;stroke:#444;stroke-width:1}
@@ -171,10 +160,6 @@ dialog label{display:block;margin:20px 0}
 .ranges table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(13px,3.6vw,16px);margin:12px 0}
 .ranges td,.ranges th{padding:8px 3px;border-bottom:1px solid var(--line)}
 .ranges a{display:inline-block;padding:6px;font-size:14px}
-@media print{
- .content p:has(svg){margin:0;line-height:1.4}
- .content p svg{max-height:49mm;margin:1mm auto}
-}
 .actions.six{grid-template-columns:repeat(3,1fr)}
 .similar{margin-top:18px}
 .sim{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
@@ -192,10 +177,9 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
 .picker .tools{position:sticky;bottom:-24px;background:white;padding:12px 0;margin-top:8px}
 @media(max-width:780px){.picker .nums{grid-template-columns:repeat(5,minmax(0,1fr))}.picker .tools button{min-height:46px}}
 @media print{
- .page{position:relative}
  .key{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(20,1fr);column-gap:10mm;height:255mm;margin-top:3mm}
  .key div{display:flex;align-items:center;gap:5mm;min-width:0;border-bottom:1px solid #ccc}
- .key b{width:13mm;flex-shrink:0}
+ .key b{width:32mm;flex-shrink:0;font:600 10pt P,sans-serif}
  .wm{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-around;justify-items:center;overflow:hidden;pointer-events:none}
  .wm span{transform:rotate(-30deg);white-space:nowrap;font-size:13pt;font-weight:700;color:#000;opacity:.07}
 }
@@ -315,7 +299,6 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
  .controls .playback span{font-size:13px}
 }
 @media print{
- .key b{width:26mm;font-size:10pt}
  .key div{gap:2mm;font-size:10pt;line-height:1.3}
  .key span{overflow-wrap:anywhere}
 }
@@ -332,3 +315,192 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
  .avatar{width:clamp(102px,32vw,165px)}
  .hero{min-height:128px}
 }
+
+/* 인쇄 구성과 선택한 문항 수 */
+.print-choices{
+ display:grid;
+ grid-template-columns:1fr 1.25fr 1.85fr;
+ gap:6px;
+ margin:14px 0;
+}
+.print-choices button{
+ min-width:0;
+ min-height:46px;
+ padding:6px 2px;
+ font-size:clamp(12px,3.5vw,16px);
+ line-height:1.4;
+ letter-spacing:-.04em;
+ border-radius:9px;
+ background:#eaf3ee;
+ color:#174f40;
+}
+.print-choices button[aria-pressed=true]{background:var(--main);color:white;border-color:var(--main)}
+.print-box{margin:18px 0 22px;border-top:1px solid var(--line);padding:16px 0 0}
+.print-box .count{font-size:14px;color:var(--main);font-weight:600}
+.print-box .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.print-box .tools button{font-size:15px;padding:6px}
+@media screen and (max-width:550px){
+ .print-box .tools{grid-template-columns:1fr 1fr}
+ .print-box .tools button:last-child{grid-column:1/-1}
+ .print-box .row{flex-wrap:wrap;gap:8px}
+ dialog.picker{padding:16px}
+ .picker .tools{bottom:-16px}
+}
+
+/* A4 시험지. 풀이와 진단지는 별도로 조판한다. */
+@page transfer-paper{size:A4;margin:0}
+#print .page{width:188mm;position:relative}
+#print .exam-cover,#print .exercise-page{
+ page:transfer-paper;
+ width:210mm;
+ height:296.8mm;
+ color:#191f24;
+ print-color-adjust:exact;
+ -webkit-print-color-adjust:exact;
+}
+.exam-cover,.exercise-page header{
+ background:repeating-linear-gradient(0deg,#ffffff24 0 .22mm,transparent .22mm 5mm),
+            repeating-linear-gradient(90deg,#ffffff24 0 .22mm,transparent .22mm 5mm),#306e34;
+}
+.exam-cover{display:flex;align-items:center;justify-content:center;padding:18mm}
+.cover-card{
+ width:100%;
+ height:100%;
+ padding:11mm 19mm;
+ background:white;
+ border-radius:5mm;
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:space-between;
+ text-align:center;
+ font:400 13pt/1.45 P,sans-serif;
+}
+.cover-card::before{
+ content:"";
+ position:absolute;
+ inset:5mm;
+ border:.4pt dashed #b6bdb7;
+ border-radius:3mm;
+}
+.cover-card>strong{
+ position:relative;
+ display:block;
+ width:100%;
+ padding:6mm 0;
+ margin-top:-16mm;
+ background:#265429;
+ color:white;
+ border-radius:0 0 4mm 4mm;
+ font-size:17pt;
+}
+.cover-card h1{font-size:26pt;font-weight:700;line-height:1.3;letter-spacing:-.04em}
+.round-badge{
+ position:relative;
+ display:grid;
+ place-items:center;
+ width:41mm;
+ height:41mm;
+ border:4mm solid #306e34;
+ border-radius:50%;
+ font-size:23pt;
+ font-weight:700;
+ margin-bottom:11mm;
+}
+.round-badge::after{
+ content:"";
+ position:absolute;
+ top:calc(100% + 2mm);
+ border:5mm solid transparent;
+ border-top:12mm solid #306e34;
+}
+.cover-card table{width:100%;border-collapse:collapse;font:500 12pt P,sans-serif}
+.cover-card th,.cover-card td{border-block:.6pt solid #a4b1a6;height:12mm;overflow-wrap:anywhere}
+.cover-card th{width:20%;background:#306e34;color:white;font-weight:600}
+.cover-card td{width:30%;padding:1mm 2mm}
+.cover-card table[aria-label="응시 정보"] tr:nth-child(2) td:last-child{text-align:right}
+.cover-card p{color:#265429;font-weight:600;margin:0}
+.cover-card table[aria-label="배점"] th{background:#edf3ea;color:#265429}
+.cover-card table[aria-label="배점"] td{width:auto}
+.cover-card .cover-guide{font-size:11pt;color:#222;font-weight:400}
+.cover-card img{height:14mm;max-width:60mm;object-fit:contain}
+#print .exercise-page{display:flex;flex-direction:column;padding-bottom:6mm}
+#print .exercise-page header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:3mm;
+ padding:0 14mm;
+ height:21mm;
+ border:0;
+ color:white;
+ font:600 13pt/1.3 P,sans-serif;
+}
+.exercise-page header>span:not(.student-mark){
+ background:white;
+ padding:1mm 4mm;
+ color:#265429;
+ border-radius:5mm;
+ font-size:10pt;
+ white-space:nowrap;
+}
+.exercise-page .student-mark{position:absolute;bottom:6mm;left:14mm;color:#243b28;font-size:9pt;max-width:80mm;overflow-wrap:anywhere}
+.exercise-page .grid{
+ display:grid;
+ grid-auto-flow:column;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:repeat(2,minmax(0,1fr));
+ height:auto;
+ flex:1;
+ min-height:0;
+ margin:7mm 14mm 0;
+ background:linear-gradient(#b7c8b7,#b7c8b7) center/0.5pt 100% no-repeat;
+}
+.exercise-page .cell{
+ display:grid;
+ grid-template-columns:10mm minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr) auto;
+ padding:0 5mm 1.5mm 0;
+ border:0;
+ min-height:0;
+ min-width:0;
+}
+.exercise-page .cell:nth-child(n+3){padding:0 0 1.5mm 5mm;border:0}
+.exercise-page .cell:nth-child(even){padding-top:5mm;border:0}
+.exercise-page .cell>b{font:700 16pt/1.3 P,sans-serif;color:#306e34}
+.exercise-page .content{
+ align-self:start;
+ margin:0;
+ font:400 10.5pt/1.65 ExamSerif,"AppleMyungjo",serif;
+ overflow-wrap:anywhere;
+}
+.exercise-page .content small{font:500 9pt/1.45 P,sans-serif;color:#48564d;margin:0 0 2mm}
+.exercise-page .content svg{max-height:55mm;margin:2mm auto}
+.exercise-page .content p{margin:0}
+.exercise-page .answer-line{
+ grid-column:2;
+ display:flex;
+ align-items:center;
+ gap:3mm;
+ color:#306e34;
+ font:600 10pt P,sans-serif;
+}
+.answer-line::after{content:"";flex:1;border-bottom:.55pt solid #778478;align-self:end}
+.exercise-page footer{display:flex;align-items:center;justify-content:flex-end;gap:4mm;padding:4mm 14mm 0;color:#3f5242;font:500 9pt P,sans-serif}
+.exercise-page footer b{font-size:11pt;color:#306e34}
+
+/* 정답과 풀이는 남은 공간에 이어 배치한다. */
+#print.measure{display:block;position:fixed;left:0;top:0;visibility:hidden;pointer-events:none}
+#print .solution-page{height:274mm;display:flex;flex-direction:column}
+.solution-page header{display:flex;justify-content:space-between;gap:3mm;align-items:center;font:600 11pt P,sans-serif;border-bottom:.8pt solid #316d39;height:12mm}
+.solution-page .student-mark{max-width:35mm;overflow-wrap:anywhere}
+.solution-list{flex:1;min-height:0}
+.solution-list .cell{padding:4mm 0;border:0;border-bottom:.5pt solid #b8c7bc;line-height:1.55}
+.solution-list .cell>b{font:600 11pt P,sans-serif;color:#276530}
+.solution-list .content{font:400 10.5pt/1.55 ExamSerif,"AppleMyungjo",serif;margin:1mm 0 0;overflow-wrap:anywhere}
+.solution-list .content p{margin:1mm 0;color:#191f24}
+.solution-list .content svg{max-height:47mm;max-width:80mm;margin:2mm auto}
+.solution-list strong{color:#265429;font-weight:600}
+.solution-page footer{text-align:center;font:500 10pt P,sans-serif;padding-top:3mm}
+#print .key span{font-family:ExamSerif,"AppleMyungjo",serif}
