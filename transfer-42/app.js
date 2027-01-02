@@ -15,13 +15,20 @@ const cutSource='https://academy.prompie.com/academies/detail/mzgu8sz/생각하�
 const units=[...new Set(courses[0].map(q=>q.unit))]
 let key,student
 let saved={},previousExams={}
-let course=0,round=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=2,finish=false
-const exams=courses.map((first,c)=>[first,...extraRounds[c]].map((set,r)=>set.concat(additions[c][r])))
-const list=()=>exams[course][round]
+let course=0,round=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=3,finish=false
+const originalExams=courses.map((first,c)=>[first,...extraRounds[c]].map((set,r)=>set.concat(additions[c][r])))
+const exams=originalExams.map((sets,c)=>sets.map((set,r)=>set.map((q,i)=>{
+ const additional=r===0&&extraPractice[c][i+1]
+ return revisedItems[c][r][i+1]||(additional?{...q,variants:[...q.variants,additional]}:q)
+})))
+// 이전 시험의 오답 번호는 해당 시험지에서만 복습한다.
+let prior=false
+const list=()=>(prior?originalExams:exams)[course][round]
 const points=2.5
 const score=misses=>(list().length-misses.length)*points
-const title=()=>names[course]+' · '+rounds[round]
-const record=()=>round===0?course:course+'-'+round
+const title=()=>names[course]+' · '+rounds[round]+(prior?' · 이전 시험':'')
+const originalRecord=()=>round===0?course:course+'-'+round
+const record=()=>prior?originalRecord():'rev2-'+originalRecord()
 const historyOf=()=>saved[record()]||[]
 const last=()=>historyOf().at(-1)
 const all=()=>list().map((_,i)=>i)
@@ -92,14 +99,15 @@ function rangeGuide(){
  '</tbody></table><a href="https://www.gangmom.kr/news/6b200954f4392c9c73e4fb51" target="_blank" rel="noopener">서초 4관 편입 안내 ↗</a></details>'
 }
 function courseDetails(){
- const previous=previousExams[record()]?.at(-1)
+ const previous=previousExams[originalRecord()]?.at(-1)
+ const versionLink=prior?button('version','새 시험으로'):saved[originalRecord()]?.length?button('version','이전 시험·기록 보기'):''
  const oldResult=previous?'<p>이전 20문항 기록 · '+(20-previous.length)+'개 정답'+(previous.length?' · 오답 '+previous.map(i=>i+1+'번').join(', '):'')+'</p>':''
  return '<div class="tabs">'+names.map((n,i)=>button('course',n,i===course?'active':'',i)).join('')+'</div>'+
  '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':'',i)).join('')+'</nav>'+
- '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+' 모의고사</h2></div><strong>'+(last()?score(last())+'점':'100점 만점')+'</strong></div>'+
+ '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+(prior?' 이전 시험':' 모의고사')+'</h2></div><strong>'+(last()?score(last())+'점':'100점 만점')+'</strong></div>'+
  '<p>'+scope()+' · 110분 · '+list().length+'문항 · 문항당 '+points+'점'+(last()?' · '+(list().length-last().length)+'개 정답':'')+'</p>'+oldResult+
  '<div class="actions six">'+button('print','시험지 인쇄','primary')+button('key','정답표 인쇄')+button('answers','풀이 인쇄')+button('wrongPrint','유사문제 골라 인쇄')+button('grade','채점·진단')+button('study','그림 판서')+'</div>'+
- (last()?'<div class="links">'+button('result','최근 진단 보기')+'</div>':'')+'<p class="notice" role="status"></p></section>'+
+ (last()||versionLink?'<div class="links">'+(last()?button('result','최근 진단 보기'):'')+versionLink+'</div>':'')+'<p class="notice" role="status"></p></section>'+
  rangeGuide()+'<section class="extra"><div><small>4-2 미리 공부하기</small><h2>평행선과 각</h2><p>동위각과 엇각을 그림으로 익혀요.</p></div><div class="links"><a href="angles.html">그림 판서·인쇄 ↗</a></div></section>'
 }
 function nums(ids,act){
@@ -110,37 +118,65 @@ function grade(){
  return '<section class="paper"><small>'+title()+'</small><h1>틀린 번호만 골라 주세요.</h1><p>'+list().length+'문항 중 틀린 번호를 고르면 나머지는 맞은 문제로 채점해요. 한 문제에 '+points+'점이에요.</p>'+pages.map(ids=>'<div class="group"><b>'+(ids[0]+1)+'~'+(ids.at(-1)+1)+'번</b>'+nums(ids,'mark')+'</div>').join('')+
  '<div class="row footer">'+button('clear','선택 지우기')+button('save',wrong.length?'오답 '+wrong.length+'개로 채점':'모두 맞았어요','primary')+'</div><p class="notice" role="status"></p></section>'
 }
-function diagnosis(misses){
+function progress(){
+ const pointsByRound=rounds.map((_,r)=>{
+  const id=r===0?course:course+'-'+r
+  const result=saved[prior?id:'rev2-'+id]?.at(-1)
+  return result?score(result):null
+ })
+ const pts=pointsByRound.map((v,i)=>[55+92*i,116-v])
+ const guides=[0,50,100].map(v=>'<path d="M35 '+(116-v)+'H442" stroke="#c9d4cf"/><text x="27" y="'+(120-v)+'" text-anchor="end">'+v+'</text>').join('')
+ const lines=pts.map(([x,y],i)=>i&&pointsByRound[i]!=null&&pointsByRound[i-1]!=null?'<path d="M'+pts[i-1].join(' ')+'L'+x+' '+y+'" stroke="#176455" stroke-width="2"/>':'').join('')
+ const dots=pts.map(([x,y],i)=>{
+  const v=pointsByRound[i]
+  const point=v==null?'':'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#176455"/><text x="'+x+'" y="'+(y-7)+'" font-weight="700">'+v+'</text>'
+  return '<g text-anchor="middle">'+point+'<text x="'+x+'" y="140">'+rounds[i]+'</text></g>'
+ }).join('')
+ return '<svg class="progress" viewBox="0 0 460 150" role="img" aria-label="'+rounds.map((n,i)=>n+' '+(pointsByRound[i]==null?'미응시':pointsByRound[i]+'점')).join(', ')+'">'+guides+lines+dots+'</svg>'
+}
+function diagnosis(misses,printing=false){
+ const history=historyOf(),previous=history.at(-2)
+ const repeat=misses.filter(i=>previous?.includes(i))
+ const total=score(misses)
  const groups=units.map((unit,i)=>{
   const ids=all().filter(n=>list()[n].unit===unit)
-  return {unit,area:areas[i],total:ids.length,errors:ids.filter(n=>misses.includes(n))}
- }).filter(g=>g.errors.length).sort((a,b)=>b.errors.length/b.total-a.errors.length/a.total)
- const summary=course===1?'<p>대전둔산 2027년 1월 편입 합격선 · <a href="'+cutSource+'" target="_blank" rel="noopener">공지 보기 ↗</a></p>'+
-  [['실력',50],['심화',70]].map(([level,cut])=>'<p>'+level+' '+cut+'점 · '+(score(misses)>=cut?'기준 충족':'앞으로 '+(cut-score(misses))/points+'문제 더 맞히면 도달')+'</p>').join(''):''
- const details=groups.map(({unit,area,total,errors})=>'<section class="weak"><b>'+area+' · '+unit+' · '+errors.length+'/'+total+'개 오답</b>'+
-  errors.map(n=>'<div>'+button('review',(n+1)+'번','',n)+'<span>'+list()[n].name+'</span></div>').join('')+'</section>').join('')
- return '<section class="diagnosis"><h2>학습 진단</h2><p>'+title()+' · '+scope()+' · '+score(misses)+'점 / 100점 · '+(list().length-misses.length)+'개 정답</p>'+summary+
-  (groups.length?'<h2>보완할 영역·단원·유형</h2>'+details:'<p>모든 문항을 맞혔어요.</p>')+'</section>'
+  const errors=ids.filter(n=>misses.includes(n))
+  return {unit,area:areas[i],errors,count:ids.length,rate:Math.round((ids.length-errors.length)*100/ids.length)}
+ })
+ const priority=groups.filter(g=>g.errors.length).sort((a,b)=>a.rate-b.rate||b.errors.length-a.errors.length)
+ const tips=['만·억·조를 네 자리씩 끊어 쓰고, 같은 단위끼리 비교해 보세요.','몫에 나누는 수를 곱하고 나머지를 더해 처음 수를 확인하세요.','그림에서 알고 있는 각을 먼저 표시하고 직각과 평각을 찾아보세요.','모눈의 한 칸을 골라 움직이기 전과 후의 자리를 짚어 보세요.','눈금 한 칸이 얼마인지 구한 뒤 막대마다 값을 적어 보세요.','처음 세 항을 적고 무엇이 반복되거나 얼마나 커지는지 살펴보세요.']
+ const first=priority[0]
+ const focus=repeat[0]??first?.errors[0]
+ const task=first?list()[focus].name:''
+ const strategy= /겹치|이어 붙인 길이/.test(task)&&task.includes('길이')?'띠의 수와 겹치는 곳의 수를 따로 세어 보세요.':/휴식/.test(task)?'마지막 바퀴를 끝낸 뒤에도 쉬는지 확인하세요.':/나머지|몫|나누어/.test(task)?tips[1]:/가격|입장권|요금|거스름돈/.test(task)?'처음 낸 돈과 실제로 쓴 돈을 구분하고 물건별 금액을 적어 보세요.':/등분|각도기|평각|삼각형/.test(task)?'아는 각을 표시하고 구하려는 각과 합이 얼마인지 찾아보세요.':/막대|눈금/.test(task)?tips[4]:/회전|뒤집기|밀기/.test(task)?tips[3]:/규칙|배열/.test(task)?tips[5]:first?tips[units.indexOf(list()[focus].unit)]:''
+ const advice=first?'먼저 '+(focus+1)+'번 ‘'+list()[focus].name+'’을 다시 풀어 보세요. '+strategy:'모든 문항을 맞혔어요. 다음 회차에서는 풀이 시간을 기록해 보세요.'
+ const old=previous?'지난 채점보다 '+(total===score(previous)?'같은 점수':Math.abs(total-score(previous))+'점 '+(total>score(previous)?'상승':'하락'))+' · 다시 틀린 문제 '+(repeat.length?repeat.map(i=>i+1+'번').join(', '):'없음'):''
+ const guide=course===1?'<div class="cut"><b>4-2 편입 합격 기준</b> '+(printing?'':'<a href="'+cutSource+'" target="_blank" rel="noopener">공지 보기 ↗</a>')+
+  [['실력',50],['심화',70]].map(([name,cut])=>'<div><b>'+name+' '+cut+'점</b><span>'+(total>=cut?'기준 도달':(cut-total)+'점 부족 · '+(cut-total)/points+'문제 더 맞히기')+'</span></div>').join('')+'</div>':''
+ const report='<section class="diagnosis report"><h2>4-2 편입 학습 진단</h2><p>'+title()+' · '+scope()+' · '+list().length+'문항</p>'+
+  '<div class="summary"><strong>'+total+'점</strong><span>정답 '+(list().length-misses.length)+'개</span><span>오답 '+misses.length+'개</span></div>'+
+  guide+'<h3>회차별 점수</h3>'+progress()+(old?'<p>'+old+'</p>':'')+
+  '<h3>단원별 정답률</h3>'+groups.map(g=>'<div class="rate"><b>'+g.unit+'</b><meter min="0" max="100" value="'+g.rate+'"></meter><span>'+g.rate+'%</span><span>'+(g.count-g.errors.length)+' / '+g.count+'</span></div>').join('')+
+  '<h3>복습 순서</h3><p>'+advice+'</p>'+(first?'<p>오답률이 높은 단원부터 '+priority.map(g=>g.unit).join(' → ')+'</p>':'')+'</section>'
+ const rows=priority.flatMap(g=>g.errors.map(i=>'<div class="error-row"><span>'+(printing?(i+1)+'번':button('review',(i+1)+'번','',i))+'</span><span>'+g.area+' · '+g.unit+'</span><span>'+list()[i].name+(repeat.includes(i)?' · 재오답':'')+'</span></div>'))
+ const section=items=>'<section class="diagnosis errors"><h3>오답 유형 · 초4-1</h3>'+items.join('')+'</section>'
+ if(!printing)return report+(rows.length?section(rows):'')
+ const pages=[report]
+ for(let i=0;i<rows.length;i+=20)pages.push(section(rows.slice(i,i+20)))
+ return pages.map((body,i)=>'<section class="page diagnostic-page"><header><b>황소 4-2 · '+title()+'</b><span>'+(i+1)+' / '+pages.length+'</span></header>'+body+'</section>').join('')
 }
+
 function similar(misses){
  if(!misses.length)return ''
  const items=misses.flatMap(i=>list()[i].variants.slice(1).map((v,j)=>({v,i,j})))
- return '<section class="paper similar"><h2>오답 유사문제</h2><p>틀린 '+misses.length+'문제와 같은 유형 '+items.length+'문제예요. 먼저 풀고 정답·풀이를 열어 보세요.</p><div class="links">'+button('simAnswers','유사문제 정답·풀이 인쇄')+'</div>'+
+ return '<section class="paper similar"><h2>오답 유사문제</h2><p>틀린 '+misses.length+'문제와 같은 유형 '+items.length+'문제예요. 먼저 풀고 정답·풀이를 열어 보세요.</p><div class="links">'+button('mistakes','오답+유사문제 인쇄')+button('simAnswers','유사문제 정답·풀이 인쇄')+'</div>'+
  items.map(({v,i,j})=>'<article class="sim"><small>'+(i+1)+'번 · 유사 '+(j+1)+' · '+list()[i].name+'</small><div class="question">'+frac(v.p)+'</div><details><summary>정답·풀이 보기</summary><div class="board">'+v.steps.map(s=>'<div>'+frac(s)+'</div>').join('')+'<strong>답 '+frac(v.a)+'</strong></div></details></article>').join('')+
  '</section>'
 }
 function result(){
- let misses=last(),previous=historyOf().at(-2)||[]
- let repeat=misses.filter(i=>previous.includes(i))
- let groups=units.map(u=>{
-  let ids=all().filter(i=>list()[i].unit===u),bad=ids.filter(i=>misses.includes(i))
-  return {u,ids,bad,rate:Math.round((ids.length-bad.length)*100/ids.length)}
- })
- const weakest=groups.slice().sort((a,b)=>a.rate-b.rate)[0]
- return '<section class="hero"><div><small>'+title()+' · 채점 결과</small><h1><em>'+score(misses)+'</em> / 100점</h1><p>'+(list().length-misses.length)+' / '+list().length+' 정답 · '+(misses.length?weakest.u+'부터 복습해 보세요.':'모두 맞았어요!')+'</p></div>'+(finish?avatar(true):'')+'</section>'+
- '<section class="paper"><h2>단원별 정답률</h2>'+groups.map(({u,ids,bad,rate})=>'<div class="rate"><b>'+u+'</b><meter min="0" max="100" value="'+rate+'"></meter><strong>'+rate+'%</strong><span>'+(ids.length-bad.length)+' / '+ids.length+'</span></div>').join('')+
- (previous.length?'<p>지난번에도 틀린 문제 · '+(repeat.length?repeat.map(i=>i+1+'번').join(', '):'없음')+'</p>':'')+
- '<div class="actions">'+(misses.length?button('mistakes','오답+유사문제 인쇄','primary')+button('review','오답 판서 보기','',misses[0])+button('wrongPrint','유사문제 골라 인쇄'):button('study','그림 판서 보기'))+button('diagnosis','진단지 인쇄')+'</div>'+
+ const misses=last()
+ return '<section class="paper"><div class="row"><h1>채점 결과</h1>'+(finish?avatar(true):'')+'</div>'+
+ '<div class="actions">'+(misses.length?button('bundle','진단지·오답·유사문제 인쇄','primary')+button('review','오답 판서 보기','',misses[0])+button('wrongPrint','유사문제 골라 인쇄'):button('study','그림 판서 보기'))+button('diagnosis','진단지 인쇄')+'</div>'+
  diagnosis(misses)+
  '<div class="links">'+button('grade','다시 채점')+button('home','다른 과정 보기')+'</div><p class="notice" role="status"></p></section>'+similar(misses)
 }
@@ -157,7 +193,8 @@ let writing=null
 const voice=new Audio()
 function say(part,done){
  voice.onended=voice.onerror=done||null
- voice.src='voice/'+course+'-'+round+'-'+String(number+1).padStart(2,'0')+'-'+part+'.mp3?v=2'
+ const clip=course+'-'+round+'-'+String(number+1).padStart(2,'0')+'-'+part
+ voice.src=!prior&&revisedItems[course][round][number+1]?'voice/rev-'+clip+'.m4a':'voice/'+clip+'.mp3?v=2'
  voice.play().catch(error=>{if(error.name!=='AbortError'&&done)done()})
 }
 function sayStep(){
@@ -283,10 +320,16 @@ function printKey(){
  sheet.append(page)
  window.print()
 }
+function printDiagnosis(){
+ sheet.innerHTML=diagnosis(last(),true)
+ sheet.querySelectorAll('.page').forEach(page=>{
+  stamp(page)
+ })
+}
 function printItems(mode){
  const review=mode==='practice'||mode==='practiceAnswers'
  const answers=mode==='answers'||mode==='practiceAnswers'
- const mistakes=mode==='mistakes'
+ const mistakes=mode==='mistakes'||mode==='bundle'
  let items=[]
  for(let i of review?chosen():mistakes?last():all()){
   let q=list()[i]
@@ -294,7 +337,8 @@ function printItems(mode){
   vs.forEach((v,j)=>items.push({v,label:(i+1)+'번'+(review?' · 유사 '+(j+1):mistakes?(j?' · 유사 '+j:' · 틀린 문제'):' · '+points+'점'),unit:q.unit}))
  }
  const label=mistakes?'오답·유사문제':(review?'유사문제 ':'')+(answers?'정답·해설':review?'':'시험지')
- sheet.innerHTML=''
+ if(mode==='bundle')printDiagnosis()
+ else sheet.innerHTML=''
  for(let j=0;j<items.length;j+=4){
   let page=document.createElement('section')
   page.className='page'
@@ -317,7 +361,7 @@ function practice(){
  panel.innerHTML='<h2>유사문제 인쇄</h2><p>'+title()+(last()?.length?' · 틀린 번호가 골라져 있어요.':' · 인쇄할 번호를 여러 개 고르세요.')+'</p>'+
   '<div class="quick">'+button('pickAll','전체 선택')+(last()?.length?button('pickWrong','오답만'):'')+button('pickNone','모두 해제')+'</div>'+
   '<div class="nums">'+all().map(i=>button('pick',i+1,'',i)).join('')+'</div>'+
-  '<label>문제당 유사문제 <select><option value="1">1개</option><option value="2">2개</option></select></label><p class="count" role="status"></p>'+
+  '<label>문제당 유사문제 <select><option value="1">1개</option><option value="2">2개</option><option value="3">최대 3개</option></select></label><p class="count" role="status"></p>'+
   '<div class="tools">'+button('practice','문제지 인쇄','primary')+button('practiceAnswers','정답·풀이 인쇄')+button('close','닫기')+'</div>'
  panel.querySelector('select').value=amount
  panel.querySelector('select').onchange=e=>{amount=Number(e.target.value);countPicked(panel)}
@@ -329,17 +373,13 @@ document.addEventListener('click',e=>{
  if(!b)return
  const act=b.dataset.act,id=Number(b.dataset.id)
  if(act==='avatar')return play()
- if(['print','answers','practice','practiceAnswers','mistakes'].includes(act))return printItems(act)
+ if(['print','answers','practice','practiceAnswers','mistakes','bundle'].includes(act))return printItems(act)
  if(act==='diagnosis'){
-  sheet.innerHTML=diagnosis(last())
-  sheet.querySelectorAll('button').forEach(b=>b.replaceWith(b.textContent))
-  const mark=document.createElement('p')
-  mark.textContent=student
-  sheet.querySelector('h2').after(mark)
+  printDiagnosis()
   return window.print()
  }
  if(act==='wrongPrint')return practice()
- if(act==='simAnswers'){picked=new Set(last());amount=2;return printItems('practiceAnswers')}
+ if(act==='simAnswers'){picked=new Set(last());amount=3;return printItems('practiceAnswers')}
  if(act==='key')return printKey()
  if(['pick','pickAll','pickWrong','pickNone'].includes(act)){
   if(act==='pick')picked.has(id)?picked.delete(id):picked.add(id)
@@ -348,7 +388,14 @@ document.addEventListener('click',e=>{
  }
  if(act==='close')return b.closest('dialog').close()
  if(act==='playBoard')return playBoard()
+ if(act==='version'){
+  prior=!prior
+  app.querySelector('#courses').innerHTML=courseDetails()
+  app.querySelector('[data-act="version"]').focus()
+  return
+ }
  if(act==='course'||act==='round'){
+  prior=false
   if(act==='course')course=id
   else if(round!==id){
    round=id

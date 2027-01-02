@@ -1,4 +1,4 @@
-@font-face{font-family:P;src:url(../bank/assets/fonts/pretendard-var.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:P;src:url(../bank/assets/fonts/pretendard-var.woff2);font-weight:100 700;font-display:swap}
 @font-face{font-family:Hand;src:url(../levelup/fonts/nm-lesson-hand.woff2);font-display:swap}
 *{box-sizing:border-box}
 :root{--ink:#142f38;--main:#076558;--line:#d6e2df;--soft:#e2f3ee}
@@ -113,10 +113,10 @@ dialog label{display:block;margin:20px 0}
  .page{height:274mm;break-after:page}
  .page:last-child{break-after:auto}
  .page header{display:flex;justify-content:space-between;border-bottom:1.5px solid;padding-bottom:3mm;height:12mm}
- .grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:260mm}
+ .grid{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:260mm}
  .cell{padding:5mm 4mm;min-width:0;min-height:0;line-height:1.5}
- .cell:nth-child(even){border-left:1px solid #bbb}
- .cell:nth-child(n+3){border-top:1px solid #bbb}
+ .cell:nth-child(n+3){border-left:1px solid #bbb}
+ .cell:nth-child(even){border-top:1px solid #bbb}
  .content{margin-top:3mm;font-size:10.5pt}
  .content p{margin:2mm 0;color:#111}
  .content svg{max-height:66mm}
@@ -165,23 +165,12 @@ dialog label{display:block;margin:20px 0}
 .triRow{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;align-items:center}
 .triRow svg{width:100%;margin:8px 0}
 
-.diagnosis h2{margin-top:28px}
+
 .ranges{margin:16px 0;background:white;border:1px solid var(--line);border-radius:16px;padding:16px}
 .ranges summary{cursor:pointer;font-weight:700;color:var(--main)}
 .ranges table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(13px,3.6vw,16px);margin:12px 0}
 .ranges td,.ranges th{padding:8px 3px;border-bottom:1px solid var(--line)}
 .ranges a{display:inline-block;padding:6px;font-size:14px}
-.weak{padding:16px 0;border-top:1px solid var(--line);margin-top:12px}
-.weak div{display:flex;align-items:center;gap:12px;margin-top:8px}
-.weak button{flex-shrink:0;padding:6px 10px}
-@media print{
- .diagnosis h2{font-size:17pt;margin:4mm 0 2mm}
- .diagnosis p{margin:1mm 0}
- .weak{margin-top:2mm;padding:2mm 0;break-after:avoid}
- .weak div{break-inside:avoid;margin-top:1mm}
- .weak button,.diagnosis a{border:0;color:inherit;padding:0;min-height:0}
-}
-
 @media print{
  .content p:has(svg){margin:0;line-height:1.4}
  .content p svg{max-height:49mm;margin:1mm auto}
@@ -210,3 +199,51 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
  .wm{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-around;justify-items:center;overflow:hidden;pointer-events:none}
  .wm span{transform:rotate(-30deg);white-space:nowrap;font-size:13pt;font-weight:700;color:#000;opacity:.07}
 }
+
+.diagnosis{margin:22px 0;color:#182e2a}
+.diagnosis h2{margin:0 0 5px;letter-spacing:-.04em}
+.diagnosis h3{margin:24px 0 10px;font-size:19px;letter-spacing:-.025em}
+.summary,.cut div{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.summary{border-bottom:1px solid var(--line);padding:10px 0}
+.summary strong{font-size:32px;color:var(--main);margin-right:auto}
+.cut{padding:14px 0;border-bottom:1px solid var(--line)}
+.cut a{color:var(--main);text-decoration:underline;display:inline-block;margin:4px}
+.cut div{margin-top:6px}
+.cut div b{min-width:90px}
+.progress{display:block;max-width:510px;width:100%;margin:auto;font-size:15px;fill:currentColor}
+.diagnosis .rate{margin:12px 0;grid-template-columns:164px 1fr 50px 54px}
+.diagnosis .rate span{text-align:right}
+.diagnosis meter{width:100%;height:15px;accent-color:var(--main)}
+.diagnosis meter::-webkit-meter-optimum-value{background:#176455}
+.error-row{display:grid;grid-template-columns:74px 32% 1fr;align-items:center;gap:10px;border-top:1px solid var(--line);padding:7px 0}
+.error-row button{padding:6px 10px}
+.error-row span:nth-child(2){font-size:.9em;color:#526964}
+@media screen and (max-width:600px){
+ .diagnosis .rate{grid-template-columns:114px 1fr 40px 40px;font-size:13px;gap:5px}
+ .summary{gap:10px;font-size:15px}
+ .cut div{gap:6px;font-size:15px}
+ .error-row{grid-template-columns:65px 1fr;gap:4px 10px}
+ .error-row span:first-child{grid-row:span 2}
+ .error-row span:nth-child(2){font-size:13px}
+ .error-row button{padding:6px 8px}
+ .progress{font-size:17px}
+}
+@media print{
+ .diagnostic-page{width:188mm}
+ .diagnostic-page .diagnosis{margin:5mm 0;color:#111;font-size:11pt}
+ .diagnostic-page h2{font-size:18pt}
+ .diagnostic-page h3{font-size:13pt;margin:4mm 0 2mm}
+ .diagnostic-page .summary strong{font-size:20pt;color:#111}
+ .diagnostic-page .cut,.diagnostic-page .summary{padding:2mm 0}
+ .diagnostic-page .progress{width:105mm}
+ .diagnostic-page .rate{grid-template-columns:38mm 1fr 14mm 15mm;margin:2mm 0;font-size:10pt}
+ .diagnostic-page meter::-webkit-meter-optimum-value{background:#333}
+ .diagnostic-page .error-row{grid-template-columns:15mm 53mm 1fr;padding:2mm 0;gap:2mm;font-size:10pt}
+ .diagnostic-page .error-row span:nth-child(2){color:#333}
+ .diagnostic-page .student-mark{overflow-wrap:anywhere;max-width:55mm;overflow:hidden}
+ .diagnostic-page,.diagnostic-page .progress,.diagnostic-page meter{print-color-adjust:exact}
+ .diagnostic-page .wm{z-index:0}
+ .diagnostic-page .diagnosis,.diagnostic-page header{position:relative;z-index:1}
+}
+
+@media(max-width:520px){.desk article .tabs{display:grid;grid-template-columns:1fr 1fr}.desk article .tabs button{padding:6px}}
