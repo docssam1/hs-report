@@ -24,6 +24,12 @@ const exams=originalExams.map((sets,c)=>sets.map((set,r)=>set.map((q,i)=>{
 })))
 // 이전 시험의 오답 번호는 해당 시험지에서만 복습한다.
 let prior=false
+// 2027-01-02: 편입대비 학생은 실력 이상 1회의 시험지·채점·진단지까지만 연다.
+// 전 회차·정답·풀이·학습 도우미·유사문제는 data.js 의 'transfer-42-full' 승인이 있는 학생만 연다.
+let full=false
+const OPEN_COURSE=1,OPEN_ROUNDS=[0]
+const LOCKED=['key','answers','practice','practiceKey','practiceAnswers','mistakes','bundle','wrongPrint','printMode','simPrint','simKey','simAnswers','study','all','wrong','review','number','variant','simStudy','version','show','hide','prevStep','nextStep','playBoard']
+const ASK='독쌤에게 요청하세요',NOBANK='승인이 안 되어 있습니다'
 const list=()=>(prior?originalExams:exams)[course][round]
 const points=2.5
 const score=misses=>(list().length-misses.length)*points
@@ -126,13 +132,15 @@ function rangeGuide(){
 }
 function courseDetails(){
  const previous=previousExams[originalRecord()]?.at(-1)
- const versionLink=prior?button('version','새 시험으로'):saved[originalRecord()]?.length?button('version','이전 시험·기록 보기'):''
+ const versionLink=!full?'':prior?button('version','새 시험으로'):saved[originalRecord()]?.length?button('version','이전 시험·기록 보기'):''
  const oldResult=previous?'<p>이전 20문항 기록 · '+(20-previous.length)+'개 정답'+(previous.length?' · 오답 '+previous.map(i=>i+1+'번').join(', '):'')+'</p>':''
- return '<div class="tabs">'+names.map((n,i)=>button('course',n,i===course?'active':'',i)).join('')+'</div>'+
- '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':'',i)).join('')+'</nav>'+
+ return '<div class="tabs">'+names.map((n,i)=>button('course',n,i===course?'active':full||i===OPEN_COURSE?'':'locked',i)).join('')+'</div>'+
+ '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':full||OPEN_ROUNDS.includes(i)?'':'locked',i)).join('')+'</nav>'+
+ (full?'':'<p class="only">지금은 실력 이상 1회의 시험지, 채점, 진단지까지 열려 있어요. 더 필요하면 '+ASK+'.</p>')+
  '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+(prior?' 이전 시험':' 모의고사')+'</h2></div><strong>'+(last()?score(last())+'점':'100점 만점')+'</strong></div>'+
  '<p>'+scope()+' · 110분 · '+list().length+'문항 · 문항당 '+points+'점'+(last()?' · '+(list().length-last().length)+'개 정답':'')+'</p>'+oldResult+
- '<div class="actions six">'+button('print','시험지 인쇄','primary')+button('key','정답표 인쇄')+button('answers','정답·풀이 인쇄')+button('wrongPrint','문제 골라 인쇄')+button('grade','채점·진단')+button('study','학습 도우미')+'</div>'+
+ (full?'<div class="actions six">'+button('print','시험지 인쇄','primary')+button('key','정답표 인쇄')+button('answers','정답·풀이 인쇄')+button('wrongPrint','문제 골라 인쇄')+button('grade','채점·진단')+button('study','학습 도우미')+'</div>':
+  '<div class="actions">'+button('print','시험지 인쇄','primary')+button('grade','채점·진단')+button('wrongPrint','오답 문제은행')+'</div>')+
  (last()||versionLink?'<div class="links">'+(last()?button('result','최근 진단 보기'):'')+versionLink+'</div>':'')+'<p class="notice" role="status"></p></section>'+
  rangeGuide()
 }
@@ -158,7 +166,7 @@ function grade(){
  return '<section class="paper"><small>'+title()+'</small><h1>채점·진단</h1><div class="tabs">'+button('inputMode','답 입력',answerMode?'active':'')+button('markMode','오답 번호 선택',answerMode?'':'active')+'</div>'+
  (answerMode?'<p>답을 입력하세요. 빈칸은 오답으로 처리합니다. 채점 전에 틀린 번호를 확인하고 수정할 수 있어요.</p><div class="answer-fields">'+fields+'</div>':
  '<p>틀린 번호만 선택하세요. 한 문제에 '+points+'점이에요.</p>'+[all().slice(0,20),all().slice(20)].map(ids=>'<div class="group"><b>'+(ids[0]+1)+'~'+(ids.at(-1)+1)+'번</b>'+nums(ids,'mark')+'</div>').join(''))+
- '<div class="row footer">'+(answerMode?button('check','오답 확인')+button('autoGrade','채점·유사문제 보기','primary'):button('clear','선택 지우기')+button('save',wrong.length?'오답 '+wrong.length+'개로 채점':'모두 맞았어요','primary'))+'</div><p class="notice" role="status"></p></section>'
+ '<div class="row footer">'+(answerMode?button('check','오답 확인')+button('autoGrade',full?'채점·유사문제 보기':'채점·진단 보기','primary'):button('clear','선택 지우기')+button('save',wrong.length?'오답 '+wrong.length+'개로 채점':'모두 맞았어요','primary'))+'</div><p class="notice" role="status"></p></section>'
 }
 function progress(){
  const pointsByRound=rounds.map((_,r)=>{
@@ -200,7 +208,7 @@ function diagnosis(misses,printing=false){
   guide+'<h3>회차별 점수</h3>'+progress()+(old?'<p>'+old+'</p>':'')+
   '<h3>단원별 정답률</h3>'+groups.map(g=>'<div class="rate"><b>'+g.unit+'</b><meter min="0" max="100" value="'+g.rate+'"></meter><span>'+g.rate+'%</span><span>'+(g.count-g.errors.length)+' / '+g.count+'</span></div>').join('')+
   '<h3>복습 순서</h3><p>'+advice+'</p>'+(first?'<p>오답률이 높은 단원부터 '+priority.map(g=>g.unit).join(' → ')+'</p>':'')+'</section>'
- const rows=priority.flatMap(g=>g.errors.map(i=>'<div class="error-row"><span>'+(printing?(i+1)+'번':button('review',(i+1)+'번','',i))+'</span><span>'+g.area+' · '+g.unit+'</span><span>'+list()[i].name+(repeat.includes(i)?' · 재오답':'')+'</span></div>'))
+ const rows=priority.flatMap(g=>g.errors.map(i=>'<div class="error-row"><span>'+(printing||!full?(i+1)+'번':button('review',(i+1)+'번','',i))+'</span><span>'+g.area+' · '+g.unit+'</span><span>'+list()[i].name+(repeat.includes(i)?' · 재오답':'')+'</span></div>'))
  const section=items=>'<section class="diagnosis errors"><h3>오답 유형 · 초4-1</h3>'+items.join('')+'</section>'
  if(!printing)return report+(rows.length?section(rows):'')
  const pages=[report]
@@ -222,9 +230,9 @@ function result(){
  printMode='both'
  amount=3
  return '<section class="paper"><div class="row"><h1>채점 결과</h1>'+(finish?avatar(true):'')+'</div>'+
- '<div class="actions">'+(misses.length?button('bundle','진단지·오답·유사문제 인쇄','primary')+button('review','오답 풀이 보기','',misses[0])+button('wrongPrint','오답 골라 인쇄'):button('study','학습 도우미'))+button('diagnosis','진단지 인쇄')+'</div>'+
+ '<div class="actions">'+(!full?'':misses.length?button('bundle','진단지·오답·유사문제 인쇄','primary')+button('review','오답 풀이 보기','',misses[0])+button('wrongPrint','오답 골라 인쇄'):button('study','학습 도우미'))+button('diagnosis','진단지 인쇄',full?'':'primary')+(full?'':button('wrongPrint','오답 문제은행'))+'</div>'+(full?'':'<p class="notice" role="status"></p>')+
  diagnosis(misses)+
- '<div class="links">'+button('grade','다시 채점')+button('home','다른 과정 보기')+'</div><p class="notice" role="status"></p></section>'+similar(misses)
+ '<div class="links">'+button('grade','다시 채점')+button('home','다른 과정 보기')+'</div><p class="notice" role="status"></p></section>'+(full?similar(misses):'')
 }
 function handwriting(v,count){
  return '<div class="board" aria-live="polite">'+v.steps.slice(0,count).map((s,i)=>'<div class="ink-line"><span class="ink-index">'+(i+1)+'</span><div>'+frac(s)+'</div></div>').join('')+
@@ -305,7 +313,7 @@ function draw(){
  app.querySelectorAll('audio,video').forEach(media=>media.pause())
  app.innerHTML=({home,grade,result,study})[view]()
  document.querySelector('.back').hidden=view==='home'
- if(view==='result'&&last().length)countPicked(app.querySelector('.similar'))
+ if(full&&view==='result'&&last().length)countPicked(app.querySelector('.similar'))
  if(view==='study'){
   const v=list()[number].variants[variant],ids=onlyWrong?last():all()
   const disable=(act,flag)=>app.querySelector('[data-act="'+act+'"]').disabled=flag
@@ -575,6 +583,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')
  if(!b)return
  const act=b.dataset.act,id=Number(b.dataset.id)
+ if(!full&&act==='wrongPrint')return notice(NOBANK)
+ if(!full&&(LOCKED.includes(act)||(act==='round'&&!OPEN_ROUNDS.includes(id))||(act==='course'&&id!==OPEN_COURSE)))return notice(ASK)
  if(act==='avatar')return play()
  if(['print','key','answers','practice','practiceKey','practiceAnswers','mistakes','bundle'].includes(act))return printItems(act)
  if(act==='diagnosis'){
@@ -677,6 +687,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{
  if(document.documentElement.classList.contains('elem4-pending')||!window.GFIELD_ELEM4_GATE)return
  student=window.GFIELD_ELEM4_GATE.studentName()
+ {const D=window.GFIELD_DATA||{},P=window.GFIELD_STUDENT_ACCESS,openTo=(D.archiveProductAccess||{})['transfer-42-full']||[]
+  const legacy=openTo.includes('*')||openTo.includes(student)
+  full=P?P.allows(D,student,'products','transfer-42-full',legacy):legacy}
+ if(!full)course=OPEN_COURSE
  key='gfield-42-transfer-v3:'+student
  try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
  try{previousExams=JSON.parse(localStorage.getItem('gfield-42-transfer-v2:'+student))||{}}catch{}

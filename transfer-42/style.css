@@ -515,3 +515,6 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
 .solution-list strong{color:#265429;font-weight:600}
 .solution-page footer{text-align:center;font:500 10pt P,sans-serif;padding-top:3mm}
 #print .key span{font-family:ExamSerif,"AppleMyungjo",serif}
+/* 2027-01-02 학생별 열림 범위: 잠긴 과정·회차 */
+.tabs button.locked{opacity:.42}
+.only{margin:0 0 14px;font-weight:700;color:#a13b25;line-height:1.5}

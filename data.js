@@ -2188,6 +2188,10 @@ window.GFIELD_DATA = {
       "허승재",
       "김루아",
       "전유하"
+    ],
+    "transfer-42-full": [
+      "김사빈",
+      "노관호"
     ]
   },
   "books": [
@@ -6165,7 +6169,8 @@ window.GFIELD_DATA = {
       "products": [
         "seminar-hwangso-2026",
         "mock-top-secret-finish-1",
-        "mock-top-secret-finish-2"
+        "mock-top-secret-finish-2",
+        "transfer-42-full"
       ],
       "vip": [
         "report",
