@@ -38,7 +38,7 @@ const frac=s=>tidy(s.replace(/(\d+)\/(\d+)/g,'<span class="math-fraction"><span>
 function avatar(end){
  const clip=end?'g4':'t7'
  const audio=end?'':'<audio preload="none" src="assets/welcome-'+(round+1)+'.m4a?v=2"></audio>'
- return '<button class="avatar" data-act="avatar" aria-label="'+(end?'마무리':'시작')+' 인사 듣기"><img alt="" src="assets/'+clip+'.webp"><canvas width="256" height="256" hidden></canvas><video playsinline preload="none" src="assets/'+clip+'.mp4" hidden></video>'+audio+'<span>▷ 인사 듣기</span></button>'
+ return '<button class="avatar" data-act="avatar" aria-label="음성 재생" aria-pressed="false"><img alt="" src="assets/'+clip+'.webp"><canvas width="256" height="256" hidden></canvas><video playsinline preload="none" src="assets/'+clip+'.mp4" hidden></video>'+audio+'<span class="speaker" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg></span></button>'
 }
 function play(){
  const box=app.querySelector('.avatar'),v=box.querySelector('video'),img=box.querySelector('img'),canvas=box.querySelector('canvas')
@@ -47,16 +47,15 @@ function play(){
  if(voice.ended)voice.currentTime=0
  v.muted=voice!==v
  v.loop=voice!==v
- const status=box.querySelector('span')
  const label=text=>{
-  status.textContent=text
+  box.setAttribute('aria-pressed',String(!voice.paused))
   box.setAttribute('aria-label',text)
  }
  const failed=error=>{
   if(!box.isConnected||error.name==='AbortError')return
   if(error.name==='NotAllowedError'){
    box.dataset.blocked='true'
-   label('▷ 인사 듣기')
+   label('음성 재생')
   }else label('재생 불가')
  }
  delete box.dataset.blocked
@@ -64,7 +63,7 @@ function play(){
   if(!voice.paused)return
   if(voice!==v)v.pause()
   v.hidden=true;img.hidden=false;canvas.hidden=true
-  label('▷ 인사 듣기')
+  label('음성 재생')
  }
  const file=location.protocol==='file:'
  const temp=document.createElement('canvas')
@@ -85,13 +84,12 @@ function play(){
  if(voice!==v)v.play().catch(()=>{})
  playback.then(()=>{
   if(!box.isConnected||voice.paused)return
-  label('Ⅱ 멈추기')
-  if(file){img.hidden=true;v.hidden=false}
-  else draw()
+  label('음성 일시정지')
+  if(!file)draw()
  }).catch(error=>{v.pause();failed(error)})
 }
 function home(){
- return '<section class="hero"><div><small>초등 4-1 여섯 단원</small><h1>4-2 편입 모의고사</h1><p>응시할 과정을 골라 주세요.</p></div>'+avatar(false)+'</section><div id="courses">'+courseDetails()+'</div>'
+ return '<section class="hero"><div><h1>4-2 편입 모의고사</h1><p>응시할 과정을 골라 주세요.</p></div>'+avatar(false)+'</section><div id="courses">'+courseDetails()+'</div>'
 }
 function rangeGuide(){
  return '<details class="ranges"><summary>시작반별 편입 시험 범위</summary><table><thead><tr><th>시작반</th><th>일품</th><th>실력·심화</th></tr></thead><tbody>'+
@@ -106,17 +104,33 @@ function courseDetails(){
  '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':'',i)).join('')+'</nav>'+
  '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+(prior?' 이전 시험':' 모의고사')+'</h2></div><strong>'+(last()?score(last())+'점':'100점 만점')+'</strong></div>'+
  '<p>'+scope()+' · 110분 · '+list().length+'문항 · 문항당 '+points+'점'+(last()?' · '+(list().length-last().length)+'개 정답':'')+'</p>'+oldResult+
- '<div class="actions six">'+button('print','시험지 인쇄','primary')+button('key','정답표 인쇄')+button('answers','풀이 인쇄')+button('wrongPrint','유사문제 골라 인쇄')+button('grade','채점·진단')+button('study','그림 판서')+'</div>'+
+ '<div class="actions six">'+button('print','시험지 인쇄','primary')+button('key','정답표 인쇄')+button('answers','정답·풀이 인쇄')+button('wrongPrint','유사문제 골라 인쇄')+button('grade','채점·진단')+button('study','학습 도우미')+'</div>'+
  (last()||versionLink?'<div class="links">'+(last()?button('result','최근 진단 보기'):'')+versionLink+'</div>':'')+'<p class="notice" role="status"></p></section>'+
- rangeGuide()+'<section class="extra"><div><small>4-2 미리 공부하기</small><h2>평행선과 각</h2><p>동위각과 엇각을 그림으로 익혀요.</p></div><div class="links"><a href="angles.html">그림 판서·인쇄 ↗</a></div></section>'
+ rangeGuide()
 }
 function nums(ids,act){
  return '<div class="nums">'+ids.map(i=>button(act,i+1,(act==='mark'?wrong.includes(i):i===number)?'active':'',i)).join('')+'</div>'
 }
+let answerMode=false,answers=[]
+function normalizedAnswer(value){
+ return String(value).normalize('NFKC').trim().replace(/\s/g,'').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').replace(/도$/,'°').replace(/−/g,'-')
+}
+function matchesAnswer(input,answer){
+ const a=normalizedAnswer(input),b=normalizedAnswer(answer)
+ if(!a)return false
+ if(a===b)return true
+ const fraction=v=>v.match(/^(\d+)\/(\d+)$/)
+ const f=fraction(a),g=fraction(b)
+ if(f&&g&&Number(f[2])&&Number(g[2]))return Number(f[1])*Number(g[2])===Number(g[1])*Number(f[2])
+ const simple=b.match(/^(\d+)(?:개|명|장|원|칸|번|층|배|일|시간|분|마리|권|쪽|°|cm|kg|L|자루|묶음|번째|가지|그루|대|상자|봉지)?$/)
+ return Boolean(simple&&a===simple[1])
+}
 function grade(){
- const pages=[all().slice(0,20),all().slice(20)]
- return '<section class="paper"><small>'+title()+'</small><h1>틀린 번호만 골라 주세요.</h1><p>'+list().length+'문항 중 틀린 번호를 고르면 나머지는 맞은 문제로 채점해요. 한 문제에 '+points+'점이에요.</p>'+pages.map(ids=>'<div class="group"><b>'+(ids[0]+1)+'~'+(ids.at(-1)+1)+'번</b>'+nums(ids,'mark')+'</div>').join('')+
- '<div class="row footer">'+button('clear','선택 지우기')+button('save',wrong.length?'오답 '+wrong.length+'개로 채점':'모두 맞았어요','primary')+'</div><p class="notice" role="status"></p></section>'
+ const fields=all().map(i=>'<label class="answer-input">'+(i+1)+'번<input aria-label="'+(i+1)+'번 답" autocomplete="off" maxlength="80" value=""></label>').join('')
+ return '<section class="paper"><small>'+title()+'</small><h1>채점·진단</h1><div class="tabs">'+button('inputMode','답 입력',answerMode?'active':'')+button('markMode','오답 번호 선택',answerMode?'':'active')+'</div>'+
+ (answerMode?'<p>답을 입력하세요. 빈칸은 오답으로 처리합니다. 채점 전에 틀린 번호를 확인하고 수정할 수 있어요.</p><div class="answer-fields">'+fields+'</div>':
+ '<p>틀린 번호만 선택하세요. 한 문제에 '+points+'점이에요.</p>'+[all().slice(0,20),all().slice(20)].map(ids=>'<div class="group"><b>'+(ids[0]+1)+'~'+(ids.at(-1)+1)+'번</b>'+nums(ids,'mark')+'</div>').join(''))+
+ '<div class="row footer">'+(answerMode?button('check','오답 확인')+button('autoGrade','채점·유사문제 보기','primary'):button('clear','선택 지우기')+button('save',wrong.length?'오답 '+wrong.length+'개로 채점':'모두 맞았어요','primary'))+'</div><p class="notice" role="status"></p></section>'
 }
 function progress(){
  const pointsByRound=rounds.map((_,r)=>{
@@ -169,26 +183,35 @@ function diagnosis(misses,printing=false){
 function similar(misses){
  if(!misses.length)return ''
  const items=misses.flatMap(i=>list()[i].variants.slice(1).map((v,j)=>({v,i,j})))
- return '<section class="paper similar"><h2>오답 유사문제</h2><p>틀린 '+misses.length+'문제와 같은 유형 '+items.length+'문제예요. 먼저 풀고 정답·풀이를 열어 보세요.</p><div class="links">'+button('mistakes','오답+유사문제 인쇄')+button('simAnswers','유사문제 정답·풀이 인쇄')+'</div>'+
- items.map(({v,i,j})=>'<article class="sim"><small>'+(i+1)+'번 · 유사 '+(j+1)+' · '+list()[i].name+'</small><div class="question">'+frac(v.p)+'</div><details><summary>정답·풀이 보기</summary><div class="board">'+v.steps.map(s=>'<div>'+frac(s)+'</div>').join('')+'<strong>답 '+frac(v.a)+'</strong></div></details></article>').join('')+
+ return '<section class="paper similar"><h2>오답 유사문제</h2><p>틀린 '+misses.length+'문제와 같은 유형 '+items.length+'문제예요. 먼저 풀고 정답·풀이를 열어 보세요.</p><div class="links">'+button('mistakes','오답+유사문제 인쇄')+button('simPrint','선택 문제지')+button('simKey','정답만')+button('simAnswers','정답·풀이')+'</div>'+
+ items.map(({v,i,j})=>'<article class="sim">'+(j===0?'<label><input type="checkbox" data-sim-number="'+i+'" checked> '+(i+1)+'번 유사문제 인쇄</label>':'')+'<small>'+(i+1)+'번 · 유사 '+(j+1)+' · '+list()[i].name+'</small><div class="question">'+frac(v.p)+'<details><summary>정답·풀이 보기</summary>'+handwriting(v,v.steps.length)+'</details></div>'+button('simStudy','손글씨 풀이','',i+':'+(j+1))+'</article>').join('')+
  '</section>'
 }
 function result(){
  const misses=last()
  return '<section class="paper"><div class="row"><h1>채점 결과</h1>'+(finish?avatar(true):'')+'</div>'+
- '<div class="actions">'+(misses.length?button('bundle','진단지·오답·유사문제 인쇄','primary')+button('review','오답 판서 보기','',misses[0])+button('wrongPrint','유사문제 골라 인쇄'):button('study','그림 판서 보기'))+button('diagnosis','진단지 인쇄')+'</div>'+
+ '<div class="actions">'+(misses.length?button('bundle','진단지·오답·유사문제 인쇄','primary')+button('review','오답 풀이 보기','',misses[0])+button('wrongPrint','유사문제 골라 인쇄'):button('study','학습 도우미'))+button('diagnosis','진단지 인쇄')+'</div>'+
  diagnosis(misses)+
  '<div class="links">'+button('grade','다시 채점')+button('home','다른 과정 보기')+'</div><p class="notice" role="status"></p></section>'+similar(misses)
 }
+function handwriting(v,count){
+ return '<div class="board" aria-live="polite">'+v.steps.slice(0,count).map((s,i)=>'<div class="ink-line"><span class="ink-index">'+(i+1)+'</span><div>'+frac(s)+'</div></div>').join('')+
+ (count===v.steps.length?'<strong>답 <span>'+frac(v.a)+'</span></strong>':'')+'</div>'
+}
 function study(){
- const t=list()[number],v=t.variants[variant],ids=onlyWrong?last():all(),pos=ids.indexOf(number)
- return '<div class="row head"><div><small>'+title()+'</small><h2>그림 판서</h2></div>'+button(last()?'result':'home',last()?'진단 보기':'시험지로')+'</div>'+
- '<div class="desk"><aside><div class="tabs">'+button('all','전체',onlyWrong?'':'active')+button('wrong','오답만',onlyWrong?'active':'')+'</div>'+nums(ids,'number')+'<p class="notice" role="status"></p></aside>'+
- '<article class="paper"><small>'+t.unit+' · '+(number+1)+'번</small><h2>'+t.name+'</h2><div class="tabs">'+t.variants.map((v,i)=>button('variant',i?'유사 '+i:'시험 문제',i===variant?'active':'',i)).join('')+'</div>'+
- '<div class="question">'+frac(v.p)+'<div class="playback">'+button('playBoard','▷ 판서 재생','primary')+'<span aria-live="polite">'+step+' / '+v.steps.length+' 단계</span></div><div class="board">'+v.steps.slice(0,step).map(s=>'<div>'+frac(s)+'</div>').join('')+(step===v.steps.length?'<strong>답 '+frac(v.a)+'</strong>':'')+'</div></div>'+
- '<div class="tools">'+button('prevStep','이전 단계')+button('nextStep','다음 단계','primary')+button('show','풀이 전체')+button('hide','풀이 가리기')+'</div>'+
+ const t=list()[number],v=t.variants[variant],ids=onlyWrong?last():all()
+ const recent=last()?.includes(number)
+ const heading=variant?'유사문제 '+variant:'시험 문제'
+ return '<div class="row head"><div><small>'+title()+'</small><h2>학습 도우미</h2></div>'+button(last()?'result':'home',last()?'진단 보기':'시험지로')+'</div>'+
+ '<div class="desk"><aside><div class="tabs">'+button('all','전체',onlyWrong?'':'active')+button('wrong','오답만',onlyWrong?'active':'')+'</div>'+
+ '<details class="numbers" open><summary>문항 선택 · '+(number+1)+'번</summary>'+nums(ids,'number')+'</details><p class="notice" role="status"></p></aside>'+
+ '<article class="paper"><small>'+t.unit+' · '+(number+1)+'번'+(recent?' · 오답':'')+'</small><h2>'+t.name+'</h2><div class="tabs">'+t.variants.map((v,i)=>button('variant',i?'유사 '+i:'시험 문제',i===variant?'active':'',i)).join('')+'</div>'+
+ '<div class="question"><div class="problem-text">'+frac(v.p)+'</div>'+handwriting(v,step)+'</div>'+
+ '<div class="controls"><div class="playback">'+button('playBoard',step===v.steps.length?'↻ 다시 재생':'▷ 손글씨 풀이','primary')+'<span aria-live="polite">'+heading+' · '+step+' / '+v.steps.length+' 단계</span></div>'+
+ '<div class="tools">'+button('prevStep','이전 단계')+button('nextStep','다음 단계')+button('show','풀이 전체')+button('hide','풀이 가리기')+'</div></div>'+
  '<div class="row footer">'+button('prev','← 이전 문제')+button('next','다음 문제 →')+'</div></article></div>'
 }
+
 let writing=null
 const voice=new Audio()
 function say(part,done){
@@ -223,12 +246,12 @@ function playBoard(){
  function writeLine(){
   step++
   draw()
-  const line=app.querySelector('.board div:last-of-type')
+  const line=app.querySelector('.board .ink-line:last-of-type')
   const answer=app.querySelector('.board strong')
   if(answer)answer.hidden=true
   app.querySelector('[data-act="playBoard"]').textContent='Ⅱ 일시정지'
   line.scrollIntoView({block:'nearest'})
-  const duration=Math.min(3200,Math.max(900,line.textContent.length*65))
+  const duration=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(3200,Math.max(900,line.textContent.length*65))
   const now={line:line.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration, easing:'linear'}),drawn:false,spoken:!!variant,paused:false}
   now.advance=()=>{
    if(writing!==now||now.paused||!now.drawn||!now.spoken)return
@@ -256,10 +279,49 @@ function draw(){
   disable('prev',number===ids[0]);disable('next',number===ids.at(-1))
   disable('prevStep',!step);disable('nextStep',step===v.steps.length)
   if(step)annotate(v)
+  if(matchMedia('(max-width:780px)').matches)app.querySelector('.numbers').open=false
+  inkTools.mount(app.querySelector('.problem-text'),record()+':'+number+':'+variant,'svg,img')
  }
 }
+// 풀이에 등장한 모눈과 막대만 원래 그림 위에 표시한다.
+function markDiagram(problem,v){
+ const original=problem.querySelector('svg[aria-label="색칠한 모눈"]')
+ if(original&&step>=3&&v.steps[1]?.includes('색칠한 모눈')){
+  const holder=document.createElement('template')
+  holder.innerHTML=v.steps[1]
+  const moved=holder.content.querySelector('svg')
+  const cells=new Set([...moved.querySelectorAll('rect')].map(r=>r.getAttribute('x')+','+r.getAttribute('y')))
+  for(const cell of original.querySelectorAll('rect')){
+   if(!cells.has(cell.getAttribute('x')+','+cell.getAttribute('y')))continue
+   const mark=cell.cloneNode()
+   mark.setAttribute('fill','none')
+   mark.setAttribute('stroke','#be3424')
+   mark.setAttribute('stroke-width','2')
+   mark.setAttribute('rx','4')
+   original.append(mark)
+  }
+ }
+ if(list()[number].unit!=='막대그래프')return
+ for(const svg of problem.querySelectorAll('svg')){
+  const labels=[...svg.querySelectorAll('text')].filter(t=>/^[가나다라월화수목금]$/.test(t.textContent))
+  const bars=[...svg.querySelectorAll('rect[width="28"]')]
+  if(bars.length!==labels.length)continue
+  for(const [i,label] of labels.entries()){
+   const pos=v.steps.findIndex(s=>s.includes(label.textContent+' 반')||s.includes(label.textContent+' 모둠')||s.includes(label.textContent+'·')||s.includes('·'+label.textContent))
+   if(pos<0||pos>=step)continue
+   const mark=bars[i].cloneNode()
+   mark.setAttribute('fill','none')
+   mark.setAttribute('stroke',pos===step-1?'#be3424':'#1368ba')
+   mark.setAttribute('stroke-width','2')
+   svg.append(mark)
+  }
+ }
+}
+
+
 function annotate(v){
- const q=app.querySelector('.question')
+ const q=app.querySelector('.problem-text')
+ markDiagram(q,v)
  const labels=[...q.querySelectorAll('svg text')].filter(t=>/°|㉠|㉡|㉢|㉮|㉯|\?|월|화|수|목|금/.test(t.textContent))
  for(let t of labels){
   const pos=v.steps.findIndex(s=>s.includes(t.textContent)||s.includes(t.textContent.replace('°','')))
@@ -272,7 +334,7 @@ function annotate(v){
  }
  if(step===v.steps.length&&list()[number].unit==='각도'){
   const target=[...q.querySelectorAll('svg text')].find(t=>t.textContent==='?')
-  if(target&&round){
+  if(target&&round&&/^\d+°$/.test(v.a)){
    target.textContent=v.a
    target.setAttribute('fill','#1368ba')
    target.setAttribute('font-weight','bold')
@@ -282,7 +344,7 @@ function annotate(v){
    target.setAttribute('stroke-width','4')
   }
   const box=q.querySelector('svg rect[width="40"][height="26"]')
-  if(box){
+  if(box&&/^\d+°$/.test(v.a)){
    const s=document.createElementNS('http://www.w3.org/2000/svg','text')
    s.setAttribute('x',Number(box.getAttribute('x'))+20);s.setAttribute('y',Number(box.getAttribute('y'))+18)
    s.setAttribute('text-anchor','middle');s.setAttribute('fill','#1368ba');s.textContent=v.a;box.after(s)
@@ -311,36 +373,38 @@ function stamp(page){
  }
  page.append(layer)
 }
-function printKey(){
- const page=document.createElement('section')
- page.className='page'
- page.innerHTML='<header><b>GFIELD · 황소 4-2 '+title()+'</b><span>정답표</span></header><div class="key">'+list().map((q,i)=>'<div><b>'+(i+1)+'번</b><span>'+frac(q.variants[0].a)+'</span></div>').join('')+'</div>'
- stamp(page)
+function printKey(items,label){
  sheet.innerHTML=''
- sheet.append(page)
+ for(let j=0;j<items.length;j+=40){
+  const page=document.createElement('section')
+  page.className='page'
+  page.innerHTML='<header><b>황소 4-2 · '+title()+'</b><span>'+label+' · 정답표 '+(j/40+1)+'</span></header><div class="key">'+items.slice(j,j+40).map(({v,label})=>'<div><b>'+label+'</b><span>'+frac(v.a)+'</span></div>').join('')+'</div>'
+  stamp(page)
+  sheet.append(page)
+ }
  window.print()
 }
 function printDiagnosis(){
  sheet.innerHTML=diagnosis(last(),true)
- sheet.querySelectorAll('.page').forEach(page=>{
-  stamp(page)
- })
+ sheet.querySelectorAll('.page').forEach(stamp)
 }
 function printItems(mode){
- const review=mode==='practice'||mode==='practiceAnswers'
+ const review=mode.startsWith('practice')
  const answers=mode==='answers'||mode==='practiceAnswers'
  const mistakes=mode==='mistakes'||mode==='bundle'
- let items=[]
+ const items=[]
  for(let i of review?chosen():mistakes?last():all()){
-  let q=list()[i]
+  const q=list()[i]
   const vs=review?q.variants.slice(1,amount+1):mistakes?q.variants:[q.variants[0]]
-  vs.forEach((v,j)=>items.push({v,label:(i+1)+'번'+(review?' · 유사 '+(j+1):mistakes?(j?' · 유사 '+j:' · 틀린 문제'):' · '+points+'점'),unit:q.unit}))
+  vs.forEach((v,j)=>items.push({v,label:(i+1)+'번'+(review?' · 유사 '+(j+1):mistakes?(j?' · 유사 '+j:' · 틀린 문제'):mode==='key'?'':' · '+points+'점'),unit:q.unit}))
  }
- const label=mistakes?'오답·유사문제':(review?'유사문제 ':'')+(answers?'정답·해설':review?'':'시험지')
+ if(!items.length)return
+ if(mode==='key'||mode==='practiceKey')return printKey(items,review?'유사문제':'시험')
+ const label=mistakes?'오답·유사문제':(review?'유사문제 ':'')+(answers?'정답·풀이':review?'':'시험지')
  if(mode==='bundle')printDiagnosis()
  else sheet.innerHTML=''
  for(let j=0;j<items.length;j+=4){
-  let page=document.createElement('section')
+  const page=document.createElement('section')
   page.className='page'
   page.innerHTML='<header><b>GFIELD · 황소 4-2 '+title()+'</b><span>'+label+' · '+(j/4+1)+'</span></header><div class="grid">'+items.slice(j,j+4).map(({v,label,unit})=>'<div class="cell"><b>'+label+' · '+unit+'</b><div class="content">'+(answers?'<strong>답 '+frac(v.a)+'</strong>'+v.steps.map(s=>'<p>'+frac(s)+'</p>').join(''):frac(v.p))+'</div></div>').join('')+'</div>'
   stamp(page)
@@ -348,11 +412,12 @@ function printItems(mode){
  }
  window.print()
 }
+
 function countPicked(panel){
  const total=chosen().reduce((sum,i)=>sum+similarOf(i),0)
  panel.querySelector('.count').textContent=picked.size?picked.size+'문제 선택 · 유사문제 '+total+'개 · A4 '+Math.ceil(total/4)+'쪽':'번호를 눌러 골라 주세요.'
  panel.querySelectorAll('[data-act="pick"]').forEach(b=>b.setAttribute('aria-pressed',String(picked.has(Number(b.dataset.id)))))
- panel.querySelectorAll('[data-act="practice"],[data-act="practiceAnswers"]').forEach(b=>b.disabled=!total)
+ panel.querySelectorAll('[data-act="practice"],[data-act="practiceKey"],[data-act="practiceAnswers"]').forEach(b=>b.disabled=!total)
 }
 function practice(){
  picked=new Set(last()||[])
@@ -362,25 +427,37 @@ function practice(){
   '<div class="quick">'+button('pickAll','전체 선택')+(last()?.length?button('pickWrong','오답만'):'')+button('pickNone','모두 해제')+'</div>'+
   '<div class="nums">'+all().map(i=>button('pick',i+1,'',i)).join('')+'</div>'+
   '<label>문제당 유사문제 <select><option value="1">1개</option><option value="2">2개</option><option value="3">최대 3개</option></select></label><p class="count" role="status"></p>'+
-  '<div class="tools">'+button('practice','문제지 인쇄','primary')+button('practiceAnswers','정답·풀이 인쇄')+button('close','닫기')+'</div>'
+  '<div class="tools">'+button('practice','문제지 인쇄','primary')+button('practiceKey','정답만 인쇄')+button('practiceAnswers','정답·풀이 인쇄')+button('close','닫기')+'</div>'
  panel.querySelector('select').value=amount
  panel.querySelector('select').onchange=e=>{amount=Number(e.target.value);countPicked(panel)}
  panel.onclose=()=>panel.remove()
  app.append(panel);countPicked(panel);panel.showModal()
+}
+function saveResult(){
+ saved[record()]=[...historyOf().slice(-1),wrong.slice()]
+ try{localStorage.setItem(key,JSON.stringify(saved))}catch{notice('이 브라우저에서는 기록을 저장할 수 없어요.');return}
+ view='result';finish=true;picked=new Set(wrong)
+ draw()
+ play()
+ window.scrollTo(0,0)
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')
  if(!b)return
  const act=b.dataset.act,id=Number(b.dataset.id)
  if(act==='avatar')return play()
- if(['print','answers','practice','practiceAnswers','mistakes','bundle'].includes(act))return printItems(act)
+ if(['print','key','answers','practice','practiceKey','practiceAnswers','mistakes','bundle'].includes(act))return printItems(act)
  if(act==='diagnosis'){
   printDiagnosis()
   return window.print()
  }
  if(act==='wrongPrint')return practice()
- if(act==='simAnswers'){picked=new Set(last());amount=3;return printItems('practiceAnswers')}
- if(act==='key')return printKey()
+ if(['simPrint','simKey','simAnswers'].includes(act)){
+  picked=new Set([...app.querySelectorAll('[data-sim-number]:checked')].map(input=>Number(input.dataset.simNumber)))
+  amount=3
+  if(!picked.size)return notice('인쇄할 번호를 골라 주세요.')
+  return printItems({simPrint:'practice',simKey:'practiceKey',simAnswers:'practiceAnswers'}[act])
+ }
  if(['pick','pickAll','pickWrong','pickNone'].includes(act)){
   if(act==='pick')picked.has(id)?picked.delete(id):picked.add(id)
   else picked=new Set(act==='pickAll'?all():act==='pickWrong'?last():[])
@@ -400,10 +477,9 @@ document.addEventListener('click',e=>{
   else if(round!==id){
    round=id
    const voice=app.querySelector('audio')
-   const restart=!voice.paused
    voice.pause()
    voice.src='assets/welcome-'+(round+1)+'.m4a?v=2'
-   if(restart)play()
+   play()
   }
   app.querySelector('#courses').innerHTML=courseDetails()
   app.querySelector('[data-act="'+act+'"][data-id="'+id+'"]').focus({preventScroll:true})
@@ -411,7 +487,24 @@ document.addEventListener('click',e=>{
   return
  }
  if(act==='home')view='home'
- if(act==='grade'){view='grade';wrong=[]}
+ if(act==='grade'){view='grade';wrong=last()?.slice()||[];answers=[];answerMode=false}
+ if(act==='inputMode'||act==='markMode'){
+  if(answerMode)answers=[...app.querySelectorAll('.answer-fields input')].map(input=>input.value)
+  answerMode=act==='inputMode'
+  draw()
+  if(answerMode)app.querySelectorAll('.answer-fields input').forEach((input,i)=>input.value=answers[i]||'')
+  return
+ }
+ if(act==='check'||act==='autoGrade'){
+  answers=[...app.querySelectorAll('.answer-fields input')].map(input=>input.value)
+  if(!answers.some(a=>a.trim()))return notice('답을 한 개 이상 입력하세요.')
+  wrong=all().filter(i=>!matchesAnswer(answers[i],list()[i].variants[0].a))
+  answerMode=false
+  if(act==='autoGrade')return saveResult()
+  draw()
+  notice('오답 '+wrong.length+'개를 표시했어요. 다른 표현으로 쓴 답은 번호를 눌러 수정하세요.')
+  return
+ }
  if(act==='mark'||act==='clear'){
   if(act==='clear')wrong=[]
   else wrong=wrong.includes(id)?wrong.filter(i=>i!==id):[...wrong,id].sort((a,b)=>a-b)
@@ -419,12 +512,8 @@ document.addEventListener('click',e=>{
   draw();app.querySelector(focus===null?'[data-act="clear"]':'[data-act="mark"][data-id="'+focus+'"]').focus({preventScroll:true})
   return
  }
- if(act==='save'){
-  saved[record()]=[...historyOf().slice(-1),wrong.slice()]
-  try{localStorage.setItem(key,JSON.stringify(saved))}catch{notice('이 브라우저에서는 기록을 저장할 수 없어요.');return}
-  view='result';finish=true
- }
- if(act==='result'){view='result';finish=false}
+ if(act==='save')return saveResult()
+ if(act==='result'){view='result';finish=false;picked=new Set(last())}
  if(act==='study'||act==='all')openStudy(0,false)
  if(act==='review')openStudy(id,true)
  if(act==='wrong'){
@@ -432,7 +521,11 @@ document.addEventListener('click',e=>{
   openStudy(last()[0],true)
  }
  if(act==='number')openStudy(id,onlyWrong)
- if(act==='variant'){variant=id;step=id?0:1}
+ if(act==='variant'){variant=id;step=0}
+ if(act==='simStudy'){
+  const [index,kind]=b.dataset.id.split(':').map(Number)
+  openStudy(index,true);variant=kind;step=0
+ }
  if(act==='prev'||act==='next'){
   const ids=onlyWrong?last():all()
   openStudy(ids[ids.indexOf(number)+(act==='prev'?-1:1)],onlyWrong)
@@ -442,12 +535,11 @@ document.addEventListener('click',e=>{
  if(act==='hide')step=0
  if(act==='show')step=list()[number].variants[variant].steps.length
  draw()
- // 문제를 열면 판서와 음성을 바로 시작한다. 유사문제는 음성이 없고 답이 먼저 보이면 안 되므로 제외한다.
- if(view==='study'&&!variant&&['study','all','wrong','review','number','variant','prev','next'].includes(act))playBoard()
- if(act==='save')play()
+ // 시험 문제는 음성과 함께, 유사문제는 손글씨로 재생한다.
+ if(view==='study'&&['study','all','wrong','review','number','variant','prev','next','simStudy'].includes(act))playBoard()
  if(act==='nextStep')sayStep()
  if(['prevStep','nextStep','show','hide'].includes(act))app.querySelector('.board').lastElementChild?.scrollIntoView({block:'nearest'})
- else if(view==='study'&&['study','all','wrong','review','number','variant','prev','next'].includes(act))app.querySelector('article').scrollIntoView({block:'start'})
+ else if(view==='study'&&['study','all','wrong','review','number','variant','prev','next','simStudy'].includes(act))app.querySelector('article').scrollIntoView({block:'start'})
  else if(act!=='course')window.scrollTo(0,0)
 })
 document.addEventListener('DOMContentLoaded',()=>{
