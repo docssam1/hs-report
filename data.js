@@ -8940,7 +8940,7 @@ window.GFIELD_DATA = {
       "장하연",
       "김루아"
     ],
-    "currentWeekId": "feb-w07",
+    "currentWeekId": "feb-w08",
     "weeks": {
       "박선우": [
         "feb-w01",
@@ -8949,7 +8949,8 @@ window.GFIELD_DATA = {
         "feb-w04",
         "feb-w05",
         "feb-w06",
-        "feb-w07"
+        "feb-w07",
+        "feb-w08"
       ],
       "김서현": [
         "feb-w01",
@@ -8958,7 +8959,8 @@ window.GFIELD_DATA = {
         "feb-w04",
         "feb-w05",
         "feb-w06",
-        "feb-w07"
+        "feb-w07",
+        "feb-w08"
       ],
       "이승우": [
         "feb-w01",
@@ -8967,7 +8969,8 @@ window.GFIELD_DATA = {
         "feb-w04",
         "feb-w05",
         "feb-w06",
-        "feb-w07"
+        "feb-w07",
+        "feb-w08"
       ],
       "정준우": [
         "feb-w01",
@@ -8997,7 +9000,8 @@ window.GFIELD_DATA = {
         "feb-w04",
         "feb-w05",
         "feb-w06",
-        "feb-w07"
+        "feb-w07",
+        "feb-w08"
       ],
       "박서진": [],
       "박재이": [],
@@ -9012,7 +9016,8 @@ window.GFIELD_DATA = {
         "feb-w04",
         "feb-w05",
         "feb-w06",
-        "feb-w07"
+        "feb-w07",
+        "feb-w08"
       ],
       "김서후": [
         "feb-w01",
@@ -9021,7 +9026,8 @@ window.GFIELD_DATA = {
         "feb-w04",
         "feb-w05",
         "feb-w06",
-        "feb-w07"
+        "feb-w07",
+        "feb-w08"
       ],
       "장하연": [
         "feb-w01",
@@ -9030,7 +9036,8 @@ window.GFIELD_DATA = {
         "feb-w04",
         "feb-w05",
         "feb-w06",
-        "feb-w07"
+        "feb-w07",
+        "feb-w08"
       ],
       "김루아": [
         "feb-w03",
@@ -9039,7 +9046,8 @@ window.GFIELD_DATA = {
         "feb-w06",
         "feb-w01",
         "feb-w02",
-        "feb-w07"
+        "feb-w07",
+        "feb-w08"
       ],
       "전유하": [
         "feb-w01",
