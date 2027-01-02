@@ -76,6 +76,7 @@
     '.up-t42-say{margin:-8px 0 16px;font-size:16px;font-weight:800;color:#b42318}.up-t42-say:empty{display:none}' +
     '@media(max-width:700px){.up-t42{flex-direction:column;gap:0;padding:0}.up-t42-txt{padding:16px 18px 6px}.up-t42-txt b{font-size:25px}.up-t42-art{flex:none;align-self:stretch}}' +
     '@media(prefers-reduced-motion:reduce){.up-t42{transition:none}}' +
+    '.up-t42.up-adv{background:#cfe2ff}' +
     '.up-prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:0 0 16px;}' +
     '.up-pbtn{display:flex;align-items:center;gap:14px;min-height:112px;padding:16px 18px;border:2.5px solid #1b2340;border-radius:20px;text-align:left;text-decoration:none;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 #1b2340;}' +
     '.up-pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #1b2340;}.up-pbtn:focus-visible{outline:3px solid #2456c4;outline-offset:4px;}' +
@@ -269,14 +270,13 @@
     return '<' + tag + ' class="up-pbtn ' + cls + '" ' + attrs + '><span class="up-pbtn-ic">' + (I ? I.icon(icon) : '') + '</span>' +
       '<span class="up-pbtn-t"><b>' + title + '</b><small>' + desc + '</small></span><span class="up-pbtn-go">열기 ›</span></' + tag + '>';
   }
-  function programHtml(test, elem, level, advisor) {
+  function programHtml(test, elem, level) {
     var h = '<section class="up-sec up-program' + (test ? ' up-bank' : '') + '" aria-labelledby="up-h-bank">' +
       head('bank', 'up-h-bank', '문제은행 program', '수업 시험지와 같은 유형을 연습하거나, 4학년 전체 유형에서 문제를 만들어요.') + '<div class="up-prog">';
     /* 2026-12-02: LEVEL UP 교재 문제마다 힌트·설명·한 문제 다 풀어보기(MISSION 과제 도움). 입장은 '승급 복습강의' 폴더 권한 */
     if (level) h += progButton('a', 'href="levelup/index.html" target="_blank" rel="noopener" data-e4 data-levelup', 't3', 'clipboard', 'LEVEL UP 학습 도우미', '교재 문제를 풀고 힌트·핵심 설명·한 문제 다 풀어보기로 복습해요. MISSION 과제 도움도 있어요.');
     if (test) h += progButton('a', 'href="testbank/index.html" target="_blank" rel="noopener" data-e4 data-testbank', 't1', 'pencil', '테스트 문제은행', '수업 시험지에서 시험지·유형을 골라 유사문제를 만들어요.');
     if (elem) h += progButton('a', 'href="elementary4/index.html" target="_blank" rel="noopener" data-e4', 't2', 'book', '4학년 유사문제 은행', '4-1·4-2 단원과 유형을 골라 심화 유사문제를 만들어요.');
-    if (advisor) h += progButton('a', 'href="advisor/" target="_blank" rel="noopener" data-advisor', 't1', 'pencil', 'HS 어드바이저', '단원별 문제를 선생님 판서로 한 단계씩 풀어요.');
     return h + '</div>' + (test ? dailyBox() : '') + '</section>';
   }
   /* 시험지 목록(보기·인쇄)은 길어서 접히는 상자 하나에 넣는다. 열림 상태는 기기에 기억 */
@@ -309,6 +309,29 @@
       '<span class="up-t42-go">' + (ok ? '모의고사 열기 →' : '승인이 필요합니다') + '</span></span><span class="up-t42-art">' + t42Art() + '</span></' + tag + '>' +
       (ok ? '' : '<p class="up-t42-say" role="status"></p>');
   }
+  /* HS 어드바이저 배너. 편입 배너와 같은 모양이고, 여는 권한은 어드민의 'HS 어드바이저 승인'이다.
+     그림: 칠판에 풀이가 한 단계씩 적히고 두 학생이 따라 본다 */
+  function advArt() {
+    var ink = '#1b2340', kids = window.GFIELD_ILLUST && window.GFIELD_ILLUST.pair;
+    var rows = ['1', '2', '3'].map(function (n, i) {
+      var y = 36 + i * 36, w = [170, 210, 140][i];
+      return '<circle cx="216" cy="' + y + '" r="12" fill="#f6cf47"/><text x="216" y="' + (y + 6) + '" font-size="16" text-anchor="middle" fill="' + ink + '">' + n + '</text>' +
+        '<path d="M240 ' + y + 'h' + w + '" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + ['34 12 52 12 60', '58 12 30 12 98', '44 12 84'][i] + '"/>';
+    }).join('');
+    return '<svg viewBox="0 0 540 172" aria-hidden="true">' +
+      '<rect x="190" y="10" width="318" height="134" rx="12" fill="#2f6b55" stroke="' + ink + '" stroke-width="4"/>' + rows +
+      '<path d="M428 104l10 10 20-24" fill="none" stroke="#ffb3a7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M206 148h286" stroke="' + ink + '" stroke-width="7" stroke-linecap="round"/><path d="M448 144h22" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M0 160c90-9 180-9 270 0s180 9 270 0v12H0z" fill="#7fc6a0" stroke="' + ink + '" stroke-width="3"/>' +
+      (kids ? '<g transform="translate(62,85) scale(1.3)">' + kids('#3f6fe0') + '</g>' : '') + '</svg>';
+  }
+  function advHtml(ok) {
+    var tag = ok ? 'a' : 'button';
+    return '<' + tag + (ok ? ' href="advisor/" target="_blank" rel="noopener"' : ' type="button"') + ' class="up-t42 up-adv" data-advisor>' +
+      '<span class="up-t42-txt"><b class="disp">HS 어드바이저</b><small>단원별 문제를 선생님 판서로 한 단계씩 풀어요.</small>' +
+      '<span class="up-t42-go">' + (ok ? '어드바이저 열기 →' : '승인이 필요합니다') + '</span></span><span class="up-t42-art">' + advArt() + '</span></' + tag + '>' +
+      (ok ? '' : '<p class="up-t42-say" role="status"></p>');
+  }
   function render() {
     if (!allowed()) {
       panel.innerHTML = '<div class="up-lock"><b>편입·승급과정 학생에게 열리는 공간입니다.</b><br>선생님이 열어 주시면 이곳에서 볼 수 있습니다.</div>';
@@ -318,8 +341,9 @@
       '<div class="up-hero-c"><h2 class="disp">' + (student() ? esc(student()) + '의 ' : '') + '편입·승급과정</h2><p>강의로 복습하고, 시험지로 확인하고,<br>자료실 책으로 다져서 한 칸씩 올라가요.</p>' +
         '<a class="up-manual" href="manual-upg.html" target="_blank" rel="noopener">' + (I ? I.icon('clipboard') : '') + '사용법 보기</a></div></section>';
     h += t42Html(canFolder(F.book));
+    h += advHtml(canAdvisor());
     if (canFolder(F.lec)) h += lecHtml();
-    if (canAdvisor() || canFolder(F.bank) || canFolder(F.book) || canFolder(F.lec)) h += programHtml(canFolder(F.bank), canFolder(F.book), canFolder(F.lec), canAdvisor());
+    if (canFolder(F.bank) || canFolder(F.book) || canFolder(F.lec)) h += programHtml(canFolder(F.bank), canFolder(F.book), canFolder(F.lec));
     if (canFolder(F.book)) h += '<section class="up-sec" aria-labelledby="up-h-unit">' + head('book', 'up-h-unit', '단원평가 자료실', '시험을 누르고 문제를 고르면 힌트, 풀이 강의, 유사문제가 나와요.') + '<div class="up-unit-host"></div></section>';
     if (canFolder(F.book)) h += bookHtml();
     panel.innerHTML = h;
@@ -345,8 +369,8 @@
       panel.querySelectorAll('[data-lecpanel]').forEach(function (p) { if (p.getAttribute('data-course') === course) p.hidden = Number(p.getAttribute('data-lecpanel')) !== u; });
       return;
     }
-    var locked = e.target.closest && e.target.closest('button[data-transfer42]');
-    if (locked) { panel.querySelector('.up-t42-say').textContent = '독쌤에게 요청하세요'; if (typeof toast === 'function') toast('독쌤에게 요청하세요'); return; }
+    var locked = e.target.closest && e.target.closest('button.up-t42');
+    if (locked) { locked.nextElementSibling.textContent = '독쌤에게 요청하세요'; if (typeof toast === 'function') toast('독쌤에게 요청하세요'); return; }
     var e4 = e.target.closest && e.target.closest('[data-e4]');
     if (e4) {   // 새 탭의 입장 확인용 표시(같은 학생·12시간)
       try { sessionStorage.setItem('gfield_elem4_handoff', JSON.stringify({ student: student(), issuedAt: Date.now() })); } catch (err) {}
