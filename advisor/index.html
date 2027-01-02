@@ -13,6 +13,7 @@ a,button{display:inline-block;margin:16px 4px 0;padding:10px 18px;border:1px sol
 <body>
 <main id="box" aria-live="polite"><p id="msg">승인을 확인하고 있어요</p></main>
 <script src="../hs-auth.js?v=20261117-hf-handoff"></script>
+<script src="sync.js?v=1"></script>
 <script>
 /* 화면 파일은 비공개 저장공간에 있다. 승인된 로그인에게만 데이터베이스 규칙이 읽기를 열어 주고, 3시간짜리 주소로 읽는다. */
 (async function(){
@@ -43,7 +44,15 @@ a,button{display:inline-block;margin:16px 4px 0;padding:10px 18px;border:1px sol
       if(!urls[file])throw new Error('MISSING_'+file);
       return head+urls[file].replace(/"/g,'%22')+tail;
     });
+    /* 학생의 오답노트는 계정에 저장한다. 서버를 못 읽어도 화면은 그대로 연다. */
+    var synced=slot==='student'&&window.HSNoteSync?await window.HSNoteSync.boot(A,slot):false;
+    /* 오답노트의 유사문제 개수는 0~5개에서 고른다(화면 파일은 그대로 두고 여는 때에 바꾼다). */
+    html=html.replace(/(<select id="npSimilarCount">)[\s\S]*?(<\/select>)/,function(all,head,tail){
+      return head+'<option value="0">0개 (틀린 문제만)</option>'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(n===3?' selected':'')+'>'+n+'개씩</option>'}).join('')+tail;
+    }).replace(/(<select id="npSimilarCount">[\s\S]*?<\/select><\/label>)/,'$1<span style="font-size:12px;opacity:.7">문제마다 만들어 둔 만큼까지 나와요</span>');
+    if(synced)html=html.replace(/(<p class="np-local">)[\s\S]*?(<\/p>)/,'$1만들면 이 이름으로 <b>내 계정</b>에 저장돼요. 지우기 전까지 다른 기기에서도 볼 수 있어요.$2');
     document.open();document.write(html);document.close();
+    if(synced)window.HSNoteSync.watch();
   }
 
   /* 선생님 로그인이 있으면 먼저, 없거나 막히면 학생 로그인으로 확인한다. */
