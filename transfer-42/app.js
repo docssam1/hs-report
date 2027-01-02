@@ -55,8 +55,9 @@ const tidy=html=>{const box=document.createElement('template');box.innerHTML=htm
 const frac=s=>tidy(s.replace(/(\d+)\/(\d+)/g,'<span class="math-fraction"><span>$1</span><span>$2</span></span>'))
 function avatar(end){
  const clip=end?'g4':'t7'
- const audio=end?'':'<audio preload="none" src="assets/welcome-'+(round+1)+'.m4a?v=2"></audio>'
- return '<button class="avatar" data-act="avatar" aria-label="음성 재생" aria-pressed="false"><img alt="" src="assets/'+clip+'.webp"><canvas width="256" height="256" hidden></canvas><video playsinline preload="none" src="assets/'+clip+'.mp4" hidden></video>'+audio+'<span class="speaker" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg></span></button>'
+ // 회차 인사는 입을 맞춘 영상에 소리가 들어 있다(따로 틀 음성이 없다).
+ const video=end?'g4.mp4':'hello-'+(round+1)+'.mp4?v=1'
+ return '<button class="avatar" data-act="avatar" aria-label="음성 재생" aria-pressed="false"><img alt="" src="assets/'+clip+'.webp"><canvas width="256" height="256" hidden></canvas><video playsinline preload="none" src="assets/'+video+'" hidden></video><span class="speaker" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg></span></button>'
 }
 function play(){
  const box=app.querySelector('.avatar'),v=box.querySelector('video'),img=box.querySelector('img'),canvas=box.querySelector('canvas')
@@ -99,7 +100,6 @@ function play(){
   requestAnimationFrame(draw)
  }
  const playback=voice.play()
- // 따로 녹음한 인사 음성에는 영상 입 모양이 맞지 않아, 이때는 영상을 틀지 않고 사진만 둔다.
  playback.then(()=>{
   if(!box.isConnected||voice.paused)return
   label('음성 일시정지')
@@ -645,9 +645,9 @@ document.addEventListener('click',e=>{
   if(act==='course')course=id
   else if(round!==id){
    round=id
-   const voice=app.querySelector('audio')
-   voice.pause()
-   voice.src='assets/welcome-'+(round+1)+'.m4a?v=2'
+   const clip=app.querySelector('.avatar video')
+   clip.pause()
+   clip.src='assets/hello-'+(round+1)+'.mp4?v=1'
    play()
   }
   app.querySelector('#courses').innerHTML=courseDetails()
