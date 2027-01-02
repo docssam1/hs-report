@@ -1,5 +1,6 @@
-/* 2027-01-02 편입 안내 칠판. 가벼운 새 사이트(lete-on-hwangso) 첫 화면의 편입 장면 3장을 옮겼다.
-   설명 영상과 분필 글꼴은 그 사이트의 파일을 불러 쓴다(여기에 사본을 두지 않는다). */
+/* 2027-01-02 편입 안내 칠판: 일정 / 범위와 시간 / 합격선과 준비.
+   설명 영상과 분필 글꼴은 가벼운 새 사이트(lete-on-hwangso)의 파일을 불러 쓴다(여기에 사본을 두지 않는다).
+   영상은 말하는 내용이 칠판과 같은 장면에만 붙인다. */
 (function (root) {
   'use strict'
   const SITE = 'https://docssam1.github.io/lete-on-hwangso/'
@@ -9,10 +10,22 @@
   const note = t => '<p class="c tn-note" ' + at() + '>' + t + '</p>'
   const dates = rows => '<ol class="tn-dates">' + rows.map(([d, what, who]) => '<li class="c" ' + at() + '><b>' + d + '</b><span>' + what + '<small>' + who + '</small></span></li>').join('') + '</ol>'
   const bars = (rows, max) => '<ul class="tn-bars">' + rows.map(([name, v]) => { const d = at(); return '<li class="c" ' + d + '><span>' + name + '</span><i><u ' + d.replace('style="', 'style="--w:' + v / max + ';') + '></u></i><b>' + v + '개</b></li>' }).join('') + '</ul>'
+  const tag = t => '<p class="c tn-tag" ' + at() + '>' + t + '</p>'
+  const cards = rows => '<div class="tn-two">' + rows.map(([name, text]) => '<div class="c" ' + at() + '><b>' + name + '</b><span>' + text + '</span></div>').join('') + '</div>'
+  const steps = rows => '<ol class="tn-steps">' + rows.map((t, i) => '<li class="c" ' + at() + '><em>' + (i + 1) + '</em>' + t + '</li>').join('') + '</ol>'
+  // 일정: 2026-12-14 편입 안내(app.js 의 「편입과정 일정 안내」와 같은 값). 대치: 2026-11-24 공지.
+  // 합격선: app.js 채점 화면과 같은 값(실력 50 · 심화 70, 문항당 2.5점). 문항 수: 일품·실력 이상 모든 회차 같음.
   const SCENES = [
-    { clip: 'p1', name: '편입 일정', draw: () => title('2027년 초등 4-2 시작반 편입 (대치 기준)') + dates([['2월 13일', '일품 편입 시험', '초2·3'], ['5월 8일', '일품 편입 시험', '초3·4']]) + note('다른 반 편입 날짜는 황소 대치 공지에서 확인') },
-    { clip: 'p2', name: '범위와 구성', draw: () => title('시험 범위와 구성') + '<p class="c tn-tag" ' + at() + '>1회 단원별 문항 수 (일품 선발·실력 이상 같음)</p>' + bars([['큰 수', 4], ['각도', 8], ['곱셈·나눗셈', 8], ['도형의 이동', 6], ['막대그래프', 6], ['규칙 찾기', 8]], 10) + note('4학년 1학기 · 40문항 110분') },
-    { clip: 'p3', name: '두 상품', draw: () => title('편입은 두 상품입니다') + '<div class="tn-two"><div class="c" ' + at() + '><b>일품 선발</b><span>1~4회와 최종</span><span>40문항 · 110분</span><span>대치 4-2 일품 편입: 2월·5월</span></div><div class="c" ' + at() + '><b>실력 이상</b><span>1~4회와 최종</span><span>40문항 · 110분</span><span>대전둔산 합격선 실력 50 · 심화 70</span></div></div>' }
+    { name: '편입 일정', draw: () => title('4-2 시작반 편입 일정 (2027년)') + dates([['실력·심화', '1월 13·16·20·23일', '수업 1월 26일부터'], ['일품', '2월\u00a017·20·24·27일 · 3월\u00a03·6·10일', '수업 2월 27일부터']]) +
+        tag('초2·3 대상(2026년 학년) · 문자로 미리 예약 · 같은 편입 시험은 한 번만') +
+        note('대치는 다릅니다: 일품 2월 13일(초2·3), 5월 8일(초3·4)') +
+        '<p class="c tn-src" ' + at() + '>12월 14일 편입 안내 기준(대치는 11월 24일 공지). 응시할 지점에 꼭 확인하세요.</p>' },
+    { clip: 'p2', name: '범위와 시간', draw: () => title('시험 범위와 시간') + '<p class="c tn-big" ' + at() + '>4학년 1학기 <b>40</b>문항 <b>110</b>분 <small>한 문항에 약 2분 45초</small></p>' +
+        tag('모의고사 한 회의 단원별 문항 수 (모든 회차 같음)') + bars([['큰 수', 4], ['각도', 8], ['곱셈·나눗셈', 8], ['도형의 이동', 6], ['막대그래프', 6], ['규칙 찾기', 8]], 10) +
+        note('각도 · 곱셈과 나눗셈 · 규칙 찾기가 24문항, 절반이 넘어요') },
+    { name: '합격선과 준비', draw: () => title('합격선과 준비 방법') + tag('실력 이상 · 40문제 중 몇 문제를 맞히면 될까') + cards([['실력 50점', '20문제'], ['심화 70점', '28문제']]) +
+        '<p class="c tn-src" ' + at() + '>대전둔산 2027년 1월 공지 기준, 지점마다 다릅니다. 일품 선발 합격선은 확인된 공지가 없어요.</p>' +
+        steps(['110분을 재고 실전처럼 풀기', '채점·진단으로 약한 단원 찾기', '틀린 문제를 며칠 뒤 다시 풀기']) }
   ]
   let box, sheet, video, face, out, step = 0, on = false, looping = false, seen = null
   const buf = document.createElement('canvas'); buf.width = 512; buf.height = 1024
@@ -28,6 +41,8 @@
     step = k; n = 0
     sheet.innerHTML = SCENES[k].draw()
     box.querySelectorAll('.tn-dots button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)))
+    box.querySelector('.tn-play').hidden = !SCENES[k].clip
+    if (!on) box.querySelector('.tn-who').hidden = true
   }
   function label() { const b = box && box.querySelector('.tn-play'); if (b) b.textContent = on ? '멈추기' : '설명 듣기' }
   function paint() {
@@ -54,14 +69,14 @@
     box = found; sheet = box.querySelector('.tn-sheet')
     video = document.createElement('video'); video.playsInline = true; video.crossOrigin = 'anonymous'; video.preload = 'none'
     out = box.querySelector('canvas').getContext('2d')
-    video.addEventListener('ended', () => { if (!on) return; if (step + 1 < SCENES.length) { draw(step + 1); play() } else { stop() } })
+    video.addEventListener('ended', stop)
     draw(0)
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-note]')
       if (!b) return
       if (b.dataset.note === 'play') { if (on) stop(); else play(); return }
+      if (on) stop()
       draw(Number(b.dataset.note))
-      if (on) play()
     })
     if (seen) seen.disconnect()
     if (root.IntersectionObserver) {   // 화면에 보일 때 분필 글씨를 쓰기 시작한다
