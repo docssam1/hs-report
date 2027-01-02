@@ -2003,7 +2003,8 @@ window.GFIELD_DATA = {
       "이아린",
       "전유하",
       "정민서",
-      "조영후"
+      "조영후",
+      "김사빈"
     ]
   },
   "archiveProductAccess": {
