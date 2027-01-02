@@ -67,6 +67,15 @@
     '.up-course{display:inline-block;font-size:13px;font-weight:700;color:#1b2340;margin:12px 0 4px;padding:3px 10px;border-radius:8px;border:1.5px solid #1b2340;background:#ece3fb;}' +
     '.up-lock{padding:28px 18px;text-align:center;color:#1b2340;font-size:14.5px;line-height:1.7;background:#fff;border:2.5px solid #1b2340;border-radius:20px;}' +
     '.up-bank .shelf-h{display:none;}' +
+    '.up-t42{display:flex;align-items:stretch;justify-content:space-between;gap:16px;width:100%;box-sizing:border-box;min-height:172px;margin:0 0 20px;padding:0 0 0 28px;overflow:hidden;border:3px solid #1b2340;border-radius:22px;background:#ffd84d;box-shadow:0 8px 0 #1b2340;color:#1b2340;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}' +
+    '.up-t42:hover{transform:translateY(-3px);box-shadow:0 11px 0 #1b2340}.up-t42:active{transform:translateY(4px);box-shadow:0 3px 0 #1b2340}.up-t42:focus-visible{outline:3px solid #f97316;outline-offset:4px}' +
+    '.up-t42-txt{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;padding:18px 0;min-width:0}' +
+    '.up-t42-txt b{font-size:30px;line-height:1.25;font-weight:400;word-break:keep-all}.up-t42-txt small{font-size:14px;font-weight:700;line-height:1.5;word-break:keep-all}' +
+    '.up-t42-go{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 22px;border-radius:999px;background:#141b5d;color:#fff;font-size:15px;font-weight:800}' +
+    '.up-t42-art{align-self:flex-end;flex:0 1 520px;min-width:0}.up-t42-art svg{display:block;width:100%;height:auto}.up-t42-art text{font-family:Jua,sans-serif}' +
+    '.up-t42-say{margin:-8px 0 16px;font-size:16px;font-weight:800;color:#b42318}.up-t42-say:empty{display:none}' +
+    '@media(max-width:700px){.up-t42{flex-direction:column;gap:0;padding:0}.up-t42-txt{padding:16px 18px 6px}.up-t42-txt b{font-size:25px}.up-t42-art{flex:none;align-self:stretch}}' +
+    '@media(prefers-reduced-motion:reduce){.up-t42{transition:none}}' +
     '.up-prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:0 0 16px;}' +
     '.up-pbtn{display:flex;align-items:center;gap:14px;min-height:112px;padding:16px 18px;border:2.5px solid #1b2340;border-radius:20px;text-align:left;text-decoration:none;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 #1b2340;}' +
     '.up-pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #1b2340;}.up-pbtn:focus-visible{outline:3px solid #2456c4;outline-offset:4px;}' +
@@ -266,7 +275,6 @@
     /* 2026-12-02: LEVEL UP 교재 문제마다 힌트·설명·한 문제 다 풀어보기(MISSION 과제 도움). 입장은 '승급 복습강의' 폴더 권한 */
     if (level) h += progButton('a', 'href="levelup/index.html" target="_blank" rel="noopener" data-e4 data-levelup', 't3', 'clipboard', 'LEVEL UP 학습 도우미', '교재 문제를 풀고 힌트·핵심 설명·한 문제 다 풀어보기로 복습해요. MISSION 과제 도움도 있어요.');
     if (test) h += progButton('a', 'href="testbank/index.html" target="_blank" rel="noopener" data-e4 data-testbank', 't1', 'pencil', '테스트 문제은행', '수업 시험지에서 시험지·유형을 골라 유사문제를 만들어요.');
-    if (elem) h += progButton('a', 'href="transfer-42/" target="_blank" rel="noopener" data-e4 data-transfer42', 't2', 'clipboard', '황소 4-2 편입 모의고사', '일품 선발·실력 이상 각 5회 · 40문항 · 100점 만점');
     if (elem) h += progButton('a', 'href="elementary4/index.html" target="_blank" rel="noopener" data-e4', 't2', 'book', '4학년 유사문제 은행', '4-1·4-2 단원과 유형을 골라 심화 유사문제를 만들어요.');
     if (advisor) h += progButton('a', 'href="advisor/" target="_blank" rel="noopener" data-advisor', 't1', 'pencil', 'HS 어드바이저', '단원별 문제를 선생님 판서로 한 단계씩 풀어요.');
     return h + '</div>' + (test ? dailyBox() : '') + '</section>';
@@ -279,6 +287,28 @@
       '<span class="up-fold-ic">' + (I ? I.icon('calendar') : '') + '</span><span class="up-fold-t"><b class="disp">일일테스트·단원테스트 복습</b></span><span class="up-fold-chev">' + (I ? I.icon('chevron') : '') + '</span></summary>' +
       '<div class="up-fold-body"><div class="up-bank-host"></div></div></details>';
   }
+  /* 4-2 편입 모의고사 배너. 여는 권한은 「승급·편입 자료실」 승인이고, 승인이 없으면 누를 때 요청 안내를 보인다.
+     그림: 1회부터 최종회까지 다섯 계단을 두 학생이 오른다(학생 모양은 hs-illust.js의 것) */
+  function t42Art() {
+    var ink = '#1b2340', kids = window.GFIELD_ILLUST && window.GFIELD_ILLUST.pair;
+    var steps = ['1회', '2회', '3회', '4회', '최종'].map(function (label, i) {
+      var x = 170 + i * 68, top = 132 - i * 20;
+      return '<rect x="' + x + '" y="' + top + '" width="68" height="' + (160 - top) + '" rx="6" fill="' + (i === 4 ? '#ff9f7a' : '#fff') + '" stroke="' + ink + '" stroke-width="3"/>' +
+        '<text x="' + (x + 34) + '" y="' + (top + 22) + '" font-size="17" text-anchor="middle" fill="' + ink + '">' + label + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 540 172" aria-hidden="true">' + steps +
+      '<path d="M476 52V10" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/><path d="M478 12h48l-10 13 10 13h-48z" fill="#fff" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<text x="497" y="31" font-size="16" text-anchor="middle" fill="' + ink + '">4-2</text>' +
+      '<path d="M0 160c90-9 180-9 270 0s180 9 270 0v12H0z" fill="#7fc6a0" stroke="' + ink + '" stroke-width="3"/>' +
+      (kids ? '<g transform="translate(62,85) scale(1.3)">' + kids('#7b55c7') + '</g>' : '') + '</svg>';
+  }
+  function t42Html(ok) {
+    var tag = ok ? 'a' : 'button';
+    return '<' + tag + (ok ? ' href="transfer-42/" target="_blank" rel="noopener" data-e4' : ' type="button"') + ' class="up-t42" data-transfer42>' +
+      '<span class="up-t42-txt"><b class="disp">황소 4-2 편입 모의고사</b><small>일품 선발 · 실력 이상 각 5회 · 40문항 · 100점 만점</small>' +
+      '<span class="up-t42-go">' + (ok ? '모의고사 열기 →' : '승인이 필요합니다') + '</span></span><span class="up-t42-art">' + t42Art() + '</span></' + tag + '>' +
+      (ok ? '' : '<p class="up-t42-say" role="status"></p>');
+  }
   function render() {
     if (!allowed()) {
       panel.innerHTML = '<div class="up-lock"><b>편입·승급과정 학생에게 열리는 공간입니다.</b><br>선생님이 열어 주시면 이곳에서 볼 수 있습니다.</div>';
@@ -287,6 +317,7 @@
     var h = '<section class="up-hero">' + (I ? I.upgScene('남학생과 여학생이 복습 강의, 문제은행, 편입 자료실 계단을 차례로 올라가는 그림') : '') +
       '<div class="up-hero-c"><h2 class="disp">' + (student() ? esc(student()) + '의 ' : '') + '편입·승급과정</h2><p>강의로 복습하고, 시험지로 확인하고,<br>자료실 책으로 다져서 한 칸씩 올라가요.</p>' +
         '<a class="up-manual" href="manual-upg.html" target="_blank" rel="noopener">' + (I ? I.icon('clipboard') : '') + '사용법 보기</a></div></section>';
+    h += t42Html(canFolder(F.book));
     if (canFolder(F.lec)) h += lecHtml();
     if (canAdvisor() || canFolder(F.bank) || canFolder(F.book) || canFolder(F.lec)) h += programHtml(canFolder(F.bank), canFolder(F.book), canFolder(F.lec), canAdvisor());
     if (canFolder(F.book)) h += '<section class="up-sec" aria-labelledby="up-h-unit">' + head('book', 'up-h-unit', '단원평가 자료실', '시험을 누르고 문제를 고르면 힌트, 풀이 강의, 유사문제가 나와요.') + '<div class="up-unit-host"></div></section>';
@@ -314,6 +345,8 @@
       panel.querySelectorAll('[data-lecpanel]').forEach(function (p) { if (p.getAttribute('data-course') === course) p.hidden = Number(p.getAttribute('data-lecpanel')) !== u; });
       return;
     }
+    var locked = e.target.closest && e.target.closest('button[data-transfer42]');
+    if (locked) { panel.querySelector('.up-t42-say').textContent = '독쌤에게 요청하세요'; if (typeof toast === 'function') toast('독쌤에게 요청하세요'); return; }
     var e4 = e.target.closest && e.target.closest('[data-e4]');
     if (e4) {   // 새 탭의 입장 확인용 표시(같은 학생·12시간)
       try { sessionStorage.setItem('gfield_elem4_handoff', JSON.stringify({ student: student(), issuedAt: Date.now() })); } catch (err) {}

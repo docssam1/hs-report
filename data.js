@@ -3329,6 +3329,17 @@ window.GFIELD_DATA = {
       "video": "https://youtu.be/wtIMvkWreIk"
     },
     {
+      "folder": "승급과정 문제은행",
+      "title": "초등과정 4-1 일일테스트 4단원",
+      "pdf": "",
+      "imgdir": "daily_41_u4",
+      "pages": 2,
+      "cover": "materials/daily_41_u4/001.jpg",
+      "date": "2027-01-02",
+      "unit": 4,
+      "session": "단원테스트"
+    },
+    {
       "folder": "승급 복습강의",
       "title": "LEVEL UP심화 4-1-1 큰수 1,2,3,4차시",
       "pdf": "https://raw.githubusercontent.com/docssam1/hs-report/main/books/1794819215248_0ds3_LEVEL_UP___4-1-1_____v251125_.pdf",
@@ -3495,6 +3506,18 @@ window.GFIELD_DATA = {
       "links": [],
       "course": "4-1 LEVEL UP 심화",
       "imgdir": "bk_c414",
+      "pages": 9
+    },
+    {
+      "folder": "승급 복습강의",
+      "title": "LEVEL UP심화 4-1-5 막대그래프",
+      "pdf": "",
+      "video": "https://youtu.be/CWYCrGL4B60",
+      "cover": "",
+      "date": "2027-01-02",
+      "links": [],
+      "course": "4-1 LEVEL UP 심화",
+      "imgdir": "bk_c415",
       "pages": 9
     },
     {
