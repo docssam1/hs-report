@@ -518,3 +518,32 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
 /* 2027-01-02 학생별 열림 범위: 잠긴 과정·회차 */
 .tabs button.locked{opacity:.42}
 .only{margin:0 0 14px;font-weight:700;color:#a13b25;line-height:1.5}
+/* 2027-01-02 편입 안내 칠판 */
+@font-face{font-family:Chalk;src:url(https://docssam1.github.io/lete-on-hwangso/assets/gaegu-700.woff2) format("woff2");font-weight:700;font-display:swap}
+.tn{margin-top:20px;padding:18px 20px 20px;border-radius:18px;background:#153a2f;color:#f4f4ea}
+.tn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tn-bar strong{font-size:18px;margin-right:4px}
+.tn-dots{display:flex;flex-wrap:wrap;gap:8px}
+.tn button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #ffffff55;background:none;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.tn button[aria-pressed=true]{background:#ffe27a;border-color:#ffe27a;color:#153a2f}
+.tn button.tn-play{margin-left:auto;background:#fff;border-color:#fff;color:#153a2f}
+.tn-body{display:flex;align-items:flex-end;gap:16px;margin-top:14px}
+.tn-sheet{flex:1;min-width:0;min-height:300px;font-family:Chalk,"Apple SD Gothic Neo",cursive;font-size:24px;line-height:1.4;word-break:keep-all}
+.tn-who{flex:none;width:240px;margin:0 -8px -20px 0}.tn-who canvas{display:block;width:100%;height:auto}.tn-who[hidden]{display:none}
+.tn .c{opacity:0;animation:tn-chalk .55s ease-out var(--d,0s) forwards;animation-play-state:paused}
+.tn-sheet.on .c,.tn-sheet.on .tn-bars u{animation-play-state:running}
+@keyframes tn-chalk{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.tn-sheet h3{margin:0 0 14px;font-size:32px;line-height:1.3;color:#ffe27a}
+.tn-sheet ol,.tn-sheet ul{list-style:none;margin:0;padding:0}
+.tn-sheet p{margin:0}.tn-sheet .tn-note{margin-top:14px;font-size:20px;color:#a9d8ff}.tn-sheet .tn-tag{font-size:19px;color:#ffb3ab}
+.tn-dates li{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:baseline;padding:8px 0;border-bottom:2px dashed #ffffff30}
+.tn-dates b{font-size:30px;color:#ffb3ab}.tn-dates small{display:inline-block;margin-left:10px;font-size:18px;color:#cfdcd5}
+.tn-bars li{display:grid;grid-template-columns:132px 1fr 44px;gap:12px;align-items:center;padding:2px 0}
+.tn-bars span{white-space:nowrap}.tn-bars i{position:relative;height:18px}
+.tn-bars u{position:absolute;left:0;top:0;height:100%;width:calc(var(--w)*100%);border:2px solid #f4f4ea;border-radius:255px 12px 225px 12px/12px 225px 12px 255px;background:repeating-linear-gradient(115deg,#f4f4ea55 0 3px,transparent 3px 8px);transform-origin:left;transform:scaleX(0);animation:tn-grow .8s ease-out var(--d,0s) forwards;animation-play-state:paused}
+@keyframes tn-grow{to{transform:scaleX(1)}}
+.tn-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tn-two>div{border:2px solid #f4f4ea99;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:12px 16px}
+.tn-two b{display:block;font-size:30px;color:#ffe27a}.tn-two span{display:block;font-size:19px}
+@media(max-width:700px){.tn{padding:14px}.tn-body{flex-direction:column;align-items:stretch;gap:8px}.tn-sheet{min-height:0;font-size:19px}.tn-sheet h3{font-size:24px}.tn-dates li{grid-template-columns:96px 1fr;gap:8px}.tn-dates b{font-size:22px}.tn-dates small{display:block;margin:0;font-size:15px}.tn-bars li{grid-template-columns:92px 1fr 34px;gap:6px}.tn-two{grid-template-columns:1fr}.tn-who{align-self:flex-end;width:150px;margin:0 -6px -14px 0}.tn button.tn-play{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.tn .c,.tn-bars u{animation:none;opacity:1;transform:none}}
+@media print{.tn{display:none!important}}

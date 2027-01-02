@@ -96,7 +96,7 @@ function play(){
  }).catch(error=>{v.pause();failed(error)})
 }
 function home(){
- return '<section class="hero"><div><h1>4-2 편입 모의고사</h1><p>응시할 과정을 골라 주세요.</p></div>'+avatar(false)+'</section><div id="courses">'+courseDetails()+'</div>'
+ return '<section class="hero"><div><h1>4-2 편입 모의고사</h1><p>응시할 과정을 골라 주세요.</p></div>'+avatar(false)+'</section><div id="courses">'+courseDetails()+'</div>'+(window.T42_NOTES?window.T42_NOTES.html():'')
 }
 function admissionGuide(){
  const table=(head,rows)=>'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+r.slice(1).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
@@ -313,6 +313,7 @@ function draw(){
  app.querySelectorAll('audio,video').forEach(media=>media.pause())
  app.innerHTML=({home,grade,result,study})[view]()
  document.querySelector('.back').hidden=view==='home'
+ window.T42_NOTES?.mount(app)
  if(full&&view==='result'&&last().length)countPicked(app.querySelector('.similar'))
  if(view==='study'){
   const v=list()[number].variants[variant],ids=onlyWrong?last():all()
