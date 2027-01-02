@@ -31,10 +31,12 @@ previousEdition[1][4][29].variants.forEach(v=>{
 previousEdition[1][4][29].silent=true
 const exams=previousEdition.map((sets,c)=>sets.map((set,r)=>set.map((q,i)=>edition3[c][r][i+1]||q)))
 let prior=false
-// 2027-01-02: 편입대비 학생은 실력 이상 1회의 시험지·채점·진단지까지만 연다.
+// 2027-01-02: 편입대비 학생은 1회의 시험지·채점·진단지까지만 연다.
+// 「승급·편입 자료실」 승인은 실력 이상 1회, 'transfer-42-ilpum1' 승인은 일품 선발 1회.
 // 전 회차·정답·풀이·학습 도우미·유사문제는 data.js 의 'transfer-42-full' 승인이 있는 학생만 연다.
 let full=false
-const OPEN_COURSE=1,OPEN_ROUNDS=[0]
+let open=[[1,0]]   // 제한 열람에서 열린 [과정, 회차]
+const canOpen=(c,r)=>full||open.some(o=>o[0]===c&&o[1]===r),openCourse=c=>full||open.some(o=>o[0]===c)
 const LOCKED=['key','answers','practice','practiceKey','practiceAnswers','mistakes','bundle','wrongPrint','printMode','simPrint','simKey','simAnswers','study','all','wrong','review','number','variant','simStudy','version','show','hide','prevStep','nextStep','playBoard']
 const ASK='독쌤에게 요청하세요',NOBANK='승인이 안 되어 있습니다'
 const list=()=>(prior==='old'?originalExams:prior?previousEdition:exams)[course][round]
@@ -145,9 +147,9 @@ function courseDetails(){
   (saved['rev2-'+originalRecord()]?.length?button('version','이전 시험·기록 보기','','previous'):'')+
   (saved[originalRecord()]?.length?button('version','첫 시험 기록 보기','','old'):'')
  const oldResult=previous?'<p>이전 20문항 기록 · '+(20-previous.length)+'개 정답'+(previous.length?' · 오답 '+previous.map(i=>i+1+'번').join(', '):'')+'</p>':''
- return '<div class="tabs">'+names.map((n,i)=>button('course',n,i===course?'active':full||i===OPEN_COURSE?'':'locked',i)).join('')+'</div>'+
- '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':full||OPEN_ROUNDS.includes(i)?'':'locked',i)).join('')+'</nav>'+
- (full?'':'<p class="only">지금은 실력 이상 1회의 시험지, 채점, 진단지까지 열려 있어요. 더 필요하면 '+ASK+'.</p>')+
+ return '<div class="tabs">'+names.map((n,i)=>button('course',n,i===course?'active':openCourse(i)?'':'locked',i)).join('')+'</div>'+
+ '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':canOpen(course,i)?'':'locked',i)).join('')+'</nav>'+
+ (full?'':'<p class="only">지금은 '+open.map(o=>names[o[0]]+' '+rounds[o[1]]).join(', ')+'의 시험지, 채점, 진단지까지 열려 있어요. 더 필요하면 '+ASK+'.</p>')+
  '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+(prior?' 이전 시험':' 모의고사')+'</h2></div><strong>'+(last()?score(last())+'점':'100점 만점')+'</strong></div>'+
  '<p>'+scope()+' · 110분 · '+list().length+'문항 · 문항당 '+points+'점'+(last()?' · '+(list().length-last().length)+'개 정답':'')+'</p>'+oldResult+
  (full?'<div class="actions six">'+button('print','시험지 인쇄','primary')+button('key','정답표 인쇄')+button('answers','정답·풀이 인쇄')+button('wrongPrint','문제 골라 인쇄')+button('grade','채점·진단')+button('study','학습 도우미')+'</div>':
@@ -609,7 +611,7 @@ document.addEventListener('click',e=>{
  if(!b)return
  const act=b.dataset.act,id=Number(b.dataset.id)
  if(!full&&act==='wrongPrint')return notice(NOBANK)
- if(!full&&(LOCKED.includes(act)||(act==='round'&&!OPEN_ROUNDS.includes(id))||(act==='course'&&id!==OPEN_COURSE)))return notice(ASK)
+ if(!full&&(LOCKED.includes(act)||(act==='round'&&!canOpen(course,id))||(act==='course'&&!openCourse(id))))return notice(ASK)
  if(act==='avatar')return play()
  if(['print','key','answers','practice','practiceKey','practiceAnswers','mistakes','bundle'].includes(act))return printItems(act)
  if(act==='diagnosis'){
@@ -714,8 +716,13 @@ document.addEventListener('DOMContentLoaded',()=>{
  student=window.GFIELD_ELEM4_GATE.studentName()
  {const D=window.GFIELD_DATA||{},P=window.GFIELD_STUDENT_ACCESS,openTo=(D.archiveProductAccess||{})['transfer-42-full']||[]
   const legacy=openTo.includes('*')||openTo.includes(student)
-  full=P?P.allows(D,student,'products','transfer-42-full',legacy):legacy}
- if(!full)course=OPEN_COURSE
+  full=P?P.allows(D,student,'products','transfer-42-full',legacy):legacy
+  const has=(kind,k,map)=>{const l=(map||{})[k]||[],listed=l.includes('*')||l.includes(student);return P?P.allows(D,student,kind,k,listed):listed}
+  const mine=[]
+  if(has('products','transfer-42-ilpum1',D.archiveProductAccess))mine.push([0,0])
+  if(has('folders','승급·편입 자료실',D.archiveAccess))mine.push([1,0])
+  if(mine.length)open=mine}
+ if(!full){course=open[0][0];round=open[0][1]}
  key='gfield-42-transfer-v3:'+student
  try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
  try{previousExams=JSON.parse(localStorage.getItem('gfield-42-transfer-v2:'+student))||{}}catch{}

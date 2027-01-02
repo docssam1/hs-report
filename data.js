@@ -2192,6 +2192,13 @@ window.GFIELD_DATA = {
     "transfer-42-full": [
       "김사빈",
       "노관호"
+    ],
+    "transfer-42-ilpum1": [
+      "박선우",
+      "김서현",
+      "이승우",
+      "김서후",
+      "홍원표"
     ]
   },
   "books": [
@@ -6358,7 +6365,8 @@ window.GFIELD_DATA = {
         "seminar-hwangso-2026",
         "mock-top-secret-finish-1",
         "mock-top-secret-finish-2",
-        "question-bank"
+        "question-bank",
+        "transfer-42-ilpum1"
       ],
       "vip": [
         "report",
@@ -6681,7 +6689,8 @@ window.GFIELD_DATA = {
         "mock-top-secret-finish-2",
         "question-bank",
         "mock-signature-1",
-        "mock-signature-2"
+        "mock-signature-2",
+        "transfer-42-ilpum1"
       ],
       "vip": [
         "report",

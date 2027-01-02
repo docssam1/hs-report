@@ -302,13 +302,14 @@
       '<path d="M0 160c90-9 180-9 270 0s180 9 270 0v12H0z" fill="#7fc6a0" stroke="' + ink + '" stroke-width="3"/>' +
       (kids ? '<g transform="translate(62,85) scale(1.3)">' + kids('#7b55c7') + '</g>' : '') + '</svg>';
   }
-  function t42Html(ok) {
+  function t42Html(ok, only) {
     var tag = ok ? 'a' : 'button';
     return '<' + tag + (ok ? ' href="transfer-42/" target="_blank" rel="noopener" data-e4' : ' type="button"') + ' class="up-t42" data-transfer42>' +
-      '<span class="up-t42-txt"><b class="disp">황소 4-2 편입 모의고사</b><small>일품 선발 · 실력 이상 각 5회 · 40문항 · 100점 만점</small>' +
-      '<span class="up-t42-go">' + (ok ? '모의고사 열기 →' : '승인이 필요합니다') + '</span></span><span class="up-t42-art">' + t42Art() + '</span></' + tag + '>' +
+      '<span class="up-t42-txt"><b class="disp">황소 4-2 편입 모의고사</b><small>' + (only ? only + '가 열렸어요 · 40문항 · 100점 만점' : '일품 선발 · 실력 이상 각 5회 · 40문항 · 100점 만점') + '</small>' +
+      '<span class="up-t42-go">' + (ok ? (only ? only + ' 열기 →' : '모의고사 열기 →') : '승인이 필요합니다') + '</span></span><span class="up-t42-art">' + t42Art() + '</span></' + tag + '>' +
       (ok ? '' : '<p class="up-t42-say" role="status"></p>');
   }
+  window.GFIELD_T42_BANNER = t42Html;   // 홈 화면에도 같은 배너를 둔다(home-hub.js)
   /* HS 어드바이저 배너. 편입 배너와 같은 모양이고, 여는 권한은 어드민의 'HS 어드바이저 승인'이다.
      그림: 칠판에 풀이가 한 단계씩 적히고 두 학생이 따라 본다 */
   function advArt() {

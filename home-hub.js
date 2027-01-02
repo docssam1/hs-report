@@ -44,6 +44,10 @@
     '.hub-card .nm{font-size:18px;align-self:end;min-width:0}.hub-card .now{align-self:start;font-size:13px;min-width:0}.hub-card .now b{font-size:13px;font-weight:600;color:#3a4366;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hub-card .now i{display:none}' +
     '.hub-card .go{align-self:center;padding:8px 12px}' +
     '.hub-row{flex-wrap:wrap;gap:8px}.hub-row .t{flex-basis:100%}.hub-row:nth-of-type(n+3){display:none}}';
+  css.textContent += '.hub-t42-banner .up-t42{margin:8px 0 12px;text-decoration:none;color:#1b2340;text-align:left}';
+  /* 홈은 PC에서도 칸이 좁을 수 있어, 화면 너비가 아니라 칸 너비로 위아래 배치를 고른다. */
+  css.textContent += '.hub-t42-banner{container-type:inline-size}@container (max-width:640px){.hub-t42-banner .up-t42{flex-direction:column;gap:0;padding:0;min-height:0}' +
+    '.hub-t42-banner .up-t42-txt{padding:16px 18px 6px}.hub-t42-banner .up-t42-txt b{font-size:24px}.hub-t42-banner .up-t42-art{flex:none;align-self:stretch}}';
   css.textContent += '.hub-t42-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:8px 4px 4px}' +
     '.hub-t42{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:172px;aspect-ratio:1/1;box-sizing:border-box;padding:12px;border:3px solid #1b2340;border-radius:22px;background:#ffd84d;color:#1b2340;font:inherit;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 10px 0 #1b2340,0 18px 26px rgba(27,35,64,.25);transform:translateY(-4px);transition:transform .12s,box-shadow .12s}' +
     '.hub-t42:hover{transform:translateY(-7px);box-shadow:0 13px 0 #1b2340,0 22px 30px rgba(27,35,64,.28)}.hub-t42:active{transform:translateY(4px);box-shadow:0 3px 0 #1b2340}' +
@@ -114,9 +118,16 @@
       '<button type="button" class="hub-more" data-hub="news">교육 매거진 전체 보기 →</button></section>';
   }
 
-  /* 4-2 편입 모의고사는 따로 계속 보인다. 열 수 있는 권한은 지금까지와 같이 「승급·편입 자료실」 승인이다. */
-  function transferOpen() { return !demo() && typeof canSeeArchiveFolder === 'function' && canSeeArchiveFolder('승급·편입 자료실'); }
+  /* 4-2 편입 모의고사는 홈에 배너로 계속 보인다. 「승급·편입 자료실」 승인 또는 일품 1회 승인으로 연다. */
+  function transferFolder() { return !demo() && typeof canSeeArchiveFolder === 'function' && canSeeArchiveFolder('승급·편입 자료실'); }
+  function transferIlpum() { return !demo() && typeof canSeeProduct === 'function' && canSeeProduct('transfer-42-ilpum1'); }
+  function transferOpen() { return transferFolder() || transferIlpum(); }
   function transferHtml() {
+    if (window.GFIELD_T42_BANNER) {
+      var open = transferOpen(), only = open && !transferFolder() ? '일품 1회' : '';
+      return '<section class="hub-t42-banner" aria-label="황소 4-2 편입 모의고사">' +
+        window.GFIELD_T42_BANNER(open, only).replace('data-transfer42', 'data-hub="t42"').replace(' data-e4', '').replace('up-t42-say', 'up-t42-say hub-t42-say') + '</section>';
+    }
     var ok = transferOpen(), tag = ok ? 'a' : 'button';
     return '<section class="hub-t42-wrap" aria-label="황소 4-2 편입 모의고사"><' + tag + (ok ? ' href="transfer-42/" target="_blank" rel="noopener"' : ' type="button"') +
       ' class="hub-t42" data-hub="t42"><em>황소</em><b class="disp">4-2 편입<br>모의고사</b><span>' + (ok ? '열기 →' : '승인 필요') + '</span></' + tag + '>' +

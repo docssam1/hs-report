@@ -5,6 +5,7 @@
 (function (root) {
   'use strict';
   var FOLDER = root.GFIELD_GATE_FOLDER || '승급·편입 자료실';   // 테스트 문제은행(testbank/)은 '승급과정 문제은행'
+  var PRODUCT = root.GFIELD_GATE_PRODUCT || '';   // 폴더 권한 없이 이 화면만 여는 상품 승인(편입 모의고사 일품 1회)
   var HANDOFF_KEY = 'gfield_elem4_handoff';
   var HANDOFF_MAX_AGE = 12 * 60 * 60 * 1000;
   var localHost = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && root.__GFIELD_ELEM4_FORCE__ !== true;
@@ -55,6 +56,11 @@
     if (!name || !Array.isArray(D.students) || D.students.indexOf(name) < 0) return false;
     var type = (D.studentTypes || {})[name];
     if (type === 'withdrawn' || type === 'graduated') return false;
+    if (PRODUCT) {
+      var list = (D.archiveProductAccess || {})[PRODUCT];
+      var listed = Array.isArray(list) && (list.indexOf('*') >= 0 || list.indexOf(name) >= 0);
+      if (P ? P.allows(D, name, 'products', PRODUCT, listed) : listed) return true;
+    }
     var acc = (D.archiveAccess || {})[FOLDER];
     var legacy = Array.isArray(acc) && (acc.indexOf('*') >= 0 || acc.indexOf(name) >= 0);
     return P ? P.allows(D, name, 'folders', FOLDER, legacy) : legacy;
