@@ -13,16 +13,23 @@ const ranges=[
 ]
 const scope=()=>'초'+ranges[0][course+1]+' · 한 학기'
 const cutSource='https://academy.prompie.com/academies/detail/mzgu8sz/생각하는황소학원/'
-const units=[...new Set(courses[0].map(q=>q.unit))]
+const units=['큰 수','곱셈과 나눗셈','각도','평면도형의 이동','막대그래프','규칙 찾기']
 let key,student
 let saved={},previousExams={}
 let course=0,round=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=3,finish=false
 const originalExams=courses.map((first,c)=>[first,...extraRounds[c]].map((set,r)=>set.concat(additions[c][r])))
-const exams=originalExams.map((sets,c)=>sets.map((set,r)=>set.map((q,i)=>{
+const previousEdition=originalExams.map((sets,c)=>sets.map((set,r)=>set.map((q,i)=>{
  const additional=r===0&&extraPractice[c][i+1]
  return revisedItems[c][r][i+1]||(additional?{...q,variants:[...q.variants,additional]}:q)
 })))
-// 이전 시험의 오답 번호는 해당 시험지에서만 복습한다.
+
+// The first answer of the previous 4-2 final 30 asks for the sum of the two half-angles.
+previousEdition[1][4][29].variants.forEach(v=>{
+ const answer=parseInt(v.a,10)
+ v.steps[v.steps.length-1]='두 이등분선 사이의 각은 '+(180-answer)+'°이고, 구하는 두 각의 합은 180°−'+(180-answer)+'°='+answer+'°입니다.'
+})
+previousEdition[1][4][29].silent=true
+const exams=previousEdition.map((sets,c)=>sets.map((set,r)=>set.map((q,i)=>edition3[c][r][i+1]||q)))
 let prior=false
 // 2027-01-02: 편입대비 학생은 실력 이상 1회의 시험지·채점·진단지까지만 연다.
 // 전 회차·정답·풀이·학습 도우미·유사문제는 data.js 의 'transfer-42-full' 승인이 있는 학생만 연다.
@@ -30,12 +37,14 @@ let full=false
 const OPEN_COURSE=1,OPEN_ROUNDS=[0]
 const LOCKED=['key','answers','practice','practiceKey','practiceAnswers','mistakes','bundle','wrongPrint','printMode','simPrint','simKey','simAnswers','study','all','wrong','review','number','variant','simStudy','version','show','hide','prevStep','nextStep','playBoard']
 const ASK='독쌤에게 요청하세요',NOBANK='승인이 안 되어 있습니다'
-const list=()=>(prior?originalExams:exams)[course][round]
+const list=()=>(prior==='old'?originalExams:prior?previousEdition:exams)[course][round]
+const voiceEnabled=()=>!variant&&!list()[number].silent
 const points=2.5
 const score=misses=>(list().length-misses.length)*points
 const title=()=>names[course]+' · '+rounds[round]+(prior?' · 이전 시험':'')
 const originalRecord=()=>round===0?course:course+'-'+round
-const record=()=>prior?originalRecord():'rev2-'+originalRecord()
+const recordKey=id=>prior==='old'?id:(prior?'rev2-':'rev3-')+id
+const record=()=>recordKey(originalRecord())
 const historyOf=()=>saved[record()]||[]
 const last=()=>historyOf().at(-1)
 const all=()=>list().map((_,i)=>i)
@@ -132,7 +141,9 @@ function rangeGuide(){
 }
 function courseDetails(){
  const previous=previousExams[originalRecord()]?.at(-1)
- const versionLink=!full?'':prior?button('version','새 시험으로'):saved[originalRecord()]?.length?button('version','이전 시험·기록 보기'):''
+ const versionLink=!full?'':prior?button('version','새 시험으로','','current'):
+  (saved['rev2-'+originalRecord()]?.length?button('version','이전 시험·기록 보기','','previous'):'')+
+  (saved[originalRecord()]?.length?button('version','첫 시험 기록 보기','','old'):'')
  const oldResult=previous?'<p>이전 20문항 기록 · '+(20-previous.length)+'개 정답'+(previous.length?' · 오답 '+previous.map(i=>i+1+'번').join(', '):'')+'</p>':''
  return '<div class="tabs">'+names.map((n,i)=>button('course',n,i===course?'active':full||i===OPEN_COURSE?'':'locked',i)).join('')+'</div>'+
  '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':full||OPEN_ROUNDS.includes(i)?'':'locked',i)).join('')+'</nav>'+
@@ -152,7 +163,7 @@ function normalizedAnswer(value){
  return String(value).normalize('NFKC').trim().replace(/\s/g,'').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').replace(/도$/,'°').replace(/−/g,'-')
 }
 function matchesAnswer(input,answer){
- const a=normalizedAnswer(input),b=normalizedAnswer(answer)
+ const a=normalizedAnswer(input),b=normalizedAnswer(answer.replace(/<span class="math-fraction"[^>]*><span>([^<]+)<\/span><span>([^<]+)<\/span><\/span>/g,' $1/$2').replace(/<[^>]+>/g,''))
  if(!a)return false
  if(a===b)return true
  const fraction=v=>v.match(/^(\d+)\/(\d+)$/)
@@ -162,7 +173,7 @@ function matchesAnswer(input,answer){
  return Boolean(simple&&a===simple[1])
 }
 function grade(){
- const fields=all().map(i=>'<label class="answer-input">'+(i+1)+'번<input aria-label="'+(i+1)+'번 답" autocomplete="off" maxlength="80" value=""></label>').join('')
+ const fields=all().map(i=>'<label class="answer-input">'+(i+1)+'번<input aria-label="'+(i+1)+'번 답" autocomplete="off" maxlength="320" value=""></label>').join('')
  return '<section class="paper"><small>'+title()+'</small><h1>채점·진단</h1><div class="tabs">'+button('inputMode','답 입력',answerMode?'active':'')+button('markMode','오답 번호 선택',answerMode?'':'active')+'</div>'+
  (answerMode?'<p>답을 입력하세요. 빈칸은 오답으로 처리합니다. 채점 전에 틀린 번호를 확인하고 수정할 수 있어요.</p><div class="answer-fields">'+fields+'</div>':
  '<p>틀린 번호만 선택하세요. 한 문제에 '+points+'점이에요.</p>'+[all().slice(0,20),all().slice(20)].map(ids=>'<div class="group"><b>'+(ids[0]+1)+'~'+(ids.at(-1)+1)+'번</b>'+nums(ids,'mark')+'</div>').join(''))+
@@ -171,7 +182,7 @@ function grade(){
 function progress(){
  const pointsByRound=rounds.map((_,r)=>{
   const id=r===0?course:course+'-'+r
-  const result=saved[prior?id:'rev2-'+id]?.at(-1)
+  const result=saved[recordKey(id)]?.at(-1)
   return result?score(result):null
  })
  const pts=pointsByRound.map((v,i)=>[55+92*i,116-v])
@@ -257,12 +268,12 @@ const voice=new Audio()
 function say(part,done){
  voice.onended=voice.onerror=done||null
  const clip=course+'-'+round+'-'+String(number+1).padStart(2,'0')+'-'+part
- voice.src=!prior&&revisedItems[course][round][number+1]?'voice/rev-'+clip+'.m4a':'voice/'+clip+'.mp3?v=2'
+ voice.src=prior!=='old'&&revisedItems[course][round][number+1]?'voice/rev-'+clip+'.m4a':'voice/'+clip+'.mp3?v=2'
  voice.play().catch(error=>{if(error.name!=='AbortError'&&done)done()})
 }
 function sayStep(){
  const v=list()[number].variants[variant]
- if(variant||!step)return
+ if(!voiceEnabled()||!step)return
  say(step,step===v.steps.length?()=>say('a'):null)
 }
 function stopBoard(){
@@ -292,7 +303,7 @@ function playBoard(){
   app.querySelector('[data-act="playBoard"]').textContent='Ⅱ 일시정지'
   line.scrollIntoView({block:'nearest'})
   const duration=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(3200,Math.max(900,line.textContent.length*65))
-  const now={line:line.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration, easing:'linear'}),drawn:false,spoken:!!variant,paused:false}
+  const now={line:line.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration, easing:'linear'}),drawn:false,spoken:!voiceEnabled(),paused:false}
   now.advance=()=>{
    if(writing!==now||now.paused||!now.drawn||!now.spoken)return
    writing=null
@@ -300,11 +311,11 @@ function playBoard(){
    answer.hidden=false
    answer.scrollIntoView({block:'nearest'})
    app.querySelector('[data-act="playBoard"]').textContent='↻ 다시 재생'
-   if(!variant)say('a')
+   if(voiceEnabled())say('a')
   }
   writing=now
   now.line.onfinish=()=>{now.drawn=true;now.advance()}
-  if(!variant)say(step,()=>{now.spoken=true;now.advance()})
+  if(voiceEnabled())say(step,()=>{now.spoken=true;now.advance()})
  }
  writeLine()
 }
@@ -320,7 +331,8 @@ function draw(){
   const disable=(act,flag)=>app.querySelector('[data-act="'+act+'"]').disabled=flag
   disable('prev',number===ids[0]);disable('next',number===ids.at(-1))
   disable('prevStep',!step);disable('nextStep',step===v.steps.length)
-  if(step)annotate(v)
+  if(step&&!list()[number].silent)annotate(v)
+  if(step&&list()[number].silent)highlightGiven(v)
   if(matchMedia('(max-width:780px)').matches)app.querySelector('.numbers').open=false
   inkTools.mount(app.querySelector('.problem-text'),record()+':'+number+':'+variant,'svg,img')
  }
@@ -361,6 +373,18 @@ function markDiagram(problem,v){
 }
 
 
+function highlightGiven(v){
+ const lines=v.steps.slice(0,step).join(' ')
+ for(const label of app.querySelectorAll('.problem-text svg text')){
+  const value=label.textContent.trim()
+  if(!/^\d+(?:\.\d+)?(?:°|cm|m|개)?$/.test(value))continue
+  const needle=value.replace('.','\\.')
+  if(new RegExp('(^|[^0-9.])'+needle+'(?![0-9.])').test(lines)){
+   label.style.setProperty('fill','#1459ad','important')
+   label.style.setProperty('font-weight','bold')
+  }
+ }
+}
 function annotate(v){
  const q=app.querySelector('.problem-text')
  markDiagram(q,v)
@@ -609,13 +633,13 @@ document.addEventListener('click',e=>{
  if(act==='close')return b.closest('dialog').close()
  if(act==='playBoard')return playBoard()
  if(act==='version'){
-  prior=!prior
+  prior=b.dataset.id==='current'?false:b.dataset.id
   app.querySelector('#courses').innerHTML=courseDetails()
   app.querySelector('[data-act="version"]').focus()
   return
  }
  if(act==='course'||act==='round'){
-  prior=false
+  if(act==='course')prior=false
   if(act==='course')course=id
   else if(round!==id){
    round=id

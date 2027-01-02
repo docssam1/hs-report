@@ -551,3 +551,40 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
 @media(max-width:700px){.tn{padding:14px}.tn-body{flex-direction:column;align-items:stretch;gap:8px}.tn-sheet{min-height:0;font-size:19px}.tn-sheet h3{font-size:24px}.tn-dates li{grid-template-columns:96px 1fr;gap:8px}.tn-dates b{font-size:22px}.tn-dates small{display:block;margin:0;font-size:15px}.tn-bars li{grid-template-columns:92px 1fr 34px;gap:6px}.tn-two{grid-template-columns:1fr}.tn-who{align-self:flex-end;width:150px;margin:0 -6px -14px 0}.tn button.tn-play{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.tn .c,.tn-bars u{animation:none;opacity:1;transform:none}}
 @media print{.tn{display:none!important}}
+
+/* 편입 문제은행의 여러 그림을 한 묶음으로 배치한다. */
+.problem-text,.board,.content,.question{min-width:0;overflow-wrap:anywhere}
+:is(.problem-text,.content) .source52-p54e42-diagrams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+:is(.problem-text,.content) .source52-p54e42-diagrams figure{margin:0;min-width:0;text-align:center}
+@media print{
+ #print .exercise-page .content svg{max-width:100%;max-height:39mm;margin:1mm auto}
+ #print .exercise-page .content figure{margin:0}
+ #print .exercise-page .content .source52-p54e42-diagrams svg{max-height:23mm}
+ #print .key span{overflow-wrap:anywhere;min-width:0}
+}
+
+.problem-text .ink-wrap:has(>svg:not([style])){width:100%}
+.problem-text .ink-wrap>svg:not([style]):not(.ink-layer){width:100%}
+
+.source41-e4-card-row .ink-wrap{width:14%;margin:0}
+.source41-e4-card-row .ink-wrap>svg:not(.ink-layer){width:100%!important}
+.source41-e4-face-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.source41-e4-face-grid svg{margin:0 auto}
+@media print{
+ #print .exercise-page .content .source41-e4-face-grid svg{max-height:14mm}
+ #print .solution-list .content .source41-e4-face-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+
+/* 문제은행 그림의 선, 눈금과 면 표시 */
+.source41-number-line__axis,.source41-number-line__tick{stroke:#4f4f4f!important;stroke-width:1.6!important}
+.source41-angle-rays .source41-angle-center{fill:#353535;stroke:#fff;stroke-width:1}
+.source41-angle-rays .source41-equal-angle-mark{fill:#222222;stroke:#fff;stroke-width:.8}
+.source41-angle-web .source41-angle-center,.source41-equilateral-fan .source41-angle-center{fill:#353535;stroke:#fff;stroke-width:1}
+.source41-polygon-angle-mark,.source41-equal-angle-mark{fill:#222222!important;stroke:#fff!important;stroke-width:.9!important}
+.source41-angle-center{fill:#353535!important;stroke:#fff!important;stroke-width:1!important}
+.source41-extension-line{stroke:#919191!important;stroke-width:1.45!important;stroke-dasharray:4 3}
+.source41-angle-five .source41-equal-angle-mark{fill:#222222;stroke:#fff;stroke-width:.85}
+.source41-clock .source41-clock-tick{stroke:#bbbbbb;stroke-width:.9}
+.source41-clock .source41-clock-tick.is-major{stroke:#555555;stroke-width:1.8}
+.problem-text .ink-wrap:has(.source41-e4-seven){max-width:100%}
+.problem-text .ink-wrap:has(>svg[aria-label="막대그래프"]){width:100%}
