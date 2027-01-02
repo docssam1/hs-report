@@ -184,9 +184,9 @@ function diagnosis(misses,printing=false){
 function similar(misses){
  if(!misses.length)return ''
  const items=misses.flatMap(i=>list()[i].variants.slice(1).map((v,j)=>({v,i,j})))
- return '<section class="paper similar"><h2>오답 유사문제</h2><p>틀린 '+misses.length+'문제와 같은 유형 '+items.length+'문제예요. 먼저 풀고 정답·풀이를 열어 보세요.</p><div class="print-box"><div class="row"><b>오답 인쇄</b><span class="count" role="status"></span></div>'+printChoices()+
+ return '<section class="paper similar"><h2>오답 복습</h2><p>오답 '+misses.length+'문항 · 유사문제 '+items.length+'문항</p><div class="print-box"><div class="row"><b>오답 인쇄</b><span class="count" role="status"></span></div>'+printChoices()+
  '<div class="tools">'+button('simPrint','문제지 인쇄','primary')+button('simKey','정답만 인쇄')+button('simAnswers','정답·풀이 인쇄')+'</div></div>'+
- items.map(({v,i,j})=>'<article class="sim">'+(j===0?'<label><input type="checkbox" data-sim-number="'+i+'" checked> '+(i+1)+'번 인쇄에 포함</label>':'')+'<small>'+(i+1)+'번 · 유사 '+(j+1)+' · '+list()[i].name+'</small><div class="question">'+frac(v.p)+'<details><summary>정답·풀이 보기</summary>'+handwriting(v,v.steps.length)+'</details></div>'+button('simStudy','손글씨 풀이','',i+':'+(j+1))+'</article>').join('')+
+ items.map(({v,i,j})=>'<article class="sim">'+(j===0?'<label><input type="checkbox" data-sim-number="'+i+'" checked> 원문 '+(i+1)+'번 · '+list()[i].name+'</label>':'')+'<small>유사문제 '+(j+1)+'</small><div class="question">'+frac(v.p)+'<details><summary>정답·풀이 보기</summary>'+handwriting(v,v.steps.length)+'</details></div>'+button('simStudy','손글씨 풀이','',i+':'+(j+1))+'</article>').join('')+
  '</section>'
 }
 function result(){
@@ -373,9 +373,9 @@ function practiceItems(ids,mode,limit){
  const items=[]
  for(const index of ids){
   const q=list()[index]
-  if(mode!=='twin')items.push({v:q.variants[0],label:(index+1)+'번 · 원문'})
+  if(mode!=='twin')items.push({v:q.variants[0],label:'원문 '+(index+1)+'번'})
   if(mode!=='original'){
-   q.variants.slice(1,limit+1).forEach((v,j)=>items.push({v,label:(index+1)+'번 · 유사 '+(j+1)}))
+   q.variants.slice(1,limit+1).forEach((v,j)=>items.push({v,label:'원문 '+(index+1)+'번 · 유사문제 '+(j+1)}))
   }
  }
  return items
@@ -400,8 +400,9 @@ function printKey(items,label){
  for(let j=0;j<items.length;j+=40){
   const page=document.createElement('section')
   page.className='page'
-  const rows=items.slice(j,j+40).map(({v,label},i)=>'<div><b>'+String(j+i+1).padStart(2,'0')+(label.includes('·')?' · '+label:'번')+'</b><span>'+frac(v.a)+'</span></div>')
-  page.innerHTML='<header><b>황소 4-2 · '+title()+'</b><span>'+label+' · 정답표 '+(j/40+1)+'</span></header><div class="key">'+rows.join('')+'</div>'
+  const group=items.slice(j,j+40)
+  const rows=group.map(({v,label},i)=>'<div><b>'+String(j+i+1).padStart(2,'0')+(label.startsWith('원문')?' · '+label:'번')+'</b><span>'+frac(v.a)+'</span></div>')
+  page.innerHTML='<header><b>황소 4-2 · '+title()+'</b><span>'+label+' · 정답표 '+(j/40+1)+'</span></header><div class="key" style="--rows:'+Math.ceil(group.length/2)+'">'+rows.join('')+'</div>'
   stamp(page)
   sheet.append(page)
  }
@@ -440,7 +441,7 @@ function printQuestions(items,label,exam){
     (exam?'':'<small>'+label+'</small>')+frac(v.p)+'</div><div class="answer-line">답</div></article>'
   })
   page.innerHTML='<header><b>황소 4-2 · '+title()+' · '+label+'</b><span>'+range+'</span></header>'+
-   '<div class="grid">'+cells.join('')+'</div><footer><span>지필드 영재교육</span><b>'+(start/4+1)+'</b></footer>'
+   '<div class="grid'+(cells.length===2?' pair':'')+'">'+cells.join('')+'</div><footer><span>지필드 영재교육</span><b>'+(start/4+1)+'</b></footer>'
   stamp(page)
   sheet.append(page)
  }

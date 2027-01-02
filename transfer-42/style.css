@@ -177,9 +177,9 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
 .picker .tools{position:sticky;bottom:-24px;background:white;padding:12px 0;margin-top:8px}
 @media(max-width:780px){.picker .nums{grid-template-columns:repeat(5,minmax(0,1fr))}.picker .tools button{min-height:46px}}
 @media print{
- .key{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(20,1fr);column-gap:10mm;height:255mm;margin-top:3mm}
+ .key{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--rows,20),12.6mm);column-gap:8mm;margin-top:3mm}
  .key div{display:flex;align-items:center;gap:5mm;min-width:0;border-bottom:1px solid #ccc}
- .key b{width:32mm;flex-shrink:0;font:600 10pt P,sans-serif}
+ .key b{width:44mm;flex-shrink:0;font:600 9.5pt P,sans-serif}
  .wm{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-around;justify-items:center;overflow:hidden;pointer-events:none}
  .wm span{transform:rotate(-30deg);white-space:nowrap;font-size:13pt;font-weight:700;color:#000;opacity:.07}
 }
@@ -272,10 +272,12 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
 .board .math-fraction{line-height:1.05}
 .board .ink-line:last-child{color:#0e5a42}
 .sim .question{padding-bottom:12px}
+.sim:not(:has(>label)){border:0;margin-top:12px;padding-top:0}
+.sim small{font-size:15px;font-weight:600;margin-top:8px}
 .sim .links{gap:12px}
 .sim .links button{font-size:16px}
-.sim>label{display:flex;align-items:center;gap:7px;min-height:44px}
-.sim>label input{width:20px;height:20px;accent-color:var(--main)}
+.sim>label{display:flex;align-items:center;gap:7px;min-height:44px;font-weight:650;line-height:1.45;color:var(--ink)}
+.sim>label input{width:20px;height:20px;flex:none;accent-color:var(--main)}
 .similar .links{flex-wrap:wrap;gap:10px 18px}
 .picker .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .picker .tools button{font-size:16px;padding:8px}
@@ -475,7 +477,13 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
  font:400 10.5pt/1.65 ExamSerif,"AppleMyungjo",serif;
  overflow-wrap:anywhere;
 }
-.exercise-page .content small{font:500 9pt/1.45 P,sans-serif;color:#48564d;margin:0 0 2mm}
+.exercise-page .content small{
+ font:600 10pt/1.45 P,sans-serif;
+ color:#345d39;
+ margin:0 0 2mm;
+}
+.exercise-page .grid.pair{grid-template-rows:minmax(0,1fr)}
+.exercise-page .pair .cell:nth-child(2){padding:0 0 1.5mm 5mm}
 .exercise-page .content svg{max-height:55mm;margin:2mm auto}
 .exercise-page .content p{margin:0}
 .exercise-page .answer-line{
