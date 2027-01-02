@@ -99,7 +99,7 @@ function play(){
   requestAnimationFrame(draw)
  }
  const playback=voice.play()
- if(voice!==v)v.play().catch(()=>{})
+ // 따로 녹음한 인사 음성에는 영상 입 모양이 맞지 않아, 이때는 영상을 틀지 않고 사진만 둔다.
  playback.then(()=>{
   if(!box.isConnected||voice.paused)return
   label('음성 일시정지')
