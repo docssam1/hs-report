@@ -96,7 +96,7 @@ function admissionGuide(){
  const table=(head,rows)=>'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+r.slice(1).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
  const list=items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
  const head=['시작반','대상·레벨','편입 시험일','수업 시작']
- return '<details class="ranges admit"><summary>편입과정 입정 안내</summary>'+
+ return '<details class="ranges admit"><summary>편입과정 일정 안내</summary>'+
  '<p>2026년 12월 14일에 나온 편입 안내를 정리했습니다. 내용은 거의 전국 공통이지만 날짜·시간·모집 과정은 지점마다 다를 수 있으니, 응시할 지점에 꼭 확인하세요.</p>'+
  '<h3>시험</h3>'+list(['40문제, 1시간 50분','응시료는 없습니다. 연필·지우개·물통을 챙기세요.','시험 시간: 수요일 17:30 또는 19:30, 토요일 11:00 또는 14:30','결과 발표: 응시한 다음 주 화요일 오후 8시 이후'])+
  '<h3>예약</h3>'+list(['문자로 미리 예약한 학생만 응시할 수 있습니다.','수강할 지점에 예약하세요.','알려 줄 내용: 응시 날짜, 교시, 모집 과정, 생년월일, 학년, 학교, 학생 이름'])+
